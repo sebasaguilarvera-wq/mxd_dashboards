@@ -108,6 +108,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rg
 @media (max-width:860px){.canal{grid-template-columns:1fr}.semaforo{grid-template-columns:1fr}}
 .nota{font-size:14px;color:var(--mut);margin-top:18px}
 .track{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start}
+.trk-col{display:grid;gap:16px}
 .trk-box{display:grid;gap:14px;justify-items:start;padding:32px;border-radius:var(--r);background:var(--verde-claro);color:var(--mut)}
 .trk-t{font-family:var(--display);font-weight:700;font-size:24px;color:var(--carbon)}
 .track .txt{display:grid;gap:14px;color:var(--mut);font-size:17px}
@@ -196,13 +197,14 @@ footer{background:var(--carbon);color:#D7DBD8;padding-block:44px}
     <ul aria-label="Secciones">
       <li><a href="#aduanas">Aduanas</a></li>
       <li><a href="#rastreo">Rastrea tu envío</a></li>
+      <li><a href="https://www.softpad.com.pe/ClientesWeb/FrmIngresoUsuario?cod_inter=0340" target="_blank" rel="noopener">Tracking</a></li>
       <li><a href="#marcas">Marcas</a></li>
       <li><a href="#para-marcas">Trae tu marca</a></li>
       <li><a href="#nosotros">Nosotros</a></li>
     </ul>
     <a class="btn pri" href="#contacto">Cotizar</a>
   </div>
-  <nav class="wrap subnav" aria-label="Secciones"><a href="#aduanas">Aduanas</a><a href="#rastreo">Rastrea tu envío</a><a href="#marcas">Marcas</a><a href="#para-marcas">Trae tu marca</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a></nav>
+  <nav class="wrap subnav" aria-label="Secciones"><a href="#aduanas">Aduanas</a><a href="#rastreo">Rastrea tu envío</a><a href="https://www.softpad.com.pe/ClientesWeb/FrmIngresoUsuario?cod_inter=0340" target="_blank" rel="noopener">Tracking</a><a href="#marcas">Marcas</a><a href="#para-marcas">Trae tu marca</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a></nav>
 </header>
 
 <main id="inicio">
@@ -301,10 +303,17 @@ footer{background:var(--carbon);color:#D7DBD8;padding-block:44px}
       <h2>¿Dónde está tu carga?</h2>
       <p>Ingresa tu número de guía o de pedido y mira en qué etapa está, desde el despacho hasta la entrega. El seguimiento lo da Tukuy Logística, nuestro operador.</p>
     </div>
+    <div class="trk-col">
     <div class="trk-box">
       <p class="trk-t">Rastrea tu orden</p>
       <p>Ten a la mano tu código de seguimiento. Verás el estado de tu envío en tiempo real.</p>
       <a class="btn pri" href="https://tracking-app-169389254838.us-central1.run.app/" target="_blank" rel="noopener">Rastrear ahora</a>
+    </div>
+    <div class="trk-box">
+      <p class="trk-t">Tracking de tu despacho de aduanas</p>
+      <p>Si importas con MXD, ingresa con tu usuario al portal de clientes y revisa el estado de tu despacho.</p>
+      <a class="btn pri" href="https://www.softpad.com.pe/ClientesWeb/FrmIngresoUsuario?cod_inter=0340" target="_blank" rel="noopener">Ingresar al tracking</a>
+    </div>
     </div>
   </div>
 </section>

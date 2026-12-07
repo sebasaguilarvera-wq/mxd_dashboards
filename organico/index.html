@@ -26,7 +26,7 @@
 .sub{font-size:12px;color:var(--muted)}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap"><link rel="stylesheet" href="/assets/tema_web.css"></head>
 <body>
-<nav class="mxd-nav"><span class="nav-brand"><b>◼</b>MXD</span><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen">Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex">Saga Angeltex</a><a href="/web">Web y Google</a><a href="/organico" aria-current=page>Posicionamiento orgánico</a><a href="/meta">Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st"></span><button type="button" class="nav-btn" onclick="cargar(true)" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav>
+<nav class="mxd-nav"><span class="nav-brand"><b>◼</b>MXD</span><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen">Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex">Saga Angeltex</a><a href="/web">Web y Google</a><a href="/organico" aria-current=page>Posicionamiento orgánico</a><a href="/meta">Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st"></span><button type="button" class="nav-btn" onclick="cargar(true);cargarShopping(true)" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav>
 <div class="wrap">
   <header>
     <div class="eyebrow">Google gratis · pasillo.pe</div>
@@ -46,6 +46,14 @@
     <div class="leg-w"><span><i style="background:#2f6bff"></i>Periodo elegido</span><span><i style="background:#4a4a55"></i>Periodo anterior</span></div>
     <div id="chart"></div>
     <p class="muted" style="font-size:12px;margin:6px 0 0">Pasa el mouse por un día para ver clics, veces que aparecimos y puesto promedio.</p>
+  </section>
+  <section class="panel">
+    <h2>Google Shopping: ¿cuántos productos muestra Google gratis?</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Estado en vivo de Merchant Center (los listados gratis de la pestaña Shopping y de Google). <span id="gen-sh"></span></p>
+    <div class="kp" id="kp-sh"></div>
+    <div id="chart-sh" style="margin-top:14px"></div>
+    <h3 style="margin:18px 0 6px;font-size:15px">Avisos de Google</h3>
+    <table id="t-sh"></table>
   </section>
   <section class="panel">
     <h2>¿Por dónde llegan las visitas a la web?</h2>
@@ -155,6 +163,43 @@ function pintarOrigenes() {
     const d = tr.insertCell(); d.textContent = def; d.className = 'muted'; d.style.fontSize = '13px';
     [r.sesiones, r.antes, r.ventas].forEach((v) => { const x = tr.insertCell(); x.textContent = N(v); x.className = 'n'; }); });
 }
+const AVISO = {
+  'Personalized advertising: Sexual interests': ['Ropa interior: no sale en anuncios de Display', 'Solo limita anuncios pagados en Display/Demand Gen. En Shopping gratis sí se muestra. Normal en ropa interior; no hay que hacer nada.'],
+  'Restricted adult content': ['Marcado como "contenido para adultos"', 'Sin impacto: sigue apareciendo. Es por ser ropa interior.'],
+  'Automatic updates: Mismatched product price': ['Precio distinto entre la web y Google', 'Google lee un precio en la página distinto al del catálogo y lo corrige solo. Revisar que la ficha muestre el precio de la variante.'],
+  'Inappropriate image': ['Foto no permitida en algunos lugares', 'Sigue en Shopping gratis, pero no sale en YouTube/Display. Se arregla cambiando la primera foto por una sin piel expuesta (producto solo o en maniquí).'],
+  'Inappropriate title': ['Título no permitido en algunos lugares', 'Sigue en Shopping gratis, pero no sale en anuncios. Se arregla cambiando "Íntimo" por "Higiene Femenina" en el título.'],
+};
+const GRAV = { DISAPPROVED: ['#f5c84c', 'Limita'], NOT_IMPACTED: ['#8e8e96', 'Solo aviso'], DEMOTED: ['#f5c84c', 'Baja visibilidad'] };
+function cargarShopping(fresco) {
+  $('gen-sh').textContent = 'Cargando…';
+  fetch('/api/shopping' + (fresco ? '?t=' + Date.now() : '')).then((r) => r.json()).then((d) => { if (d.error) throw new Error(d.error); pintarShopping(d); })
+    .catch((e) => { $('gen-sh').innerHTML = '<span class="err">No se pudo leer Merchant Center: ' + esc(e.message) + '</span>'; });
+}
+function pintarShopping(d) {
+  $('gen-sh').textContent = 'Actualizado ' + new Date(d.generado).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) + '.';
+  const k = (l, v, c, sub, tip) => `<div class="kpi" style="--c:${c}"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${N(v)}</div><div class="d">${sub}</div></div>`;
+  const pct = (v) => d.total ? Math.round(v / d.total * 100) + '% del total' : '';
+  $('kp-sh').innerHTML = [
+    k('Aprobados', d.aprobados, '#3ccf7a', pct(d.aprobados), 'Salen en Google sin ningún problema.'),
+    k('Limitados', d.limitados, '#f5c84c', pct(d.limitados), 'Salen en Shopping gratis, pero Google los bloquea en algún lugar (casi siempre anuncios de Display por ser ropa interior).'),
+    k('Rechazados', d.rechazados, '#ff6b6b', pct(d.rechazados), 'No salen en Google hasta que se corrijan.'),
+    k('Productos enviados', d.total, '#2f6bff', 'cada talla/color cuenta', 'Total de variantes que Shopify manda a Google.'),
+  ].join('');
+  const seg = [['Aprobados', d.aprobados, '#3ccf7a'], ['Limitados', d.limitados, '#f5c84c'], ['Rechazados', d.rechazados, '#ff6b6b'], ['Pendientes', d.pendientes, '#8e8e96']].filter((s) => s[1]);
+  const W = 900; let x = 0, svg = `<svg viewBox="0 0 ${W} 40" width="100%" role="img" aria-label="Productos por estado">`;
+  seg.forEach(([l, v, c]) => { const w = v / d.total * W; svg += `<rect x="${x}" y="4" width="${Math.max(0, w - 2)}" height="22" rx="4" fill="${c}"/><rect class="mxd-hit" x="${x}" y="0" width="${w}" height="40" data-tip="${esc(l + '|' + N(v) + ' productos\t' + Math.round(v / d.total * 100) + '%')}"/>`; x += w; });
+  $('chart-sh').innerHTML = svg + '</svg><div class="leg-w">' + seg.map(([l, v, c]) => `<span><i style="background:${c}"></i>${l} ${N(v)}</span>`).join('') + '</div>';
+  const t = $('t-sh'); t.textContent = '';
+  const hr = t.insertRow(); ['Aviso', 'Qué significa y qué hacer', 'Efecto', 'Variantes'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; if (i === 3) th.className = 'n'; hr.appendChild(th); });
+  if (!d.avisos.length) { const c = t.insertRow().insertCell(); c.colSpan = 4; c.className = 'muted'; c.textContent = 'Sin avisos'; return; }
+  d.avisos.forEach((a) => { const tr = t.insertRow(), [nom, que] = AVISO[a.aviso] || [a.aviso, a.detalle], [c, ef] = GRAV[a.gravedad] || ['#8e8e96', a.gravedad];
+    const c1 = tr.insertCell(); c1.innerHTML = `<b data-tip="${esc('Productos|' + a.productos.slice(0, 12).join('\n') + (a.productos.length > 12 ? '\n…' : ''))}" style="cursor:help;border-bottom:1px dotted var(--muted)">${esc(nom)}</b>`;
+    const c2 = tr.insertCell(); c2.textContent = que; c2.className = 'muted'; c2.style.fontSize = '13px';
+    tr.insertCell().innerHTML = `<span style="display:inline-block;padding:2px 8px;border-radius:5px;background:${c};color:#111;font-size:12px;white-space:nowrap">${ef}</span>`;
+    const c4 = tr.insertCell(); c4.textContent = N(a.n); c4.className = 'n'; });
+}
 cargar();
+cargarShopping();
 </script>
 </body></html>

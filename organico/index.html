@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Posicionamiento orgánico · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><script src="/assets/tip.js"></script><style>
+.mxd-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:#1d1b17;color:#fff;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.mxd-nav .nav-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.mxd-nav .nav-tabs a{color:#cfcac0;text-decoration:none;padding:5px 11px;border-radius:7px;white-space:nowrap;transition:background .15s,color .15s}
+.mxd-nav .nav-tabs a:hover{background:rgba(255,255,255,.1);color:#fff}
+.mxd-nav .nav-tabs a[aria-current]{background:#fff;color:#1d1b17;font-weight:600}
+.mxd-nav .nav-st{margin-left:auto;opacity:.7;font-size:12px}
+.mxd-nav .nav-btn{font:inherit;font-weight:600;background:#eb6834;color:#fff;border:0;border-radius:7px;padding:5px 12px;cursor:pointer;transition:filter .15s}
+.mxd-nav .nav-btn:hover{filter:brightness(1.1)}
+@keyframes mxdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wrap>*{animation:mxdIn .35s ease both}
+</style><style>
+.leg-w{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-bottom:6px}.leg-w span{display:inline-flex;align-items:center;gap:6px}.leg-w i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.bar-f{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;font-size:13px}
+.bar-f label{display:grid;gap:3px;color:var(--muted)}
+.bar-f input{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 8px}
+.bar-f .rap{display:flex;gap:6px;flex-wrap:wrap}
+.bar-f .rap button,.bar-f .ir{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:99px;padding:4px 10px;cursor:pointer}
+.bar-f .ir{background:#0f6b55;color:#fff;border-color:#0f6b55;font-weight:600;border-radius:5px;padding:6px 14px;font-size:13px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kp .kpi{border-top:4px solid var(--c,var(--line))}
+.kpi .u{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:13px}
+.kpi .u b{color:var(--acc)} .kpi .u b.neg{color:var(--bad)}
+.sub{font-size:12px;color:var(--muted)}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap"><link rel="stylesheet" href="/assets/tema_web.css"></head>
+<body>
+<nav class="mxd-nav"><span class="nav-brand"><b>◼</b>MXD</span><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen">Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex">Saga Angeltex</a><a href="/web">Web y Google</a><a href="/organico" aria-current=page>Posicionamiento orgánico</a><a href="/meta">Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st"></span><button type="button" class="nav-btn" onclick="cargar(true)" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Google gratis · pasillo.pe</div>
+    <h1>Posicionamiento orgánico</h1>
+    <p class="lede">Cómo nos encuentra la gente en Google sin pagar, comparado con el periodo anterior del mismo largo. Google entrega estos datos con 2 días de atraso. <span id="gen" class="muted"></span></p>
+    <p id="err" class="err"></p>
+  </header>
+  <section class="panel bar-f">
+    <label>Desde<input type="date" id="f-desde"></label>
+    <label>Hasta<input type="date" id="f-hasta"></label>
+    <button type="button" class="ir" onclick="cargar()">Consultar</button>
+    <div class="rap"><button type="button" data-r="7">Última semana</button><button type="button" data-r="28">Últimos 28 días</button><button type="button" data-r="90">Últimos 3 meses</button></div>
+  </section>
+  <section><div class="kp" id="kp"></div></section>
+  <section class="panel">
+    <h2>Clics desde Google por día</h2>
+    <div class="leg-w"><span><i style="background:#2f6bff"></i>Periodo elegido</span><span><i style="background:#4a4a55"></i>Periodo anterior</span></div>
+    <div id="chart"></div>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">Pasa el mouse por un día para ver clics, veces que aparecimos y puesto promedio.</p>
+  </section>
+  <section class="panel">
+    <h2>Búsquedas a punto de llegar a la página 1</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Aparecemos entre el puesto 4 y 20 (final de la página 1 o la página 2). Son las más fáciles de subir mejorando la ficha o el texto. Ordenadas por cuántas veces nos vieron.</p>
+    <table id="t-zona"></table>
+  </section>
+</div>
+<script>
+const N = (n) => (n || 0).toLocaleString('es-PE', { maximumFractionDigits: 0 });
+const $ = (id) => document.getElementById(id);
+const DIA = 864e5, suma = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DIA).toISOString().slice(0, 10);
+const fecha = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-PE', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+let HOY = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), D = null;
+const ULT = () => suma(HOY, -2);
+function rango(r) { return [suma(ULT(), -(Number(r) - 1)), ULT()]; }
+document.querySelectorAll('.rap button').forEach((b) => b.onclick = () => { [$('f-desde').value, $('f-hasta').value] = rango(b.dataset.r); cargar(); });
+[$('f-desde').value, $('f-hasta').value] = rango(7);
+
+function tabla(id, cols, rows) {
+  const t = $(id); t.textContent = '';
+  const hr = t.insertRow();
+  cols.forEach(([, label, f]) => { const th = document.createElement('th'); th.textContent = label; if (f) th.className = 'n'; hr.appendChild(th); });
+  if (!rows.length) { const c = t.insertRow().insertCell(); c.colSpan = cols.length; c.className = 'muted'; c.textContent = 'Sin datos en estas fechas'; return; }
+  rows.forEach((r) => { const tr = t.insertRow(); cols.forEach(([k, , f]) => { const c = tr.insertCell(); c.textContent = f ? f(r[k]) : r[k]; if (f) c.className = 'n'; }); });
+}
+
+let pide = 0;
+function cargar(fresco) {
+  const yo = ++pide;
+  const q = new URLSearchParams({ desde: $('f-desde').value, hasta: $('f-hasta').value }); if (fresco) q.set('t', Date.now());
+  $('gen').textContent = 'Cargando…'; $('err').textContent = '';
+  fetch('/api/organico?' + q).then((r) => r.json()).then((d) => { if (yo !== pide) return; if (d.error) throw new Error(d.error); D = d; HOY = d.hoy; pintar(); })
+    .catch((e) => { $('err').textContent = 'No se pudieron cargar los datos: ' + e.message; $('gen').textContent = ''; });
+}
+
+// Cambio vs periodo anterior. menos=true: bajar es bueno (puesto).
+function cambio(a, b, menos, dec = 0) {
+  if (!b) return '<span class="muted">sin dato antes</span>';
+  const dif = a - b, bien = menos ? dif < 0 : dif > 0, col = dif === 0 ? 'var(--muted)' : bien ? 'var(--ok)' : 'var(--bad)';
+  const txt = menos ? (dif < 0 ? '↑ subimos ' : '↓ bajamos ') + Math.abs(dif).toFixed(1) + ' puestos' : (dif >= 0 ? '+' : '') + Math.round(dif / b * 100) + '%';
+  return `<b style="color:${col}">${dif === 0 ? 'igual' : txt}</b> · antes ${dec ? b.toFixed(dec) : N(b)}`;
+}
+
+function pintar() {
+  const a = D.ahora, b = D.antes;
+  $('gen').textContent = `${fecha(D.desde)} – ${fecha(D.hasta)} vs ${fecha(D.pDesde)} – ${fecha(D.pHasta)}`;
+  const kpi = (l, v, sub, tip) => `<div class="kpi" style="--c:#2f6bff"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${v}</div><div class="d">${sub}</div></div>`;
+  $('kp').innerHTML = [
+    kpi('Clics', N(a.clics), cambio(a.clics, b.clics), 'Veces que alguien hizo clic en pasillo.pe desde Google (búsqueda gratis, sin anuncios).'),
+    kpi('Veces que aparecimos', N(a.impresiones), cambio(a.impresiones, b.impresiones), 'Impresiones: veces que pasillo.pe salió en resultados de Google, aunque no hicieran clic.'),
+    kpi('Puesto promedio', a.puesto ? a.puesto.toFixed(1) : '—', cambio(a.puesto, b.puesto, true, 1), 'Posición media en Google. 1 a 10 = página 1. Más bajo es mejor.'),
+    kpi('Búsquedas en puesto 4–20', N(a.zona), cambio(a.zona, b.zona), 'Búsquedas donde estamos cerca de la página 1. Son las oportunidades más rápidas.'),
+  ].join('');
+
+  // Barras: periodo anterior (gris) y elegido (azul), una barra por día.
+  const dias = D.dias, W = 900, H = 220, P = { l: 34, r: 8, t: 12, b: 26 }, alto = H - P.t - P.b;
+  const max = Math.max(1, ...dias.map((d) => d.clics)), bw = (W - P.l - P.r) / Math.max(1, dias.length);
+  const y = (v) => P.t + alto - v / max * alto;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Clics por día">`;
+  for (let g = 0; g <= 4; g++) { const v = Math.round(max * g / 4); svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`; }
+  const paso = Math.ceil(dias.length / 14);
+  dias.forEach((d, i) => {
+    const ant = d.dia < D.desde, x = P.l + i * bw + 2, w = Math.max(2, bw - 4), h = Math.max(d.clics ? 4 : 0, d.clics / max * alto);
+    if (h) svg += `<rect x="${x}" y="${P.t + alto - h}" width="${w}" height="${h}" rx="4" fill="${ant ? '#4a4a55' : '#2f6bff'}"/>`;
+    if (i % paso === 0) svg += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${fecha(d.dia)}</text>`;
+    svg += `<rect class="mxd-hit" x="${P.l + i * bw}" y="${P.t}" width="${bw}" height="${alto}" data-tip="${esc(fecha(d.dia) + (ant ? ' (periodo anterior)' : '') + '|Clics\t' + N(d.clics) + '\nVeces que aparecimos\t' + N(d.impresiones) + '\nPuesto promedio\t' + d.puesto.toFixed(1))}"/>`;
+  });
+  $('chart').innerHTML = svg + '</svg>';
+
+  tabla('t-zona', [['busqueda', 'Búsqueda en Google'], ['impresiones', 'Veces que aparecimos', N], ['puesto', 'Puesto', (v) => v.toFixed(1)], ['clics', 'Clics', N]], D.zona);
+}
+cargar();
+</script>
+</body></html>

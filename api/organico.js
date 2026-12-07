@@ -2,11 +2,35 @@
 // ?desde=AAAA-MM-DD&hasta=AAAA-MM-DD (por defecto, últimos 7 días con dato). Trae también el periodo anterior de igual largo.
 // Search Console publica con ~2 días de atraso. Variable: GA4_SERVICE_ACCOUNT_JSON (la cuenta mxd-reportes está en Search Console).
 import { googleToken } from './_google.js';
+import { ga4Cliente } from './_ga4.js';
 
 const DIA = 86400000, FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const suma = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DIA).toISOString().slice(0, 10);
 const SITIO = 'sc-domain:pasillo.pe';
 let cache = { k: '', t: 0, d: null };
+
+// Origen de la visita (GA4, fuente/medio) en grupos simples. El orden es el de la leyenda.
+const IA = /chatgpt|openai|gemini|perplexity|copilot|claude|bard|deepseek|meta\.ai/;
+function origen(fuente, medio) {
+  const f = fuente.toLowerCase(), m = medio.toLowerCase();
+  if (IA.test(f)) return 'Asistentes de IA';
+  if (/cpc|ppc|paid/.test(m)) return 'Pagado (anuncios)';
+  if (m === 'organic' && f.includes('google')) return 'Google gratis';
+  if (m === 'organic') return 'Otros buscadores';
+  if (f.includes('shopify') || f === 'shop.app') return 'Shopify / Shop';
+  if (/facebook|instagram|ig|fb|tiktok|whatsapp|wa\.me|youtube|pinterest|linkedin|t\.co|twitter/.test(f)) return 'Redes sociales';
+  if (f === '(direct)') return 'Directo';
+  return 'Otras webs';
+}
+async function origenes(desde, hasta, pDesde, pHasta) {
+  const rep = await ga4Cliente();
+  const [a, b] = await Promise.all([rep(['sessionSource', 'sessionMedium'], desde, hasta), rep(['sessionSource', 'sessionMedium'], pDesde, pHasta)]);
+  const g = {};
+  const add = (rows, k) => rows.forEach((r) => { const o = origen(r.d[0], r.d[1]); g[o] ??= { origen: o, sesiones: 0, antes: 0, ventas: 0, ingresos: 0 };
+    if (k === 'a') { g[o].sesiones += r.m[0]; g[o].ventas += r.m[2]; g[o].ingresos += r.m[3]; } else g[o].antes += r.m[0]; });
+  add(a, 'a'); add(b, 'b');
+  return Object.values(g).sort((x, y) => y.sesiones - x.sesiones);
+}
 
 async function gsc(tok, desde, hasta, dims, filas = 1000) {
   const r = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITIO)}/searchAnalytics/query`, {
@@ -28,9 +52,10 @@ export default async function handler(req, res) {
   if (!q.t && cache.k === k && Date.now() - cache.t < 15 * 60000) return res.status(200).json(cache.d);
   try {
     const tok = await googleToken('https://www.googleapis.com/auth/webmasters.readonly');
-    const [tot, totP, dias, cons, consP] = await Promise.all([
+    const [tot, totP, dias, cons, consP, orig] = await Promise.all([
       gsc(tok, desde, hasta, []), gsc(tok, pDesde, pHasta, []), gsc(tok, pDesde, hasta, ['date']),
       gsc(tok, desde, hasta, ['query']), gsc(tok, pDesde, pHasta, ['query']),
+      origenes(desde, hasta, pDesde, pHasta).catch((e) => ({ error: e.message })),
     ]);
     const resumen = (t, c) => ({ clics: t[0]?.clics || 0, impresiones: t[0]?.impresiones || 0, ctr: t[0]?.ctr || 0, puesto: t[0]?.puesto || null,
       busquedas: c.length, zona: c.filter((x) => x.puesto >= 4 && x.puesto <= 20).length });
@@ -38,6 +63,7 @@ export default async function handler(req, res) {
       generado: new Date().toISOString(), hoy, desde, hasta, pDesde, pHasta,
       ahora: resumen(tot, cons), antes: resumen(totP, consP),
       dias: dias.map((x) => ({ dia: x.k[0], clics: x.clics, impresiones: x.impresiones, puesto: x.puesto })),
+      origenes: orig,
       zona: cons.filter((x) => x.puesto >= 4 && x.puesto <= 20).sort((a, b) => b.impresiones - a.impresiones)
         .map((x) => ({ busqueda: x.k[0], impresiones: x.impresiones, puesto: x.puesto, clics: x.clics })),
     };

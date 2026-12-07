@@ -48,6 +48,12 @@
     <p class="muted" style="font-size:12px;margin:6px 0 0">Pasa el mouse por un día para ver clics, veces que aparecimos y puesto promedio.</p>
   </section>
   <section class="panel">
+    <h2>¿Por dónde llegan las visitas a la web?</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Visitas (sesiones) según Google Analytics. Barra de color = periodo elegido; barra gris = periodo anterior. Debajo, qué significa cada origen.</p>
+    <div id="chart-orig"></div>
+    <table id="t-orig" style="margin-top:12px"></table>
+  </section>
+  <section class="panel">
     <h2>Búsquedas a punto de llegar a la página 1</h2>
     <p class="muted" style="margin:0 0 8px;font-size:13px">Aparecemos entre el puesto 4 y 20 (final de la página 1 o la página 2). Son las más fáciles de subir mejorando la ficha o el texto. Ordenadas por cuántas veces nos vieron.</p>
     <table id="t-zona"></table>
@@ -116,7 +122,38 @@ function pintar() {
   });
   $('chart').innerHTML = svg + '</svg>';
 
+  pintarOrigenes();
   tabla('t-zona', [['busqueda', 'Búsqueda en Google'], ['impresiones', 'Veces que aparecimos', N], ['puesto', 'Puesto', (v) => v.toFixed(1)], ['clics', 'Clics', N]], D.zona);
+}
+const ORIG = {
+  'Google gratis': ['#3ccf7a', 'Buscaron en Google y entraron sin anuncio. Es lo que sube con el posicionamiento orgánico.'],
+  'Asistentes de IA': ['#b48cff', 'Llegaron desde ChatGPT, Gemini, Perplexity, Copilot u otra IA que nos recomendó.'],
+  'Otros buscadores': ['#5cc8d6', 'Bing, Yahoo, DuckDuckGo u otro buscador, sin anuncio.'],
+  'Shopify / Shop': ['#f5c84c', 'Vuelven del pago de Shopify o de la app Shop. No es Google Shopping: suele ser el cierre de una compra.'],
+  'Directo': ['#d8d3c8', 'Escribieron pasillo.pe o entraron sin rastro: WhatsApp, favoritos, nosotros probando.'],
+  'Redes sociales': ['#ff5d8f', 'Instagram, Facebook, TikTok u otra red, sin anuncio.'],
+  'Otras webs': ['#2f6bff', 'Un enlace desde otra página (por ejemplo mxd.pe antiguo).'],
+  'Pagado (anuncios)': ['#eb6834', 'Llegaron por un anuncio pagado (Google Ads, Meta).'],
+};
+function pintarOrigenes() {
+  const o = D.origenes;
+  if (!Array.isArray(o)) { $('chart-orig').innerHTML = '<p class="err">Google Analytics no respondió: ' + esc(o && o.error) + '</p>'; $('t-orig').textContent = ''; return; }
+  const max = Math.max(1, ...o.map((r) => Math.max(r.sesiones, r.antes))), W = 900, fila = 34, L = 150, H = o.length * fila + 6;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Visitas por origen">`;
+  o.forEach((r, i) => {
+    const y = i * fila + 4, c = (ORIG[r.origen] || ['#9a958c'])[0], w = (v) => Math.max(v ? 3 : 0, v / max * (W - L - 60));
+    svg += `<text x="${L - 10}" y="${y + 17}" text-anchor="end" font-size="13" fill="var(--fg)">${esc(r.origen)}</text>`;
+    svg += `<rect x="${L}" y="${y + 2}" width="${w(r.sesiones)}" height="14" rx="4" fill="${c}"/><rect x="${L}" y="${y + 19}" width="${w(r.antes)}" height="8" rx="3" fill="#4a4a55"/>`;
+    svg += `<text x="${L + w(r.sesiones) + 6}" y="${y + 14}" font-size="12" fill="var(--fg)">${N(r.sesiones)}</text><text x="${L + w(r.antes) + 6}" y="${y + 27}" font-size="11" fill="var(--muted)">${N(r.antes)}</text>`;
+    svg += `<rect class="mxd-hit" x="0" y="${y}" width="${W}" height="${fila}" data-tip="${esc(r.origen + '|Visitas\t' + N(r.sesiones) + '\nPeriodo anterior\t' + N(r.antes) + '\nVentas\t' + N(r.ventas) + (r.ingresos ? '\nVendido\tS/ ' + r.ingresos.toFixed(2) : ''))}"/>`;
+  });
+  $('chart-orig').innerHTML = svg + '</svg>';
+  const t = $('t-orig'); t.textContent = '';
+  const hr = t.insertRow(); ['Origen', 'Qué significa', 'Visitas', 'Antes', 'Ventas'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; if (i > 1) th.className = 'n'; hr.appendChild(th); });
+  o.forEach((r) => { const tr = t.insertRow(), [c, def] = ORIG[r.origen] || ['#9a958c', ''];
+    tr.insertCell().innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap"><i style="width:12px;height:12px;border-radius:3px;background:${c};display:inline-block"></i>${esc(r.origen)}</span>`;
+    const d = tr.insertCell(); d.textContent = def; d.className = 'muted'; d.style.fontSize = '13px';
+    [r.sesiones, r.antes, r.ventas].forEach((v) => { const x = tr.insertCell(); x.textContent = N(v); x.className = 'n'; }); });
 }
 cargar();
 </script>

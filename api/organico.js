@@ -29,7 +29,11 @@ async function origenes(desde, hasta, pDesde, pHasta) {
   const add = (rows, k) => rows.forEach((r) => { const o = origen(r.d[0], r.d[1]); g[o] ??= { origen: o, sesiones: 0, antes: 0, ventas: 0, ingresos: 0 };
     if (k === 'a') { g[o].sesiones += r.m[0]; g[o].ventas += r.m[2]; g[o].ingresos += r.m[3]; } else g[o].antes += r.m[0]; });
   add(a, 'a'); add(b, 'b');
-  return Object.values(g).sort((x, y) => y.sesiones - x.sesiones);
+  // Visitas desde IA en los últimos 90 días, por asistente y día (son pocas: se ven mejor en un rango largo).
+  const ini = new Date(Date.parse(hasta) - 89 * DIA).toISOString().slice(0, 10);
+  const ia = (await rep(['date', 'sessionSource'], ini, hasta)).filter((r) => IA.test(r.d[1].toLowerCase()))
+    .map((r) => ({ dia: r.d[0].replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3'), fuente: r.d[1], sesiones: r.m[0], ventas: r.m[2] }));
+  return { lista: Object.values(g).sort((x, y) => y.sesiones - x.sesiones), ia, iaDesde: ini };
 }
 
 async function gsc(tok, desde, hasta, dims, filas = 1000) {
@@ -63,7 +67,7 @@ export default async function handler(req, res) {
       generado: new Date().toISOString(), hoy, desde, hasta, pDesde, pHasta,
       ahora: resumen(tot, cons), antes: resumen(totP, consP),
       dias: dias.map((x) => ({ dia: x.k[0], clics: x.clics, impresiones: x.impresiones, puesto: x.puesto })),
-      origenes: orig,
+      origenes: orig.lista || orig, ia: orig.ia || [], iaDesde: orig.iaDesde,
       zona: cons.filter((x) => x.puesto >= 4 && x.puesto <= 20).sort((a, b) => b.impresiones - a.impresiones)
         .map((x) => ({ busqueda: x.k[0], impresiones: x.impresiones, puesto: x.puesto, clics: x.clics })),
     };

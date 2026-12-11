@@ -56,6 +56,12 @@
     <table id="t-sh"></table>
   </section>
   <section class="panel">
+    <h2>¿Nos recomiendan las IA?</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Visitas que llegan desde ChatGPT, Gemini, Perplexity, Copilot u otra IA (Google Analytics). Son pocas todavía, por eso se muestran los últimos 90 días. Meta del plan: que 5 de 20 preguntas fijas a las IA nombren a Pasillo (primera prueba: 4 al 10 de enero).</p>
+    <div class="kp" id="kp-ia"></div>
+    <div id="chart-ia" style="margin-top:14px"></div>
+  </section>
+  <section class="panel">
     <h2>¿Por dónde llegan las visitas a la web?</h2>
     <p class="muted" style="margin:0 0 8px;font-size:13px">Visitas (sesiones) según Google Analytics. Barra de color = periodo elegido; barra gris = periodo anterior. Debajo, qué significa cada origen.</p>
     <div id="chart-orig"></div>
@@ -131,6 +137,7 @@ function pintar() {
   $('chart').innerHTML = svg + '</svg>';
 
   pintarOrigenes();
+  pintarIA();
   tabla('t-zona', [['busqueda', 'Búsqueda en Google'], ['impresiones', 'Veces que aparecimos', N], ['puesto', 'Puesto', (v) => v.toFixed(1)], ['clics', 'Clics', N]], D.zona);
 }
 const ORIG = {
@@ -198,6 +205,27 @@ function pintarShopping(d) {
     const c2 = tr.insertCell(); c2.textContent = que; c2.className = 'muted'; c2.style.fontSize = '13px';
     tr.insertCell().innerHTML = `<span style="display:inline-block;padding:2px 8px;border-radius:5px;background:${c};color:#111;font-size:12px;white-space:nowrap">${ef}</span>`;
     const c4 = tr.insertCell(); c4.textContent = N(a.n); c4.className = 'n'; });
+}
+const IA_COL = { 'chatgpt.com': '#3ccf7a', 'gemini.google.com': '#2f6bff', 'perplexity.ai': '#5cc8d6', 'copilot.microsoft.com': '#f5c84c', 'claude.ai': '#eb6834' };
+function pintarIA() {
+  const v = D.ia || [], o = Array.isArray(D.origenes) ? D.origenes : [], r = o.find((x) => x.origen === 'Asistentes de IA') || { sesiones: 0, antes: 0, ventas: 0 };
+  const total = v.reduce((a, x) => a + x.sesiones, 0), ventas = v.reduce((a, x) => a + x.ventas, 0);
+  const por = {}; v.forEach((x) => { por[x.fuente] = (por[x.fuente] || 0) + x.sesiones; });
+  const k = (l, val, sub, tip) => `<div class="kpi" style="--c:#b48cff"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${val}</div><div class="d">${sub}</div></div>`;
+  $('kp-ia').innerHTML = [
+    k('Visitas desde IA (periodo)', N(r.sesiones), cambio(r.sesiones, r.antes), 'En las fechas elegidas, contra el periodo anterior.'),
+    k('Últimos 90 días', N(total), 'desde ' + fecha(D.iaDesde), 'Todas las visitas que llegaron desde una IA en 90 días.'),
+    k('Ventas desde IA', N(ventas), 'últimos 90 días', 'Pedidos cuya visita vino de una IA.'),
+    k('Prueba de 20 preguntas', '—', 'primera: 4–10 ene · meta 5 de 20', 'Cada mes preguntamos lo mismo a ChatGPT, Gemini y Perplexity y contamos cuántas veces nombran a Pasillo.'),
+  ].join('');
+  const f = Object.entries(por).sort((a, b) => b[1] - a[1]);
+  if (!f.length) { $('chart-ia').innerHTML = '<p class="muted">Ninguna visita desde IA en 90 días.</p>'; return; }
+  const max = Math.max(...f.map((x) => x[1])), W = 900, fila = 30, L = 170;
+  let svg = `<svg viewBox="0 0 ${W} ${f.length * fila + 4}" width="100%" role="img" aria-label="Visitas por IA">`;
+  f.forEach(([src, n], i) => { const y = i * fila + 2, w = Math.max(3, n / max * (W - L - 60)), dias = v.filter((x) => x.fuente === src).map((x) => fecha(x.dia) + '\t' + x.sesiones);
+    svg += `<text x="${L - 10}" y="${y + 17}" text-anchor="end" font-size="13" fill="var(--fg)">${esc(src)}</text><rect x="${L}" y="${y + 5}" width="${w}" height="16" rx="4" fill="${IA_COL[src] || '#b48cff'}"/><text x="${L + w + 6}" y="${y + 18}" font-size="12" fill="var(--fg)">${n}</text>`;
+    svg += `<rect class="mxd-hit" x="0" y="${y}" width="${W}" height="${fila}" data-tip="${esc(src + '|' + dias.join('\n'))}"/>`; });
+  $('chart-ia').innerHTML = svg + '</svg>';
 }
 cargar();
 cargarShopping();

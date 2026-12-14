@@ -57,8 +57,8 @@
   </section>
   <section class="panel">
     <h2>¿Qué búsquedas llegaron a la página 1 de Google?</h2>
-    <p class="muted" style="margin:0 0 8px;font-size:13px">Todas las búsquedas que esta semana salieron en la página 1 (puestos 1 a 10). Arriba, las que ya salían, con su puesto de la semana anterior; verde grueso = saltó desde la página 2 o más abajo. Abajo, las nuevas. El número es el PUESTO; entre paréntesis, cuántas veces aparecimos.</p>
-    <div class="leg-w"><span><i style="background:#3ccf7a"></i>Subió</span><span><i style="background:#ff6b6b"></i>Bajó</span><span><i style="background:#8e8e96"></i>Igual</span><span><i style="background:#2f6bff"></i>Nueva</span></div>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Todas las búsquedas que esta semana salieron en la página 1 (puestos 1 a 10). Arriba, las que ya salían: cada fila es una búsqueda, el círculo gris es su puesto la semana anterior y el de color su puesto ahora (más a la izquierda = mejor). En verde negrita, las que saltaron desde la página 2 o más abajo. Abajo, las nuevas. El número es el PUESTO; entre paréntesis, cuántas veces aparecimos.</p>
+    <div class="leg-w"><span><i style="background:transparent;border:2px solid #8e8e96;border-radius:50%"></i>Puesto antes</span><span><i style="background:#3ccf7a;border-radius:50%"></i>Ahora: subió</span><span><i style="background:#ff6b6b;border-radius:50%"></i>Ahora: bajó</span><span><i style="background:#8e8e96;border-radius:50%"></i>Ahora: igual</span><span><i style="background:#2f6bff"></i>Nueva</span></div>
     <div id="chart-esc"></div>
   </section>
   <section class="panel">
@@ -298,21 +298,24 @@ function pintarEscalera() {
   const p1 = (D.visibles || []).filter((x) => x.puesto <= 10);
   const e = p1.filter((x) => x.antes != null).sort((a, b) => a.puesto - b.puesto), nuevas = p1.filter((x) => x.antes == null).sort((a, b) => b.impresiones - a.impresiones || a.puesto - b.puesto);
   if (!p1.length) { $('chart-esc').innerHTML = '<p class="muted">Ninguna búsqueda en la página 1 en estas fechas.</p>'; return; }
+  // Una fila por búsqueda: el punto gris es el puesto antes, el de color el puesto ahora. Izquierda = mejor puesto.
   const TOPE = Math.max(20, Math.ceil(Math.max(0, ...e.map((x) => x.antes)) / 10) * 10);
-  const W = 900, xA = 240, xB = 540, P = { t: 34 }, H = Math.max(420, e.length * 30 + 60), alto = H - P.t - 14;
-  const y = (v) => P.t + (Math.min(v, TOPE) - 1) / (TOPE - 1) * alto;
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Búsquedas en la página 1 y su puesto anterior">`;
-  for (let p = 0; p * 10 < TOPE; p++) { const y0 = y(p * 10 + 1) - 8, y1 = y(Math.min(TOPE, p * 10 + 10)) + 8;
-    svg += `<rect x="0" y="${y0}" width="${W}" height="${y1 - y0}" fill="${p === 0 ? 'rgba(60,207,122,.12)' : 'rgba(255,255,255,.03)'}" rx="6"/><text x="${W - 8}" y="${y0 + 18}" text-anchor="end" font-size="12" fill="${p === 0 ? '#3ccf7a' : 'var(--muted)'}" font-weight="700">Página ${p + 1}</text>`; }
-  svg += `<text x="${xA}" y="16" text-anchor="middle" font-size="12" fill="var(--muted)">Antes (${fecha(D.pDesde)} – ${fecha(D.pHasta)})</text><text x="${xB}" y="16" text-anchor="middle" font-size="12" fill="var(--muted)">Ahora (${fecha(D.desde)} – ${fecha(D.hasta)})</text>`;
-  const sep = (arr) => { const o = arr.map((v, i) => ({ i, y: v })).sort((a, b) => a.y - b.y); for (let k = 1; k < o.length; k++) if (o[k].y - o[k - 1].y < 14) o[k].y = o[k - 1].y + 14; const r = []; o.forEach((x) => r[x.i] = x.y); return r; };
-  const lA = sep(e.map((x) => y(x.antes))), lB = sep(e.map((x) => y(x.puesto)));
-  e.forEach((x, i) => {
-    const d = x.antes - x.puesto, c = Math.abs(d) < 0.5 ? '#8e8e96' : d > 0 ? '#3ccf7a' : '#ff6b6b', salto = x.antes > 10;
-    svg += `<line x1="${xA}" y1="${y(x.antes)}" x2="${xB}" y2="${y(x.puesto)}" stroke="${c}" stroke-width="${salto ? 3 : 2}"/><circle cx="${xA}" cy="${y(x.antes)}" r="4" fill="${c}"/><circle cx="${xB}" cy="${y(x.puesto)}" r="5" fill="${c}" stroke="var(--panel)" stroke-width="2"/>`;
-    svg += `<line x1="${xA - 4}" y1="${y(x.antes)}" x2="${xA - 18}" y2="${lA[i]}" stroke="var(--line)"/><text x="${xA - 22}" y="${lA[i] + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${esc(x.busqueda)} · puesto ${x.antes.toFixed(0)}</text>`;
-    svg += `<line x1="${xB + 6}" y1="${y(x.puesto)}" x2="${xB + 20}" y2="${lB[i]}" stroke="var(--line)"/><text x="${xB + 24}" y="${lB[i] + 4}" font-size="11" fill="${salto ? '#3ccf7a' : 'var(--fg)'}" font-weight="${salto ? 700 : 400}">puesto ${x.puesto.toFixed(0)} · ${esc(x.busqueda)} (${N(x.impresiones)} ${x.impresiones === 1 ? 'vez' : 'veces'})</text>`;
-    svg += `<line class="mxd-hit" x1="${xA}" y1="${y(x.antes)}" x2="${xB}" y2="${y(x.puesto)}" stroke="transparent" stroke-width="12" data-tip="${esc(x.busqueda + '|Puesto antes\t' + x.antes.toFixed(1) + '\nPuesto ahora\t' + x.puesto.toFixed(1) + '\nVeces que aparecimos\t' + N(x.impresiones) + '\nClics\t' + N(x.clics))}"/>`;
+  const W = 900, L = 300, R = 40, fila = 30, top = 30, H = top + e.length * fila + 8, ancho = W - L - R;
+  const x = (v) => L + (Math.min(v, TOPE) - 1) / (TOPE - 1) * ancho;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Puesto antes y ahora de cada búsqueda en la página 1">`;
+  for (let p = 0; p * 10 < TOPE; p++) { const x0 = x(p * 10 + 1) - 8, x1 = x(Math.min(TOPE, p * 10 + 10)) + 8;
+    svg += `<rect x="${x0}" y="${top - 6}" width="${x1 - x0}" height="${H - top}" fill="${p === 0 ? 'rgba(60,207,122,.12)' : 'rgba(255,255,255,.03)'}" rx="6"/><text x="${(x0 + x1) / 2}" y="${top - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="${p === 0 ? '#3ccf7a' : 'var(--muted)'}">Página ${p + 1}</text>`; }
+  [1, 5, 10, 15, 20, 30, 40].filter((v) => v <= TOPE).forEach((v) => { svg += `<text x="${x(v)}" y="${H - 0}" text-anchor="middle" font-size="10" fill="var(--muted)"></text>`; });
+  e.forEach((r, i) => {
+    const yy = top + i * fila + fila / 2, d = r.antes - r.puesto, c = Math.abs(d) < 0.5 ? '#8e8e96' : d > 0 ? '#3ccf7a' : '#ff6b6b', salto = r.antes > 10;
+    if (i % 2) svg += `<rect x="0" y="${yy - fila / 2}" width="${L - 8}" height="${fila}" fill="rgba(255,255,255,.025)"/>`;
+    svg += `<text x="${L - 16}" y="${yy + 4}" text-anchor="end" font-size="12" fill="${salto ? '#3ccf7a' : 'var(--fg)'}" font-weight="${salto ? 700 : 400}">${esc(r.busqueda)} <tspan fill="var(--muted)" font-weight="400">(${N(r.impresiones)} ${r.impresiones === 1 ? 'vez' : 'veces'})</tspan></text>`;
+    svg += `<line x1="${x(r.antes)}" y1="${yy}" x2="${x(r.puesto)}" y2="${yy}" stroke="${c}" stroke-width="${salto ? 4 : 3}" stroke-linecap="round" opacity=".7"/>`;
+    svg += `<circle cx="${x(r.antes)}" cy="${yy}" r="5" fill="var(--panel)" stroke="#8e8e96" stroke-width="2"/><circle cx="${x(r.puesto)}" cy="${yy}" r="6" fill="${c}"/>`;
+    const dx = Math.abs(x(r.antes) - x(r.puesto)) < 30;
+    svg += `<text x="${x(r.puesto)}" y="${yy - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="${c}">${r.puesto.toFixed(0)}</text>`;
+    if (!dx) svg += `<text x="${x(r.antes)}" y="${yy - 9}" text-anchor="middle" font-size="10" fill="var(--muted)">${r.antes.toFixed(0)}</text>`;
+    svg += `<rect class="mxd-hit" x="0" y="${yy - fila / 2}" width="${W}" height="${fila}" data-tip="${esc(r.busqueda + '|Puesto antes\t' + r.antes.toFixed(1) + '\nPuesto ahora\t' + r.puesto.toFixed(1) + '\nVeces que aparecimos\t' + N(r.impresiones) + '\nClics\t' + N(r.clics))}"/>`;
   });
   const chips = nuevas.map((x) => `<span style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-left:4px solid #2f6bff;border-radius:6px;padding:3px 8px;font-size:12px;margin:0 6px 6px 0"><b>${x.puesto.toFixed(0)}º</b>${esc(x.busqueda)}<span class="muted">${N(x.impresiones)}×</span></span>`).join('');
   $('chart-esc').innerHTML = `<h3 style="margin:4px 0 6px;font-size:15px">Ya salíamos y ahora estamos en la página 1 (${e.length})</h3>` + svg + '</svg>' +

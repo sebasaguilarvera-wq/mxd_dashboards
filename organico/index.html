@@ -57,7 +57,7 @@
   </section>
   <section class="panel">
     <h2>¿Qué búsquedas llegaron a la página 1 de Google?</h2>
-    <p class="muted" style="margin:0 0 8px;font-size:13px">Todas las búsquedas que esta semana salieron en la página 1 (puestos 1 a 10). Arriba, las que ya salían: cada fila es una búsqueda, el círculo gris es su puesto la semana anterior y el de color su puesto ahora (más a la izquierda = mejor). En verde negrita, las que saltaron desde la página 2 o más abajo. Abajo, las nuevas. El número es el PUESTO; entre paréntesis, cuántas veces aparecimos.</p>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Todas las búsquedas que esta semana salieron en la página 1 (puestos 1 a 10). Arriba, las que ya salían: cada fila es una búsqueda, el círculo gris es su puesto la semana anterior y el de color su puesto ahora (se avanza hacia la derecha, hacia la página 1). En verde negrita, las que saltaron desde la página 2 o más abajo. Abajo, las nuevas. El número es el PUESTO; entre paréntesis, cuántas veces aparecimos.</p>
     <div class="leg-w"><span><i style="background:transparent;border:2px solid #8e8e96;border-radius:50%"></i>Puesto antes</span><span><i style="background:#3ccf7a;border-radius:50%"></i>Ahora: subió</span><span><i style="background:#ff6b6b;border-radius:50%"></i>Ahora: bajó</span><span><i style="background:#8e8e96;border-radius:50%"></i>Ahora: igual</span><span><i style="background:#2f6bff"></i>Nueva</span></div>
     <div id="chart-esc"></div>
   </section>
@@ -292,12 +292,12 @@ function pintarEscalera() {
   const p1 = (D.visibles || []).filter((x) => x.puesto <= 10);
   const e = p1.filter((x) => x.antes != null).sort((a, b) => a.puesto - b.puesto), nuevas = p1.filter((x) => x.antes == null).sort((a, b) => b.impresiones - a.impresiones || a.puesto - b.puesto);
   if (!p1.length) { $('chart-esc').innerHTML = '<p class="muted">Ninguna búsqueda en la página 1 en estas fechas.</p>'; return; }
-  // Una fila por búsqueda: el punto gris es el puesto antes, el de color el puesto ahora. Izquierda = mejor puesto.
+  // Una fila por búsqueda: el punto gris es el puesto antes, el de color el puesto ahora. Derecha = mejor puesto.
   const TOPE = Math.max(20, Math.ceil(Math.max(0, ...e.map((x) => x.antes)) / 10) * 10);
   const W = 900, L = 300, R = 40, fila = 30, top = 30, H = top + e.length * fila + 8, ancho = W - L - R;
-  const x = (v) => L + (Math.min(v, TOPE) - 1) / (TOPE - 1) * ancho;
+  const x = (v) => L + (TOPE - Math.min(v, TOPE)) / (TOPE - 1) * ancho; // derecha = mejor puesto (avanza hacia la página 1)
   let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Puesto antes y ahora de cada búsqueda en la página 1">`;
-  for (let p = 0; p * 10 < TOPE; p++) { const x0 = x(p * 10 + 1) - 8, x1 = x(Math.min(TOPE, p * 10 + 10)) + 8;
+  for (let p = 0; p * 10 < TOPE; p++) { const x0 = x(Math.min(TOPE, p * 10 + 10)) - 8, x1 = x(p * 10 + 1) + 8;
     svg += `<rect x="${x0}" y="${top - 6}" width="${x1 - x0}" height="${H - top}" fill="${p === 0 ? 'rgba(60,207,122,.12)' : 'rgba(255,255,255,.03)'}" rx="6"/><text x="${(x0 + x1) / 2}" y="${top - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="${p === 0 ? '#3ccf7a' : 'var(--muted)'}">Página ${p + 1}</text>`; }
   [1, 5, 10, 15, 20, 30, 40].filter((v) => v <= TOPE).forEach((v) => { svg += `<text x="${x(v)}" y="${H - 0}" text-anchor="middle" font-size="10" fill="var(--muted)"></text>`; });
   e.forEach((r, i) => {

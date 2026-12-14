@@ -67,6 +67,12 @@ export default async function handler(req, res) {
       generado: new Date().toISOString(), hoy, desde, hasta, pDesde, pHasta,
       ahora: resumen(tot, cons), antes: resumen(totP, consP),
       dias: dias.map((x) => ({ dia: x.k[0], clics: x.clics, impresiones: x.impresiones, puesto: x.puesto })),
+      // Todas las búsquedas que Google deja ver, con su puesto antes y ahora.
+      visibles: (() => {
+        const ant = Object.fromEntries(consP.map((x) => [x.k[0], x.puesto]));
+        return cons.map((x) => ({ busqueda: x.k[0], impresiones: x.impresiones, clics: x.clics, puesto: x.puesto, antes: ant[x.k[0]] ?? null }))
+          .sort((a, b) => a.puesto - b.puesto || b.impresiones - a.impresiones);
+      })(),
       escalera: (() => {
         const ant = Object.fromEntries(consP.map((x) => [x.k[0], x]));
         return cons.filter((x) => ant[x.k[0]] && x.impresiones + ant[x.k[0]].impresiones >= 4)

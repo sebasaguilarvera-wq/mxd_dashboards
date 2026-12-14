@@ -42,6 +42,13 @@
   </section>
   <section><div class="kp" id="kp"></div></section>
   <section class="panel">
+    <h2>¿Qué escribió la gente y en qué página de Google salimos?</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Todas las búsquedas que Google deja ver (las muy raras las esconde por privacidad). Página 1 = puestos 1 a 10. <span id="vis-tot"></span></p>
+    <div id="chart-vis"></div>
+    <div class="rap" id="vis-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px"></div>
+    <table id="t-vis"></table>
+  </section>
+  <section class="panel">
     <h2>¿Dónde nos ven: link normal o ficha con foto?</h2>
     <p class="muted" style="margin:0 0 8px;font-size:13px"><b>Link normal</b> = el resultado azul de Google que lleva a pasillo.pe (Search Console). <b>Ficha con foto</b> = el producto con foto y precio en Shopping, Imágenes o el carrusel (Merchant Center). Desde el 10-dic, que es desde cuando Google entrega las dos.</p>
     <div class="kp" id="kp-dos"></div>
@@ -154,6 +161,7 @@ function pintar() {
   });
   $('chart').innerHTML = svg + '</svg>';
 
+  pintarVisibles();
   pintarEscalera();
   pintarDos();
   pintarOrigenes();
@@ -309,6 +317,27 @@ function pintarEscalera() {
     svg += `<line class="mxd-hit" x1="${xA}" y1="${y(x.antes)}" x2="${xB}" y2="${y(x.ahora)}" stroke="transparent" stroke-width="14" data-tip="${esc(x.busqueda + '|Puesto antes\t' + x.antes.toFixed(1) + '\nPuesto ahora\t' + x.ahora.toFixed(1) + '\nVeces que aparecimos\t' + N(x.impresiones) + '\nClics\t' + N(x.clics))}"/>`;
   });
   $('chart-esc').innerHTML = svg + '</svg>';
+}
+const PAG = [['Página 1', 1, 10, '#3ccf7a'], ['Página 2', 10.0001, 20, '#2f6bff'], ['Página 3 o más', 20.0001, 1e9, '#8e8e96']];
+let visPag = 0;
+function pintarVisibles() {
+  const v = D.visibles || [], tot = v.reduce((a, x) => a + x.impresiones, 0);
+  const g = PAG.map(([l, a, b, c]) => { const r = v.filter((x) => x.puesto >= a && x.puesto <= b); return { l, c, r, imp: r.reduce((s, x) => s + x.impresiones, 0), cl: r.reduce((s, x) => s + x.clics, 0) }; });
+  $('vis-tot').textContent = `Esta semana: ${N(v.length)} búsquedas distintas, ${N(tot)} veces que aparecimos.`;
+  const W = 900; let x = 0, svg = `<svg viewBox="0 0 ${W} 30" width="100%" role="img" aria-label="Apariciones por página de Google">`;
+  g.forEach((p) => { const w = tot ? p.imp / tot * W : 0; if (w) svg += `<rect x="${x}" y="0" width="${Math.max(0, w - 2)}" height="30" rx="5" fill="${p.c}"/><rect class="mxd-hit" x="${x}" y="0" width="${w}" height="30" data-tip="${esc(p.l + '|Veces que aparecimos\t' + N(p.imp))}"/>`; x += w; });
+  $('chart-vis').innerHTML = svg + '</svg><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px">' + g.map((p) => `<div style="border-left:4px solid ${p.c};padding:4px 10px"><div style="font-weight:700">${p.l}: ${tot ? Math.round(p.imp / tot * 100) : 0}%</div><div class="muted" style="font-size:12px">${N(p.imp)} veces · ${N(p.r.length)} búsquedas · ${N(p.cl)} clics</div></div>`).join('') + '</div>';
+  $('vis-tabs').innerHTML = g.map((p, i) => `<button type="button" data-i="${i}" style="font:inherit;font-size:12px;border:1px solid ${i === visPag ? p.c : 'var(--line)'};background:${i === visPag ? p.c : 'var(--panel)'};color:${i === visPag ? '#111' : 'var(--fg)'};border-radius:99px;padding:4px 12px;cursor:pointer;font-weight:600">${p.l} (${p.r.length})</button>`).join('');
+  $('vis-tabs').querySelectorAll('button').forEach((b) => b.onclick = () => { visPag = +b.dataset.i; pintarVisibles(); });
+  const filas = [...g[visPag].r].sort((a, b) => b.impresiones - a.impresiones);
+  const t = $('t-vis'); t.textContent = '';
+  const hr = t.insertRow(); ['Lo que escribió la gente', 'Veces que aparecimos', 'Clics', 'Puesto ahora', 'Antes'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; if (i) th.className = 'n'; hr.appendChild(th); });
+  if (!filas.length) { const c = t.insertRow().insertCell(); c.colSpan = 5; c.className = 'muted'; c.textContent = 'Ninguna búsqueda en esta página'; return; }
+  filas.forEach((r) => { const tr = t.insertRow(); tr.insertCell().textContent = r.busqueda;
+    [N(r.impresiones), N(r.clics), r.puesto.toFixed(1)].forEach((v) => { const c = tr.insertCell(); c.textContent = v; c.className = 'n'; });
+    const c = tr.insertCell(); c.className = 'n';
+    if (r.antes == null) c.innerHTML = '<span class="muted">nueva</span>';
+    else { const d = r.antes - r.puesto; c.innerHTML = `${r.antes.toFixed(1)} <b style="color:${Math.abs(d) < 0.5 ? 'var(--muted)' : d > 0 ? 'var(--ok)' : 'var(--bad)'}">${Math.abs(d) < 0.5 ? '=' : d > 0 ? '↑' : '↓'}</b>`; } });
 }
 cargar();
 cargarShopping();

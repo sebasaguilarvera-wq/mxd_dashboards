@@ -58,6 +58,11 @@
     <p class="muted" style="margin:0 0 8px;font-size:13px">Estado en vivo de Merchant Center (los listados gratis de la pestaña Shopping y de Google). <span id="gen-sh"></span></p>
     <div class="kp" id="kp-sh"></div>
     <div id="chart-sh" style="margin-top:14px"></div>
+    <h3 style="margin:18px 0 6px;font-size:15px">¿Cuántas veces salen nuestros productos en Google? (últimos 28 días)</h3>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Veces que Google mostró un producto de Pasillo con foto y precio (Shopping, Imágenes, buscador) y clics. Google entrega este dato desde el 10-dic.</p>
+    <div class="leg-w"><span><i style="background:#f5c84c"></i>Veces que aparecimos</span><span><i style="background:#3ccf7a;border-radius:50%"></i>Clics</span></div>
+    <div id="chart-shr"></div>
+    <table id="t-shr" style="margin-top:10px"></table>
     <h3 style="margin:18px 0 6px;font-size:15px">Avisos de Google</h3>
     <table id="t-sh"></table>
   </section>
@@ -190,7 +195,22 @@ function cargarShopping(fresco) {
   fetch('/api/shopping' + (fresco ? '?t=' + Date.now() : '')).then((r) => r.json()).then((d) => { if (d.error) throw new Error(d.error); pintarShopping(d); })
     .catch((e) => { $('gen-sh').innerHTML = '<span class="err">No se pudo leer Merchant Center: ' + esc(e.message) + '</span>'; });
 }
+function pintarRendimiento(r) {
+  if (!r || !r.dias || !r.dias.length) { $('chart-shr').innerHTML = '<p class="muted">Google todavía no entrega datos.</p>'; $('t-shr').textContent = ''; return; }
+  const ds = r.dias, W = 900, H = 220, P = { l: 40, r: 8, t: 32, b: 26 }, alto = H - P.t - P.b, bw = (W - P.l - P.r) / ds.length;
+  const max = Math.max(1, ...ds.map((d) => d.impresiones)), y = (v) => P.t + alto - v / max * alto;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Apariciones y clics por día en Google">`;
+  for (let g = 0; g <= 4; g++) { const v = Math.round(max * g / 4); svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`; }
+  ds.forEach((d, i) => { const x = P.l + i * bw + 2, w = Math.max(2, bw - 4), h = d.impresiones / max * alto;
+    if (h) svg += `<rect x="${x}" y="${P.t + alto - h}" width="${w}" height="${Math.max(h, 2)}" rx="4" fill="#f5c84c"/>`;
+    if (d.clics) svg += `<circle cx="${x + w / 2}" cy="${P.t + alto - h - 12}" r="9" fill="#3ccf7a"/><text x="${x + w / 2}" y="${P.t + alto - h - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="#111">${d.clics}</text>`;
+    svg += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${fecha(d.dia)}</text>`;
+    svg += `<rect class="mxd-hit" x="${P.l + i * bw}" y="${P.t}" width="${bw}" height="${alto}" data-tip="${esc(fecha(d.dia) + '|Veces que aparecimos\t' + N(d.impresiones) + '\nClics\t' + N(d.clics))}"/>`; });
+  $('chart-shr').innerHTML = svg + '</svg>';
+  tabla('t-shr', [['producto', 'Producto'], ['impresiones', 'Veces que apareció', N], ['clics', 'Clics', N]], r.productos);
+}
 function pintarShopping(d) {
+  pintarRendimiento(d.rendimiento);
   $('gen-sh').textContent = 'Actualizado ' + new Date(d.generado).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) + '.';
   const k = (l, v, c, sub, tip) => `<div class="kpi" style="--c:${c}"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${N(v)}</div><div class="d">${sub}</div></div>`;
   const pct = (v) => d.total ? Math.round(v / d.total * 100) + '% del total' : '';

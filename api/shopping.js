@@ -40,7 +40,21 @@ export default async function handler(req, res) {
         const t = attr.title || p.offerId; if (!avisos[k].productos.includes(t) && avisos[k].productos.length < 30) avisos[k].productos.push(t);
       }
     }
-    const d = { generado: new Date().toISOString(), total: items.length - intl, internacional: intl, ...est,
+    // Rendimiento en Google (Shopping, Imágenes, buscador) de los últimos 28 días.
+    const rep = async (query) => (await fetch(`https://merchantapi.googleapis.com/reports/v1/accounts/${CUENTA}/reports:search`, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ query }) }).then((r) => r.json())).results || [];
+    const hoy = new Date(Date.now() - 5 * 3600000), f = (n) => new Date(hoy - n * 86400000).toISOString().slice(0, 10);
+    const rango = `date BETWEEN '${f(28)}' AND '${f(1)}'`;
+    const [porDia, porProd] = await Promise.all([
+      rep(`SELECT date, clicks, impressions FROM product_performance_view WHERE ${rango}`).catch(() => []),
+      rep(`SELECT title, clicks, impressions FROM product_performance_view WHERE ${rango} ORDER BY clicks DESC, impressions DESC LIMIT 15`).catch(() => []),
+    ]);
+    const fecha = (o) => `${o.year}-${String(o.month).padStart(2, '0')}-${String(o.day).padStart(2, '0')}`;
+    const rendimiento = {
+      dias: porDia.map((x) => x.productPerformanceView).map((v) => ({ dia: fecha(v.date), clics: +v.clicks || 0, impresiones: +v.impressions || 0 })).sort((a, b) => a.dia.localeCompare(b.dia)),
+      productos: porProd.map((x) => x.productPerformanceView).map((v) => ({ producto: v.title, clics: +v.clicks || 0, impresiones: +v.impressions || 0 })),
+    };
+    const d = { generado: new Date().toISOString(), total: items.length - intl, internacional: intl, rendimiento, ...est,
       avisos: Object.values(avisos).sort((a, b) => b.n - a.n) };
     cache = { t: Date.now(), d };
     res.status(200).json(d);

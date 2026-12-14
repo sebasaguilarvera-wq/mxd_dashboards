@@ -56,9 +56,9 @@
     <div id="chart-dos"></div>
   </section>
   <section class="panel">
-    <h2>¿Qué búsquedas suben hacia la página 1 de Google?</h2>
-    <p class="muted" style="margin:0 0 8px;font-size:13px">Cada línea es una búsqueda real: a la izquierda, su puesto en el periodo anterior; a la derecha, ahora. Página 1 = puestos 1 a 10 (la primera pantalla de Google, donde está casi todo el clic). Verde = subió, rojo = bajó. El número es el PUESTO; entre paréntesis, cuántas veces aparecimos esta semana. Son las 16 búsquedas con más apariciones.</p>
-    <div class="leg-w"><span><i style="background:#3ccf7a"></i>Subió</span><span><i style="background:#ff6b6b"></i>Bajó</span><span><i style="background:#8e8e96"></i>Igual</span></div>
+    <h2>¿Qué búsquedas llegaron a la página 1 de Google?</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Todas las búsquedas que esta semana salieron en la página 1 (puestos 1 a 10). Arriba, las que ya salían, con su puesto de la semana anterior; verde grueso = saltó desde la página 2 o más abajo. Abajo, las nuevas. El número es el PUESTO; entre paréntesis, cuántas veces aparecimos.</p>
+    <div class="leg-w"><span><i style="background:#3ccf7a"></i>Subió</span><span><i style="background:#ff6b6b"></i>Bajó</span><span><i style="background:#8e8e96"></i>Igual</span><span><i style="background:#2f6bff"></i>Nueva</span></div>
     <div id="chart-esc"></div>
   </section>
   <section class="panel">
@@ -294,30 +294,31 @@ function pintarIA() {
   $('chart-ia').innerHTML = svg + '</svg>';
 }
 function pintarEscalera() {
-  const e = D.escalera || [];
-  if (!e.length) { $('chart-esc').innerHTML = '<p class="muted">Sin búsquedas para comparar en estas fechas.</p>'; return; }
-  const TOPE = Math.max(30, Math.ceil(Math.max(...e.map((x) => Math.max(x.antes, x.ahora))) / 10) * 10);
-  const W = 900, H = 520, P = { t: 30, b: 16 }, xA = 250, xB = 560, alto = H - P.t - P.b;
+  // Búsquedas que esta semana están en la página 1 (puesto ≤ 10): las que ya salían (líneas) y las nuevas (lista).
+  const p1 = (D.visibles || []).filter((x) => x.puesto <= 10);
+  const e = p1.filter((x) => x.antes != null).sort((a, b) => a.puesto - b.puesto), nuevas = p1.filter((x) => x.antes == null).sort((a, b) => b.impresiones - a.impresiones || a.puesto - b.puesto);
+  if (!p1.length) { $('chart-esc').innerHTML = '<p class="muted">Ninguna búsqueda en la página 1 en estas fechas.</p>'; return; }
+  const TOPE = Math.max(20, Math.ceil(Math.max(0, ...e.map((x) => x.antes)) / 10) * 10);
+  const W = 900, xA = 240, xB = 540, P = { t: 34 }, H = Math.max(420, e.length * 30 + 60), alto = H - P.t - 14;
   const y = (v) => P.t + (Math.min(v, TOPE) - 1) / (TOPE - 1) * alto;
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Puesto antes y ahora por búsqueda">`;
-  for (let p = 0; p * 10 < TOPE; p++) {
-    const y0 = y(p * 10 + 1) - (p ? 0 : 6), y1 = y(Math.min(TOPE, p * 10 + 10)) + 6;
-    svg += `<rect x="0" y="${y0}" width="${W}" height="${y1 - y0}" fill="${p === 0 ? 'rgba(60,207,122,.12)' : p % 2 ? 'rgba(255,255,255,.03)' : 'transparent'}" rx="6"/>`;
-    svg += `<text x="${W - 8}" y="${(y0 + y1) / 2 + 4}" text-anchor="end" font-size="12" fill="${p === 0 ? '#3ccf7a' : 'var(--muted)'}" font-weight="${p === 0 ? 700 : 400}">Página ${p + 1}</text>`;
-  }
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Búsquedas en la página 1 y su puesto anterior">`;
+  for (let p = 0; p * 10 < TOPE; p++) { const y0 = y(p * 10 + 1) - 8, y1 = y(Math.min(TOPE, p * 10 + 10)) + 8;
+    svg += `<rect x="0" y="${y0}" width="${W}" height="${y1 - y0}" fill="${p === 0 ? 'rgba(60,207,122,.12)' : 'rgba(255,255,255,.03)'}" rx="6"/><text x="${W - 8}" y="${y0 + 18}" text-anchor="end" font-size="12" fill="${p === 0 ? '#3ccf7a' : 'var(--muted)'}" font-weight="700">Página ${p + 1}</text>`; }
   svg += `<text x="${xA}" y="16" text-anchor="middle" font-size="12" fill="var(--muted)">Antes (${fecha(D.pDesde)} – ${fecha(D.pHasta)})</text><text x="${xB}" y="16" text-anchor="middle" font-size="12" fill="var(--muted)">Ahora (${fecha(D.desde)} – ${fecha(D.hasta)})</text>`;
-  // Evita etiquetas encimadas: separa a 13 px mínimo en cada lado.
-  const sep = (arr) => { const o = arr.map((v, i) => ({ i, y: v })).sort((a, b) => a.y - b.y); for (let k = 1; k < o.length; k++) if (o[k].y - o[k - 1].y < 13) o[k].y = o[k - 1].y + 13; const r = []; o.forEach((x) => r[x.i] = x.y); return r; };
-  const lA = sep(e.map((x) => y(x.antes))), lB = sep(e.map((x) => y(x.ahora)));
+  const sep = (arr) => { const o = arr.map((v, i) => ({ i, y: v })).sort((a, b) => a.y - b.y); for (let k = 1; k < o.length; k++) if (o[k].y - o[k - 1].y < 14) o[k].y = o[k - 1].y + 14; const r = []; o.forEach((x) => r[x.i] = x.y); return r; };
+  const lA = sep(e.map((x) => y(x.antes))), lB = sep(e.map((x) => y(x.puesto)));
   e.forEach((x, i) => {
-    const d = x.antes - x.ahora, c = Math.abs(d) < 0.5 ? '#8e8e96' : d > 0 ? '#3ccf7a' : '#ff6b6b';
-    svg += `<line x1="${xA}" y1="${y(x.antes)}" x2="${xB}" y2="${y(x.ahora)}" stroke="${c}" stroke-width="2"/><circle cx="${xA}" cy="${y(x.antes)}" r="4" fill="${c}"/><circle cx="${xB}" cy="${y(x.ahora)}" r="5" fill="${c}" stroke="var(--panel)" stroke-width="2"/>`;
-    svg += `<text x="${xA - 12}" y="${lA[i] + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${esc(x.busqueda)} · puesto ${x.antes.toFixed(0)}</text>`;
-    svg += `<text x="${xB + 12}" y="${lB[i] + 4}" font-size="11" fill="var(--fg)">puesto ${x.ahora.toFixed(0)} · ${esc(x.busqueda)} (${N(x.impresiones)} veces)</text>`;
-    svg += `<line class="mxd-hit" x1="${xA}" y1="${y(x.antes)}" x2="${xB}" y2="${y(x.ahora)}" stroke="transparent" stroke-width="14" data-tip="${esc(x.busqueda + '|Puesto antes\t' + x.antes.toFixed(1) + '\nPuesto ahora\t' + x.ahora.toFixed(1) + '\nVeces que aparecimos\t' + N(x.impresiones) + '\nClics\t' + N(x.clics))}"/>`;
+    const d = x.antes - x.puesto, c = Math.abs(d) < 0.5 ? '#8e8e96' : d > 0 ? '#3ccf7a' : '#ff6b6b', salto = x.antes > 10;
+    svg += `<line x1="${xA}" y1="${y(x.antes)}" x2="${xB}" y2="${y(x.puesto)}" stroke="${c}" stroke-width="${salto ? 3 : 2}"/><circle cx="${xA}" cy="${y(x.antes)}" r="4" fill="${c}"/><circle cx="${xB}" cy="${y(x.puesto)}" r="5" fill="${c}" stroke="var(--panel)" stroke-width="2"/>`;
+    svg += `<line x1="${xA - 4}" y1="${y(x.antes)}" x2="${xA - 18}" y2="${lA[i]}" stroke="var(--line)"/><text x="${xA - 22}" y="${lA[i] + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${esc(x.busqueda)} · puesto ${x.antes.toFixed(0)}</text>`;
+    svg += `<line x1="${xB + 6}" y1="${y(x.puesto)}" x2="${xB + 20}" y2="${lB[i]}" stroke="var(--line)"/><text x="${xB + 24}" y="${lB[i] + 4}" font-size="11" fill="${salto ? '#3ccf7a' : 'var(--fg)'}" font-weight="${salto ? 700 : 400}">puesto ${x.puesto.toFixed(0)} · ${esc(x.busqueda)} (${N(x.impresiones)} ${x.impresiones === 1 ? 'vez' : 'veces'})</text>`;
+    svg += `<line class="mxd-hit" x1="${xA}" y1="${y(x.antes)}" x2="${xB}" y2="${y(x.puesto)}" stroke="transparent" stroke-width="12" data-tip="${esc(x.busqueda + '|Puesto antes\t' + x.antes.toFixed(1) + '\nPuesto ahora\t' + x.puesto.toFixed(1) + '\nVeces que aparecimos\t' + N(x.impresiones) + '\nClics\t' + N(x.clics))}"/>`;
   });
-  $('chart-esc').innerHTML = svg + '</svg>';
+  const chips = nuevas.map((x) => `<span style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-left:4px solid #2f6bff;border-radius:6px;padding:3px 8px;font-size:12px;margin:0 6px 6px 0"><b>${x.puesto.toFixed(0)}º</b>${esc(x.busqueda)}<span class="muted">${N(x.impresiones)}×</span></span>`).join('');
+  $('chart-esc').innerHTML = `<h3 style="margin:4px 0 6px;font-size:15px">Ya salíamos y ahora estamos en la página 1 (${e.length})</h3>` + svg + '</svg>' +
+    `<h3 style="margin:18px 0 6px;font-size:15px">Nuevas: la semana anterior no salíamos y ahora estamos en la página 1 (${nuevas.length})</h3><p class="muted" style="margin:0 0 8px;font-size:12px">Puesto · lo que escribió la gente · veces que aparecimos.</p><div>${chips}</div>`;
 }
+
 const PAG = [['Página 1', 1, 10, '#3ccf7a'], ['Página 2', 10.0001, 20, '#2f6bff'], ['Página 3 o más', 20.0001, 1e9, '#8e8e96']];
 let visPag = 0;
 function pintarVisibles() {

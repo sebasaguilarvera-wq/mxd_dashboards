@@ -92,11 +92,6 @@
     <div id="chart-orig"></div>
     <table id="t-orig" style="margin-top:12px"></table>
   </section>
-  <section class="panel">
-    <h2>Búsquedas a punto de llegar a la página 1</h2>
-    <p class="muted" style="margin:0 0 8px;font-size:13px">Aparecemos entre el puesto 4 y 20 (final de la página 1 o la página 2). Son las más fáciles de subir mejorando la ficha o el texto. Ordenadas por cuántas veces nos vieron. Tendencia = cuántos puestos subió o bajó contra el periodo anterior.</p>
-    <table id="t-zona"></table>
-  </section>
 </div>
 <script>
 const N = (n) => (n || 0).toLocaleString('es-PE', { maximumFractionDigits: 0 });
@@ -166,11 +161,6 @@ function pintar() {
   pintarDos();
   pintarOrigenes();
   pintarIA();
-  tabla('t-zona', [['busqueda', 'Búsqueda en Google'], ['impresiones', 'Veces que aparecimos', N], ['puesto', 'Puesto', (v) => v.toFixed(1)], ['pagina', 'Página'], ['tend', 'Tendencia'], ['clics', 'Clics', N]], D.zona.map((z) => ({ ...z, pagina: z.puesto <= 10 ? 'Página 1' : 'Página 2', tend: z.antes == null ? 'nueva' : String(z.antes - z.puesto) })));
-  document.querySelectorAll('#t-zona tr').forEach((tr, i) => { const c = tr.cells[3]; if (!i || !c) return; const p1 = c.textContent === 'Página 1';
-    c.innerHTML = `<span style="display:inline-block;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:600;background:${p1 ? '#3ccf7a' : '#2f6bff'};color:${p1 ? '#111' : '#fff'}">${c.textContent}</span>`;
-    const t = tr.cells[4], v = t.textContent; if (v === 'nueva') { t.innerHTML = '<span style="color:#2f6bff;font-weight:600">● nueva</span>'; return; }
-    const d = Number(v), z = D.zona[i - 1]; t.innerHTML = Math.abs(d) < 0.5 ? `<span class="muted">= igual (antes ${z.antes.toFixed(0)})</span>` : `<b style="color:${d > 0 ? 'var(--ok)' : 'var(--bad)'}">${d > 0 ? '↑ subió' : '↓ bajó'} ${Math.abs(d).toFixed(0)}</b> <span class="muted">(antes ${z.antes.toFixed(0)})</span>`; });
 }
 const ORIG = {
   'Google gratis': ['#3ccf7a', 'Buscaron en Google y entraron sin anuncio. Es lo que sube con el posicionamiento orgánico.'],

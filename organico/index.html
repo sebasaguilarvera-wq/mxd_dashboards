@@ -42,6 +42,13 @@
   </section>
   <section><div class="kp" id="kp"></div></section>
   <section class="panel">
+    <h2>¿Dónde nos ven: link normal o ficha con foto?</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px"><b>Link normal</b> = el resultado azul de Google que lleva a pasillo.pe (Search Console). <b>Ficha con foto</b> = el producto con foto y precio en Shopping, Imágenes o el carrusel (Merchant Center). Desde el 10-dic, que es desde cuando Google entrega las dos.</p>
+    <div class="kp" id="kp-dos"></div>
+    <div class="leg-w" style="margin-top:12px"><span><i style="background:#2f6bff"></i>Link normal</span><span><i style="background:#f5c84c"></i>Ficha con foto</span></div>
+    <div id="chart-dos"></div>
+  </section>
+  <section class="panel">
     <h2>¿Qué búsquedas suben hacia la página 1 de Google?</h2>
     <p class="muted" style="margin:0 0 8px;font-size:13px">Cada línea es una búsqueda real: a la izquierda, su puesto en el periodo anterior; a la derecha, ahora. Página 1 = puestos 1 a 10 (la primera pantalla de Google, donde está casi todo el clic). Verde = subió, rojo = bajó. Las 16 búsquedas con más apariciones.</p>
     <div class="leg-w"><span><i style="background:#3ccf7a"></i>Subió</span><span><i style="background:#ff6b6b"></i>Bajó</span><span><i style="background:#8e8e96"></i>Igual</span></div>
@@ -148,6 +155,7 @@ function pintar() {
   $('chart').innerHTML = svg + '</svg>';
 
   pintarEscalera();
+  pintarDos();
   pintarOrigenes();
   pintarIA();
   tabla('t-zona', [['busqueda', 'Búsqueda en Google'], ['impresiones', 'Veces que aparecimos', N], ['puesto', 'Puesto', (v) => v.toFixed(1)], ['clics', 'Clics', N]], D.zona);
@@ -209,7 +217,30 @@ function pintarRendimiento(r) {
   $('chart-shr').innerHTML = svg + '</svg>';
   tabla('t-shr', [['producto', 'Producto'], ['impresiones', 'Veces que apareció', N], ['clics', 'Clics', N]], r.productos);
 }
+let SH = null;
+function pintarDos() {
+  if (!D || !SH || !SH.rendimiento || !SH.rendimiento.dias.length) return;
+  const m = Object.fromEntries(SH.rendimiento.dias.map((d) => [d.dia, d])), g = Object.fromEntries(D.dias.map((d) => [d.dia, d]));
+  const dias = [...new Set([...Object.keys(m), ...D.dias.map((d) => d.dia)])].filter((d) => d >= SH.rendimiento.dias[0].dia).sort();
+  const filas = dias.map((d) => ({ dia: d, li: g[d]?.impresiones || 0, lc: g[d]?.clics || 0, fi: m[d]?.impresiones || 0, fc: m[d]?.clics || 0, gsc: !!g[d] }));
+  const sum = (k) => filas.reduce((a, f) => a + f[k], 0);
+  const k = (c, l, v, sub, tip) => `<div class="kpi" style="--c:${c}"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${v}</div><div class="d">${sub}</div></div>`;
+  $('kp-dos').innerHTML = [
+    k('#2f6bff', 'Link normal · apariciones', N(sum('li')), N(sum('lc')) + ' clics', 'Veces que salió el resultado azul con un link a pasillo.pe.'),
+    k('#f5c84c', 'Ficha con foto · apariciones', N(sum('fi')), N(sum('fc')) + ' clics', 'Veces que Google mostró un producto con foto y precio (Shopping, Imágenes, carrusel).'),
+  ].join('');
+  const W = 900, H = 220, P = { l: 40, r: 8, t: 24, b: 26 }, alto = H - P.t - P.b, bw = (W - P.l - P.r) / filas.length;
+  const max = Math.max(1, ...filas.map((f) => Math.max(f.li, f.fi))), y = (v) => P.t + alto - v / max * alto;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Link normal contra ficha con foto por día">`;
+  for (let q = 0; q <= 4; q++) { const v = Math.round(max * q / 4); svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`; }
+  filas.forEach((f, i) => { const x = P.l + i * bw, w = Math.min(60, (bw - 10) / 2), c = x + bw / 2;
+    [[f.li, '#2f6bff', c - w - 1], [f.fi, '#f5c84c', c + 1]].forEach(([v, col, xx]) => { const h = v / max * alto; if (h) svg += `<rect x="${xx}" y="${P.t + alto - h}" width="${w}" height="${Math.max(h, 2)}" rx="4" fill="${col}"/>`; });
+    svg += `<text x="${c}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${fecha(f.dia)}</text>`;
+    svg += `<rect class="mxd-hit" x="${x}" y="${P.t}" width="${bw}" height="${alto}" data-tip="${esc(fecha(f.dia) + '|Link normal\t' + (f.gsc ? N(f.li) + ' · ' + N(f.lc) + ' clics' : 'aún sin dato') + '\nFicha con foto\t' + N(f.fi) + ' · ' + N(f.fc) + ' clics')}"/>`; });
+  $('chart-dos').innerHTML = svg + '</svg>';
+}
 function pintarShopping(d) {
+  SH = d; pintarDos();
   pintarRendimiento(d.rendimiento);
   $('gen-sh').textContent = 'Actualizado ' + new Date(d.generado).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) + '.';
   const k = (l, v, c, sub, tip) => `<div class="kpi" style="--c:${c}"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${N(v)}</div><div class="d">${sub}</div></div>`;

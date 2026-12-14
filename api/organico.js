@@ -81,7 +81,7 @@ export default async function handler(req, res) {
       })(),
       origenes: orig.lista || orig, ia: orig.ia || [], iaDesde: orig.iaDesde,
       zona: cons.filter((x) => x.puesto >= 4 && x.puesto <= 20).sort((a, b) => b.impresiones - a.impresiones)
-        .map((x) => ({ busqueda: x.k[0], impresiones: x.impresiones, puesto: x.puesto, clics: x.clics })),
+        .map((x) => ({ busqueda: x.k[0], impresiones: x.impresiones, puesto: x.puesto, clics: x.clics, antes: consP.find((y) => y.k[0] === x.k[0])?.puesto ?? null })),
     };
     cache = { k, t: Date.now(), d };
     res.status(200).json(d);

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meta Ads · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><script src="/assets/tip.js"></script><script src="/assets/pauta_config.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/margen.js"></script><style>
+<title>Meta Ads · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><script src="/assets/tip.js"></script><script src="/assets/pauta_config.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/margen.js"></script><script src="/assets/razones.js"></script><style>
 .mxd-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:#1d1b17;color:#fff;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .mxd-nav .nav-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .mxd-nav .nav-tabs a{color:#cfcac0;text-decoration:none;padding:5px 11px;border-radius:7px;white-space:nowrap;transition:background .15s,color .15s}
@@ -69,6 +69,20 @@
 .chips button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 18%,transparent);font-weight:600}
 .chips button[aria-pressed=false]{opacity:.55}
 .nota{font-size:13px;color:var(--muted);padding-left:18px;margin:8px 0 0}
+.pags{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+.pag{display:grid;grid-template-columns:64px 1fr;gap:12px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:12px;background:var(--panel)}
+.pag img{width:64px;height:64px;object-fit:cover;border-radius:6px;background:var(--acc-soft)}
+.pag .t{font-weight:600;font-size:14px;line-height:1.3}
+.pag .v{font-size:13px;margin:4px 0 6px}
+.pag .v b{font-size:18px}
+.sb{display:flex;height:12px;gap:2px;border-radius:4px;overflow:hidden;margin:2px 0 6px}
+.sb span{display:block;height:100%}
+.ag{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ag span{font-size:12px;font-weight:600;color:#fff;background:#c4523f;border-radius:99px;padding:1px 9px}
+.pag .s{font-size:12px;color:var(--muted)}
+#t-stock td,#t-stock th{white-space:nowrap}
+#t-stock td.nm{white-space:normal;font-weight:600;font-size:13px}
+#t-stock td.num{text-align:right}
 code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px;word-break:break-all}
 </style></head>
 <body>
@@ -92,6 +106,21 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
   <section class="aviso" id="sin-token" hidden>
     <b>Falta conectar la cuenta de Meta</b>
     Las ventas que llegan por Meta ya se ven. El gasto, el embudo y los anuncios aparecen cuando estén en Vercel <code>META_ACCESS_TOKEN</code> (token de usuario del sistema con <code>ads_read</code>) y <code>META_AD_ACCOUNT_ID</code> = <code>1411544431156016</code>.
+  </section>
+
+  <section class="panel">
+    <h2>¿Por qué puede estar pasando?</h2>
+    <p class="sub" style="margin:-4px 0 12px">Lo que reportan los hilos (Meta, Shopify, orgánico) y lo que el tablero calcula en vivo, como el stock de la página de cada anuncio.</p>
+    <div id="razones"></div>
+  </section>
+
+  <section class="panel">
+    <h2>¿Los anuncios llevan a páginas con stock?</h2>
+    <p class="sub" style="margin:-4px 0 12px">Si un anuncio trae clics y no vende, lo primero es ver si su página tiene tallas o colores agotados. Combinación = talla + color (o look) que el cliente puede elegir.</p>
+    <div class="pags" id="g-pags"></div>
+    <div class="leg-w"><span><i style="background:#2c8a63"></i>Con stock (3 o más)</span><span><i style="background:#c98a1e"></i>Quedan 1 o 2</span><span><i style="background:#c4523f"></i>Agotada</span></div>
+    <div class="tabla-wrap" style="overflow-x:auto"><table id="t-stock"><thead><tr><th>Anuncio</th><th>Lleva a</th><th>Gasto</th><th>Clics</th><th>Visitas web</th><th>Carritos</th><th>Ventas</th><th>Qué revisar</th></tr></thead><tbody></tbody></table></div>
+    <p class="nota" id="stock-nota"></p>
   </section>
 
   <section>
@@ -179,9 +208,50 @@ function cargar(fresco) {
   const q = new URLSearchParams({ desde: $('f-desde').value, hasta: $('f-hasta').value });
   if (fresco) q.set('t', Date.now());
   $('err').textContent = ''; $('gen').textContent = 'Cargando…';
+  cargarStock(fresco);
   fetch('/api/meta_panel?' + q).then((r) => r.json()).then((d) => { if (yo !== pide) return; D = d; pintar(); }).catch((e) => { $('err').textContent = 'No se pudieron cargar los datos: ' + e.message; });
 }
 $('f-obj').onchange = () => D && pintar();
+
+// ¿Los anuncios llevan a páginas con stock? + razones (regla de Sebastian 14-dic)
+const SEMS = { vende: ['#2c8a63', 'Vende'], stock: ['#c4523f', 'Revisar STOCK'], anuncio: ['#c98a1e', 'Revisar anuncio o precio'], ojo: ['#c4523f', 'Página con agotados'], espera: ['#8a96a0', 'Pocos datos aún'] };
+const corto = (n) => String(n || '').replace(/^(IMAGEN|VIDEO|CARRUSEL)-(PASILLO|MARCA)-/i, '').replace(/-/g, ' · ');
+let pideS = 0;
+function cargarStock(fresco) {
+  const yo = ++pideS, q = new URLSearchParams({ desde: $('f-desde').value });
+  if (fresco) q.set('t', Date.now());
+  fetch('/api/anuncios_stock?' + q).then((r) => r.json()).then((d) => { if (yo === pideS) pintarStock(d); })
+    .catch((e) => { $('stock-nota').textContent = 'No cargó el stock: ' + e.message; Razones.pintar('razones', ['meta', 'web']); });
+}
+function pintarStock(d) {
+  const pags = d.paginas || {}, vivos = [];
+  const porPag = {};
+  for (const a of d.anuncios) (porPag[a.handle] ||= []).push(a);
+  $('g-pags').innerHTML = Object.entries(pags).map(([h, p]) => {
+    if (!p.existe) return `<div class="pag" style="--c:#c4523f"><span></span><div><div class="t">${esc(h)}</div><div class="v">La página no existe en Shopify</div></div></div>`;
+    const con = p.combinaciones - p.sinStock - p.pocas, mal = p.sinStock / p.combinaciones >= 0.25 || p.agotadas.length;
+    const n = (porPag[h] || []).length;
+    if (mal || !p.activo) vivos.push({ estado: 'frena', titulo: `${p.titulo}: ${p.sinStock} de ${p.combinaciones} combinaciones agotadas`, detalle: (p.agotadas.length ? 'Agotado del todo: ' + p.agotadas.map((x) => x.opcion.toLowerCase() + ' ' + x.valor).join(', ') + '. ' : '') + `Llevan aquí ${n} anuncio${n === 1 ? '' : 's'}.`, fuente: 'En vivo, Shopify' });
+    else if (p.pocas) vivos.push({ estado: 'vigilar', titulo: `${p.titulo}: ${p.pocas} combinaciones con 1 o 2 unidades`, detalle: `Todo se puede comprar hoy. Llevan aquí ${n} anuncio${n === 1 ? '' : 's'}.`, fuente: 'En vivo, Shopify' });
+    const w = (k) => (k / p.combinaciones * 100).toFixed(2) + '%';
+    return `<div class="pag" style="--c:${mal ? '#c4523f' : p.pocas ? '#c98a1e' : '#2c8a63'}">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : '<span></span>'}<div>
+      <div class="t">${esc(p.titulo)}</div>
+      <div class="v"><b>${p.combinaciones - p.sinStock}</b> de ${p.combinaciones} combinaciones se pueden comprar</div>
+      <div class="sb" data-tip="${esc(p.titulo)}|${con} con stock · ${p.pocas} con 1 o 2 · ${p.sinStock} agotadas"><span style="width:${w(con)};background:#2c8a63"></span><span style="width:${w(p.pocas)};background:#c98a1e"></span><span style="width:${w(p.sinStock)};background:#c4523f"></span></div>
+      ${p.agotadas.length ? '<div class="ag">' + p.agotadas.map((x) => `<span>${esc(x.opcion)}: ${esc(x.valor)} agotado</span>`).join('') + '</div>' : ''}
+      <div class="s">${n} anuncio${n === 1 ? '' : 's'} llevan aquí${p.activo ? '' : ' · la página NO está activa'}</div></div></div>`;
+  }).join('') || '<p class="sub">No hay anuncios con página de producto en el rango.</p>';
+  $('t-stock').querySelector('tbody').innerHTML = d.anuncios.map((a) => {
+    const s = SEMS[a.semaforo.k] || SEMS.espera, p = pags[a.handle] || {};
+    return `<tr><td class="nm" title="${esc(a.nombre)}">${esc(corto(a.nombre))}</td><td>${esc((p.titulo || a.handle).split(' · ')[0])}</td>
+      <td class="num">${a.gasto == null ? '—' : S(a.gasto, 2)}</td><td class="num">${a.clics == null ? '—' : N(a.clics)}</td><td class="num">${N(a.visitas)}</td><td class="num">${N(a.carrito)}</td><td class="num">${N(a.ventas)}</td>
+      <td><span class="sem" style="background:${s[0]}" data-tip="${esc(s[1])}|${esc(a.semaforo.t)}">${s[1]}</span></td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="sub">Sin anuncios en el rango.</td></tr>';
+  $('stock-nota').textContent = (d.conMeta ? '' : 'Sin conexión a Meta: gasto y clics aparecen cuando esté el token en Vercel; los anuncios salen de las visitas de la web. ') +
+    'Regla: con 15 clics o visitas y 0 ventas, si la página tiene una opción agotada del todo o 25% de combinaciones agotadas, se revisa el STOCK primero; si no, el anuncio o el precio.';
+  Razones.pintar('razones', ['meta', 'web'], vivos);
+}
+
 
 function pintar() {
   const d = D, m = d.meta, fo = $('f-obj').value;

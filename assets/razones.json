@@ -1,0 +1,295 @@
+{
+ "_como": "Razones que mandan los hilos para explicar resultados (regla de Sebastian, 14-dic). estado: frena (frena ventas hoy) · vigilar (puede afectar) · arreglado (con fecha 'arreglo', sirve para comparar antes y después) · hito (cambio que mueve los números). areas: meta, web, organico, falabella, pauta, resumen.",
+ "razones": [
+  {
+   "id": "meta-encendida",
+   "fecha": "2026-12-14",
+   "areas": [
+    "meta",
+    "pauta",
+    "resumen"
+   ],
+   "estado": "hito",
+   "titulo": "Campaña Kit + Oficina encendida el 14-dic a las 14:28",
+   "detalle": "S/20 al día en cada conjunto y 8 anuncios. Antes de hoy el gasto 0 era real: estaba en pausa.",
+   "fuente": "Ejecutor Meta"
+  },
+  {
+   "id": "meta-audience-network",
+   "fecha": "2026-12-14",
+   "areas": [
+    "meta",
+    "pauta",
+    "web"
+   ],
+   "estado": "frena",
+   "titulo": "Casi todo el gasto se fue a Audience Network (apps y webs de terceros)",
+   "detalle": "Primeras horas del 14-dic: 3,848 de 3,858 impresiones y 110 clics ahí, pero solo 22 cargaron la web (20%). Clics de baja calidad: inflan clics sin traer visitas reales.",
+   "fuente": "Trackeo web + dashboard"
+  },
+  {
+   "id": "meta-revision",
+   "fecha": "2026-12-14",
+   "areas": [
+    "meta",
+    "pauta"
+   ],
+   "estado": "vigilar",
+   "titulo": "Anuncios en revisión de Meta por el cambio a 2 textos",
+   "detalle": "Mientras Meta los revisa casi no gastan. Gasto bajo en esos días no es mal resultado.",
+   "fuente": "Ejecutor Meta"
+  },
+  {
+   "id": "meta-borrador",
+   "fecha": "2026-12-14",
+   "areas": [
+    "meta"
+   ],
+   "estado": "vigilar",
+   "titulo": "Publicar un borrador viejo en Ads Manager pisa las versiones verticales",
+   "detalle": "Si se edita en Ads Manager, descartar los cambios sin publicar antes de tocar nada.",
+   "fuente": "Ejecutor Meta"
+  },
+  {
+   "id": "web-videos-samcoc",
+   "fecha": "2026-12-14",
+   "areas": [
+    "web",
+    "meta",
+    "resumen"
+   ],
+   "estado": "hito",
+   "titulo": "Videos en 54 fichas Samsara y Cocoon (\"Míralo en video\")",
+   "detalle": "Desde el 14-dic ~17h. 25 fichas con video de su propia prenda y 29 solo con videos generales de la marca. Las medias de compresión no tienen video propio: si no convierten, es una razón a considerar.",
+   "fuente": "ULTIMATE SHOPIFY"
+  },
+  {
+   "id": "web-descuento-falso",
+   "fecha": "2026-12-13",
+   "arreglo": "2026-12-14",
+   "areas": [
+    "web",
+    "meta",
+    "organico",
+    "resumen"
+   ],
+   "estado": "arreglado",
+   "titulo": "Descuento falso en 54 juguetes Classic World",
+   "detalle": "La ficha mostraba 15-30% menos y el carrito cobraba el precio lleno (bicicleta: S/511.70 en la ficha, S/602 al pagar). Pudo causar carritos abandonados.",
+   "fuente": "ULTIMATE SHOPIFY"
+  },
+  {
+   "id": "web-celular",
+   "fecha": "2026-12-13",
+   "arreglo": "2026-12-14",
+   "areas": [
+    "web",
+    "meta",
+    "resumen"
+   ],
+   "estado": "arreglado",
+   "titulo": "Bloqueos al comprar desde el celular",
+   "detalle": "WhatsApp tapaba \"Ir a pagar\", menú ilegible, buscador de 1 producto por pantalla, logos de marcas invisibles y el \"+\" metía la primera talla sin preguntar.",
+   "fuente": "ULTIMATE SHOPIFY"
+  },
+  {
+   "id": "web-cw-archivados",
+   "fecha": "2026-12-12",
+   "areas": [
+    "web",
+    "organico",
+    "resumen"
+   ],
+   "estado": "frena",
+   "titulo": "18 juguetes Classic World con stock no se pueden comprar",
+   "detalle": "329 unidades (S/45,289 a precio de venta) siguen archivadas o en borrador en Shopify. Falta tu OK para activarlas.",
+   "fuente": "ULTIMATE SHOPIFY"
+  },
+  {
+   "id": "web-extranjero",
+   "fecha": "2026-12-11",
+   "arreglo": "2026-12-11",
+   "areas": [
+    "web"
+   ],
+   "estado": "arreglado",
+   "titulo": "La tienda salía agotada fuera de Perú",
+   "detalle": "Visto desde Colombia. Se arregló el 11-dic.",
+   "fuente": "ULTIMATE SHOPIFY"
+  },
+  {
+   "id": "org-precio-packs",
+   "fecha": "2026-12-07",
+   "arreglo": "2026-12-11",
+   "areas": [
+    "organico"
+   ],
+   "estado": "arreglado",
+   "titulo": "Google veía otro precio en los packs de medias",
+   "detalle": "La ficha decía el precio más bajo y no el del pack elegido. Avisos de precio distinto: 6 → 0.",
+   "fuente": "Plan orgánico"
+  },
+  {
+   "id": "org-datos-tienda",
+   "fecha": "2026-12-14",
+   "areas": [
+    "organico"
+   ],
+   "estado": "hito",
+   "titulo": "Google ya lee quién es Pasillo desde la portada",
+   "detalle": "Nombre, logo, Instagram, Facebook, WhatsApp, envío (S/12, gratis desde S/150) y cambios en 7 días. Antes la portada no tenía estos datos.",
+   "fuente": "Plan orgánico"
+  },
+  {
+   "id": "org-redirecciones",
+   "fecha": "2026-12-14",
+   "arreglo": "2026-12-14",
+   "areas": [
+    "organico",
+    "web"
+   ],
+   "estado": "arreglado",
+   "titulo": "Links viejos que terminaban en página no encontrada",
+   "detalle": "Creaplast, seguimiento de pedido y juguetes archivados ahora llevan a su categoría. 5 categorías vacías salieron de Google.",
+   "fuente": "Plan orgánico"
+  },
+  {
+   "id": "org-faq",
+   "fecha": "2026-12-11",
+   "areas": [
+    "organico"
+   ],
+   "estado": "hito",
+   "titulo": "Preguntas frecuentes en 20 fichas",
+   "detalle": "Para las 20 búsquedas en puesto 4 a 20. Se mide su puesto en cada reporte.",
+   "fuente": "Plan orgánico"
+  },
+  {
+   "id": "org-feed-internacional",
+   "fecha": "2026-12-14",
+   "areas": [
+    "organico"
+   ],
+   "estado": "vigilar",
+   "titulo": "Shopify manda una copia de la tienda a Google para unos 90 países",
+   "detalle": "692 copias con aviso de pago inválido fuera de Perú. El tablero ya cuenta solo Perú. Falta saber si los mercados internacionales se activaron a propósito.",
+   "fuente": "Plan orgánico"
+  },
+  {
+   "id": "org-atraso",
+   "fecha": "2026-12-07",
+   "areas": [
+    "organico"
+   ],
+   "estado": "vigilar",
+   "titulo": "Search Console llega con 2 días de atraso",
+   "detalle": "Los 2 últimos días siempre se ven bajos: no es caída.",
+   "fuente": "Plan orgánico"
+  },
+  {
+   "id": "fal-arrurru-stock",
+   "fecha": "2026-12-14",
+   "areas": [
+    "falabella",
+    "resumen"
+   ],
+   "estado": "vigilar",
+   "titulo": "Arrurrú: Falabella muestra 12 frascos por producto",
+   "detalle": "Desde el 14-dic 12:40 usan el código de unidad (antes de caja). Ese es el techo de venta hasta que almacén pase cajas a unidades en Check.",
+   "fuente": "ULTIMATE SEO FALABELLA"
+  },
+  {
+   "id": "fal-arrurru-compliance",
+   "fecha": "2026-12-14",
+   "areas": [
+    "falabella"
+   ],
+   "estado": "vigilar",
+   "titulo": "Arrurrú: 10 fichas en revisión de Falabella",
+   "detalle": "Las 10 siguen en revisión de Falabella (pending). 9 títulos ahora dicen \"Hipoalergénico\". Colonia Rosada creada el 14-dic: aprobada y con 22 de stock. Cada ficha tiene solo 3 fotos (colonias 4) y no hay más.",
+   "fuente": "ULTIMATE SEO FALABELLA"
+  },
+  {
+   "id": "fal-compresion-qc",
+   "fecha": "2026-12-14",
+   "areas": [
+    "falabella",
+    "resumen"
+   ],
+   "estado": "frena",
+   "titulo": "Samsara: el pack de compresión x4, el más vendido, sale sin stock",
+   "detalle": "Sigue en revisión de Falabella (\"Producto no autorizado\"). Tenía 10 ventas.",
+   "fuente": "ULTIMATE SEO FALABELLA"
+  },
+  {
+   "id": "fal-camion",
+   "fecha": "2026-12-10",
+   "areas": [
+    "falabella"
+   ],
+   "estado": "frena",
+   "titulo": "Camión Portaautos 53771 con 1 unidad en Falabella",
+   "detalle": "Es el más vendido en tiendas.",
+   "fuente": "ULTIMATE SEO FALABELLA"
+  },
+  {
+   "id": "fal-cohete",
+   "fecha": "2026-12-14",
+   "areas": [
+    "falabella",
+    "pauta"
+   ],
+   "estado": "vigilar",
+   "titulo": "Campaña juguetes: el Cohete casi no se muestra",
+   "detalle": "393 impresiones y 2 clics del 8 al 14-dic. Se apaga un juguete cuando su gasto sin venta llega a su costo máximo por venta.",
+   "fuente": "ULTIMATE SEO FALABELLA"
+  },
+  {
+   "id": "fal-fotos",
+   "fecha": "2026-12-10",
+   "areas": [
+    "falabella"
+   ],
+   "estado": "vigilar",
+   "titulo": "Faltan 247 fotos en 41 de 45 modelos Samsara y Cocoon con stock",
+   "detalle": "Colores con menos de 5 fotos. Completarlas cuesta unos US$25 de OpenAI. También pantimedias SAM.04 y SAM.17 y la foto principal de 27 juguetes.",
+   "fuente": "ULTIMATE SEO FALABELLA"
+  },
+  {
+   "id": "fal-margen-samcoc",
+   "fecha": "2026-12-14",
+   "areas": [
+    "falabella",
+    "pauta",
+    "resumen"
+   ],
+   "estado": "frena",
+   "titulo": "Samsara y Cocoon en Falabella dejan máximo S/10.63 por venta",
+   "detalle": "6 modelos pierden plata (pantimedias de S/28-29). Ninguno llega a los S/24 para pautar: la pauta de estas marcas va en los packs de Pasillo, no en Falabella.",
+   "fuente": "ULTIMATE SEO FALABELLA"
+  },
+  {
+   "id": "fal-apagadas-stock",
+   "fecha": "2026-12-14",
+   "areas": [
+    "falabella",
+    "resumen"
+   ],
+   "estado": "frena",
+   "titulo": "Productos apagados en Falabella con stock",
+   "detalle": "332 unidades en packs de medias x4, bóxer 2944 (87) y body hilo 3571 (52).",
+   "fuente": "ULTIMATE SEO FALABELLA"
+  },
+  {
+   "id": "fal-composicion",
+   "fecha": "2026-12-14",
+   "areas": [
+    "falabella"
+   ],
+   "estado": "vigilar",
+   "titulo": "Falta el % de composición en 7 modelos Samsara y Cocoon",
+   "detalle": "Falabella puede pedirlo para aprobar o mantener la ficha.",
+   "fuente": "ULTIMATE SEO FALABELLA"
+  }
+ ]
+}

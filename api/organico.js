@@ -67,6 +67,12 @@ export default async function handler(req, res) {
       generado: new Date().toISOString(), hoy, desde, hasta, pDesde, pHasta,
       ahora: resumen(tot, cons), antes: resumen(totP, consP),
       dias: dias.map((x) => ({ dia: x.k[0], clics: x.clics, impresiones: x.impresiones, puesto: x.puesto })),
+      escalera: (() => {
+        const ant = Object.fromEntries(consP.map((x) => [x.k[0], x]));
+        return cons.filter((x) => ant[x.k[0]] && x.impresiones + ant[x.k[0]].impresiones >= 4)
+          .map((x) => ({ busqueda: x.k[0], antes: ant[x.k[0]].puesto, ahora: x.puesto, impresiones: x.impresiones, clics: x.clics }))
+          .sort((a, b) => b.impresiones - a.impresiones).slice(0, 16);
+      })(),
       origenes: orig.lista || orig, ia: orig.ia || [], iaDesde: orig.iaDesde,
       zona: cons.filter((x) => x.puesto >= 4 && x.puesto <= 20).sort((a, b) => b.impresiones - a.impresiones)
         .map((x) => ({ busqueda: x.k[0], impresiones: x.impresiones, puesto: x.puesto, clics: x.clics })),

@@ -21,7 +21,11 @@ export default async function handler(req, res) {
     } while (page);
     const est = { aprobados: 0, limitados: 0, rechazados: 0, pendientes: 0 };
     const avisos = {};
-    for (const p of items) {
+    // Desde dic-2026 Shopify manda también una copia para otros países (otra fuente de datos). Solo contamos la de Perú.
+    const fu = await fetch(`https://merchantapi.googleapis.com/datasources/v1/accounts/${CUENTA}/dataSources`, { headers: { Authorization: 'Bearer ' + tok } }).then((r) => r.json());
+    const fuera = new Set((fu.dataSources || []).filter((x) => (x.primaryProductDataSource?.countries || []).some((c) => c !== 'PE')).map((x) => x.name));
+    const intl = items.filter((p) => fuera.has(p.dataSource)).length;
+    for (const p of items.filter((p) => !fuera.has(p.dataSource))) {
       const ps = p.productStatus || {}, attr = p.productAttributes || {};
       const d = (ps.destinationStatuses || []).find((x) => x.reportingContext === GRATIS) || {};
       const issues = (ps.itemLevelIssues || []).filter((i) => i.severity === 'DISAPPROVED');
@@ -36,7 +40,7 @@ export default async function handler(req, res) {
         const t = attr.title || p.offerId; if (!avisos[k].productos.includes(t) && avisos[k].productos.length < 30) avisos[k].productos.push(t);
       }
     }
-    const d = { generado: new Date().toISOString(), total: items.length, ...est,
+    const d = { generado: new Date().toISOString(), total: items.length - intl, internacional: intl, ...est,
       avisos: Object.values(avisos).sort((a, b) => b.n - a.n) };
     cache = { t: Date.now(), d };
     res.status(200).json(d);

@@ -271,27 +271,27 @@
   },
   {
    "id": "fal-margen-samcoc",
-   "fecha": "2026-12-14",
+   "fecha": "2026-12-15",
    "areas": [
     "falabella",
     "pauta",
     "resumen"
    ],
    "estado": "frena",
-   "titulo": "Samsara y Cocoon en Falabella dejan máximo S/10.63 por venta",
-   "detalle": "6 modelos pierden plata (pantimedias de S/28-29). Ninguno llega a los S/24 para pautar: la pauta de estas marcas va en los packs de Pasillo, no en Falabella.",
+   "titulo": "Samsara y Cocoon en Falabella dejan máximo S/6.15 por venta",
+   "detalle": "Con clics a S/0.42 aguantan 14 clics o menos por venta, y el Kit de Doctor necesitó 21. Ninguno llega a los S/24 para pautar: la pauta de estas marcas va en los packs de Pasillo.",
    "fuente": "ULTIMATE SEO FALABELLA"
   },
   {
    "id": "fal-apagadas-stock",
-   "fecha": "2026-12-14",
+   "fecha": "2026-12-15",
    "areas": [
     "falabella",
     "resumen"
    ],
    "estado": "frena",
-   "titulo": "Productos apagados en Falabella con stock",
-   "detalle": "332 unidades en packs de medias x4, bóxer 2944 (87) y body hilo 3571 (52).",
+   "titulo": "Packs x4 que sí venden están apagados en Falabella",
+   "detalle": "Nylon, sheer, invisibles y opacas x4 (16 ventas desde agosto) apagados con 100 unidades. También bóxer 2944 (87) y body Balti (7).",
    "fuente": "ULTIMATE SEO FALABELLA"
   },
   {
@@ -303,6 +303,30 @@
    "estado": "vigilar",
    "titulo": "Falta el % de composición en 7 modelos Samsara y Cocoon",
    "detalle": "Falabella puede pedirlo para aprobar o mantener la ficha.",
+   "fuente": "ULTIMATE SEO FALABELLA"
+  },
+  {
+   "id": "fal-pantimedias-pierden",
+   "fecha": "2026-12-15",
+   "areas": [
+    "falabella",
+    "resumen"
+   ],
+   "estado": "frena",
+   "titulo": "3 pantimedias de S/28-29 pierden plata con cada venta",
+   "detalle": "Descanso con compresión, veladas y translúcidas: después de comisión, costo y delivery quedan en −S/1.19 a −S/1.32.",
+   "fuente": "ULTIMATE SEO FALABELLA"
+  },
+  {
+   "id": "fal-atribucion",
+   "fecha": "2026-12-15",
+   "areas": [
+    "falabella",
+    "pauta"
+   ],
+   "estado": "hito",
+   "titulo": "Regla nueva: toda venta de un juguete en pauta cuenta para la campaña",
+   "detalle": "Aunque Falabella Media no la atribuya (la Guitarra del 14-dic no la atribuyó). Con eso el ROAS del 9 al 15-dic es 11.5.",
    "fuente": "ULTIMATE SEO FALABELLA"
   }
  ]

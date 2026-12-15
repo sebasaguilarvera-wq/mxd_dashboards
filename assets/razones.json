@@ -15,7 +15,20 @@
    "fuente": "Ejecutor Meta"
   },
   {
-   "id": "meta-audience-network",
+   "id": "meta-no-se-quedan",
+   "fecha": "2026-12-15",
+   "areas": [
+    "meta",
+    "pauta",
+    "web"
+   ],
+   "estado": "vigilar",
+   "titulo": "Las visitas de Meta casi no se quedan en la web",
+   "detalle": "Al 15-dic: interacción de 23-31% (Instagram 27%, 7 segundos en promedio; Facebook 31%) contra 58% de Google gratis, y 0 carritos. Los UTM ya llegan bien.",
+   "fuente": "Ejecutor Meta"
+  },
+  {
+   "id": "meta-oficina-stock",
    "fecha": "2026-12-14",
    "areas": [
     "meta",
@@ -23,9 +36,23 @@
     "web"
    ],
    "estado": "frena",
-   "titulo": "Casi todo el gasto se fue a Audience Network (apps y webs de terceros)",
-   "detalle": "Al 15-dic 8:30: S/16.83 gastados, 254 clics, 95 visitas a la web y 0 carritos. El 82% de los clics (208) viene de Audience Network por S/1.37 y solo 62 cargan la web: clics de apps de baja calidad que inflan los clics sin venta. Las visitas reales vienen de Facebook (20) e Instagram (13). Propuesto a Sebastian quitar Audience Network.",
-   "fuente": "Trackeo web, Ejecutor Meta y dashboard"
+   "titulo": "Pack Oficina: 24 de 60 combinaciones agotadas",
+   "detalle": "Medias Negro y Canela en 0; solo quedan Durazno, Blanco y Brown. Los 4 anuncios de Oficina llevan a esa página.",
+   "fuente": "Ejecutor Meta y Shopify en vivo"
+  },
+  {
+   "id": "meta-audience-network",
+   "fecha": "2026-12-14",
+   "areas": [
+    "meta",
+    "pauta",
+    "web"
+   ],
+   "estado": "arreglado",
+   "titulo": "Audience Network se llevaba casi todos los clics (quitado el 15-dic ~10:07)",
+   "detalle": "Solo cargaba la web en 34 de cada 100 clics (312 clics → 105 visitas), contra 90 en Instagram y 71 en Facebook. Inflaba los clics sin traer visitas reales.",
+   "fuente": "Trackeo web, Ejecutor Meta y dashboard",
+   "arreglo": "2026-12-15"
   },
   {
    "id": "web-packs-armables",

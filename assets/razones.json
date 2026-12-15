@@ -24,8 +24,8 @@
    ],
    "estado": "frena",
    "titulo": "Casi todo el gasto se fue a Audience Network (apps y webs de terceros)",
-   "detalle": "Primeras horas del 14-dic: 3,848 de 3,858 impresiones y 110 clics ahí, pero solo 22 cargaron la web (20%). Clics de baja calidad: inflan clics sin traer visitas reales.",
-   "fuente": "Trackeo web + dashboard"
+   "detalle": "Al 15-dic 8:30: S/16.83 gastados, 254 clics, 95 visitas a la web y 0 carritos. El 82% de los clics (208) viene de Audience Network por S/1.37 y solo 62 cargan la web: clics de apps de baja calidad que inflan los clics sin venta. Las visitas reales vienen de Facebook (20) e Instagram (13). Propuesto a Sebastian quitar Audience Network.",
+   "fuente": "Trackeo web, Ejecutor Meta y dashboard"
   },
   {
    "id": "web-packs-armables",

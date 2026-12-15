@@ -65,6 +65,32 @@
    "fuente": "Ejecutor Meta"
   },
   {
+   "id": "web-precio-x6x8",
+   "fecha": "2026-11-26",
+   "arreglo": "2026-12-15",
+   "areas": [
+    "web",
+    "meta",
+    "organico",
+    "resumen"
+   ],
+   "estado": "arreglado",
+   "titulo": "Medias x6 y x8 mostraban el precio del x4",
+   "detalle": "En compresión y nylon, al elegir 6 u 8 pares la ficha seguía mostrando el precio del x4 y el carrito cobraba más. Pudo frenar compras por sorpresa al pagar.",
+   "fuente": "ULTIMATE SHOPIFY"
+  },
+  {
+   "id": "web-descanso-x8",
+   "fecha": "2026-12-15",
+   "areas": [
+    "web"
+   ],
+   "estado": "hito",
+   "titulo": "Medias de Descanso con pack x8 a S/104 (antes S/112)",
+   "detalle": "Desde el 15-dic ~11:25.",
+   "fuente": "ULTIMATE SHOPIFY"
+  },
+  {
    "id": "web-videos-samcoc",
    "fecha": "2026-12-14",
    "areas": [

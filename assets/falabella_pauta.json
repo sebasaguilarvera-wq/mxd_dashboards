@@ -1,0 +1,88 @@
+{
+ "fecha": "2026-12-15",
+ "campana": "MXD_NAVIDAD_CLASSICWORLD_VENTA (Falabella Media)",
+ "inicio": "2026-12-11",
+ "reporte": "9-15 dic",
+ "gasto": 24.62,
+ "impresiones": 7494,
+ "clics": 58,
+ "cpc": 0.42,
+ "regla_atribucion": "Sebastian 15-dic: toda venta en Falabella de un juguete que está en pauta cuenta para la campaña aunque Falabella Media no la atribuya",
+ "ventas": [
+  {
+   "juguete": "Kit de Doctor CW54419",
+   "precio": 129,
+   "atribuida_falabella": true,
+   "fecha": "2026-12-12"
+  },
+  {
+   "juguete": "Guitarra 4027",
+   "precio": 152.9,
+   "atribuida_falabella": false,
+   "fecha": "2026-12-14"
+  }
+ ],
+ "venta_total": 281.9,
+ "roas": 11.5,
+ "roas_solo_atribuido": 5.2,
+ "roas_minimo": 2.4,
+ "cuenta": {
+  "venta_sin_igv": 238.9,
+  "falabella": -65.68,
+  "costo": -58.11,
+  "pauta": -24.62,
+  "ganamos": 90.49
+ },
+ "por_juguete": [
+  {
+   "j": "Kit de Doctor",
+   "imp": 1835,
+   "clics": 21,
+   "gasto": 7.86,
+   "ventas": 1,
+   "cac_max": 57.45
+  },
+  {
+   "j": "Guitarra",
+   "imp": 1024,
+   "clics": 8,
+   "gasto": 3.98,
+   "ventas": 1,
+   "cac_max": 57.66
+  },
+  {
+   "j": "Pista F1",
+   "imp": 1994,
+   "clics": 10,
+   "gasto": 3.88,
+   "ventas": 0,
+   "cac_max": 77.84
+  },
+  {
+   "j": "Set Musical Iris",
+   "imp": 867,
+   "clics": 8,
+   "gasto": 4.32,
+   "ventas": 0,
+   "cac_max": 74.89
+  },
+  {
+   "j": "Caja Registradora",
+   "imp": 1322,
+   "clics": 9,
+   "gasto": 3.83,
+   "ventas": 0,
+   "cac_max": 54.43
+  },
+  {
+   "j": "Cohete",
+   "imp": 452,
+   "clics": 2,
+   "gasto": 0.75,
+   "ventas": 0,
+   "cac_max": 47.05
+  }
+ ],
+ "regla_apagar": "apagar un juguete cuando su gasto sin venta llega a su CAC máximo",
+ "pagina": "https://claude.ai/artifact/5LNxbbSyZ4jvFuWM8cUCbS"
+}

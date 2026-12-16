@@ -21,7 +21,7 @@ Tableros de MXD en un solo sitio, desplegado en Vercel.
 | `GA4_SERVICE_ACCOUNT_JSON` | JSON de la cuenta de servicio (texto o base64) |
 | `FALABELLA_API_KEY` | API key de Seller Center |
 | `FALABELLA_USER_ID` | Seller ID de Falabella (va en el User-Agent) |
-| `META_ACCESS_TOKEN`, `META_AD_ACCOUNT_ID` | Gasto de Meta en vivo en `/meta`, `/resumen` y `/pauta` (token de usuario del sistema con `ads_read`) |
+| `META_ACCESS_TOKEN`, `META_AD_ACCOUNT_ID` | Gasto de Meta en vivo en `/meta`, `/resumen` y `/pauta` (token de usuario del sistema con `ads_read`; cuenta `1411544431156016`). Tras agregarlas o cambiarlas hay que redesplegar |
 
 El botón **Actualizar** de cada tablero salta la caché y trae los datos al momento.
 

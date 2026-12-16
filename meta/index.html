@@ -53,11 +53,10 @@
 #t-ads td.n.on{font-weight:700}
 #t-ads td.n .bar{position:absolute;left:4px;right:4px;bottom:3px;height:4px;border-radius:2px;background:color-mix(in srgb,#1877f2 14%,transparent)}
 #t-ads td.n .bar i{display:block;height:100%;border-radius:2px;background:#1877f2}
-#t-ads .an{display:flex;gap:10px;align-items:center;min-width:190px}
-#t-ads th,#t-ads td{padding-left:5px;padding-right:5px}
-#t-ads .sem{font-size:11px;padding:2px 7px}
-#t-ads .an .th{flex:none;width:40px;height:40px;border-radius:6px;background:var(--acc-soft) center/cover no-repeat}
-#t-ads .an b{display:block;font-weight:600;font-size:13px;line-height:1.25}
+#t-ads .an{display:flex;gap:12px;align-items:center;min-width:250px}
+#t-ads .sem{font-size:12px;padding:3px 9px}
+#t-ads .an .th{flex:none;width:52px;height:52px;border-radius:6px;background:var(--acc-soft) center/cover no-repeat}
+#t-ads .an b{display:block;font-weight:600;font-size:14px;line-height:1.3}
 #t-ads tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .ord{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;font-size:13px;margin:0 0 10px}
 .ord label{display:grid;gap:3px;color:var(--muted)}
@@ -86,6 +85,30 @@
 .chips button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 18%,transparent);font-weight:600}
 .chips button[aria-pressed=false]{opacity:.55}
 .nota{font-size:13px;color:var(--muted);padding-left:18px;margin:8px 0 0}
+/* Página ancha (pedido de Sebastian 16-dic: "lo siento muy estrecho") */
+.wrap{max-width:min(1560px,100%);padding:32px clamp(16px,3vw,40px) 64px;gap:30px}
+.panel{padding:22px 26px}
+.panel h2{font-size:20px}
+table{font-size:14.5px}
+th,td{padding:11px 12px}
+th{font-size:12.5px}
+.kp{gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+#k2{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.kp .kpi{padding:18px 20px}
+.kp .kpi .v{font-size:30px}
+.dos{gap:18px}
+.hb{gap:9px 14px;font-size:14px}
+.hb .b{height:20px}
+.fun{gap:9px}
+.fun .st{grid-template-columns:190px 1fr 210px;font-size:14px}
+.fun .st .b{height:32px;font-size:13px}
+.cards{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.ad-c .tx .sem{justify-self:start}
+.ad-c .nm{font-size:15px}
+.minis{gap:20px}
+.bar-f{gap:12px 18px;font-size:14px}
+.ord{font-size:14px;gap:12px 18px}
+.ord select,.bar-f input,.bar-f select{padding:7px 10px}
 code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px;word-break:break-all}
 </style></head>
 <body>
@@ -371,7 +394,7 @@ function pintar() {
   $('chips').innerHTML = SER.map(([k, n, c, , t]) => `<button type="button" data-k="${k}" style="--c:${c}" aria-pressed="${sel.has(k)}" title="${esc(t)}"><i></i>${n}</button>`).join('');
   $('chips').querySelectorAll('button').forEach((b) => b.onclick = () => { sel.has(b.dataset.k) ? sel.delete(b.dataset.k) : sel.add(b.dataset.k); try { localStorage.setItem('metaDiaSel', JSON.stringify([...sel])); } catch {} pintar(); });
   (function () {
-    const el = $('g-dia'), W = Math.max(el.clientWidth, 300), H = 250, Pd = { l: 34, r: 54, t: 12, b: 26 }, alto = H - Pd.t - Pd.b, base = Pd.t + alto;
+    const el = $('g-dia'), W = Math.max(el.clientWidth, 300), H = W > 1100 ? 320 : 250, Pd = { l: 34, r: 54, t: 12, b: 26 }, alto = H - Pd.t - Pd.b, base = Pd.t + alto;
     const act = SER.filter(([k]) => sel.has(k)), cnt = act.filter(([k]) => k !== 'gasto'), conG = sel.has('gasto');
     const mv = Math.max(1, ...cnt.flatMap(([, , , fn]) => dias.map(fn))), mg = Math.max(1, ...dias.map((f) => gd[f]?.gasto || 0));
     const bw = (W - Pd.l - Pd.r) / dias.length, cx = (i) => Pd.l + i * bw + bw / 2;

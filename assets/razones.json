@@ -381,6 +381,33 @@
    "titulo": "Regla nueva: toda venta de un juguete en pauta cuenta para la campaña",
    "detalle": "Aunque Falabella Media no la atribuya (la Guitarra del 14-dic no la atribuyó). Con eso el ROAS del 9 al 15-dic es 11.5.",
    "fuente": "ULTIMATE SEO FALABELLA"
+  },
+  {
+   "id": "web-ficha-nueva-packs",
+   "fecha": "2026-12-16",
+   "arreglo": "2026-12-16",
+   "areas": [
+    "web",
+    "meta",
+    "pauta"
+   ],
+   "estado": "hito",
+   "titulo": "Ficha nueva de packs en vivo (16-dic 8:45)",
+   "detalle": "Botón de compra más arriba en celular (~1470 → ~1180 px), primera foto = escena del anuncio, look/color primero y agotados ocultos, envío gratis junto al precio. Comparar carritos de Meta antes y después de esta fecha.",
+   "fuente": "Hilo ULTIMATE SHOPIFY / ficha que convierte"
+  },
+  {
+   "id": "meta-sin-carritos",
+   "fecha": "2026-12-16",
+   "areas": [
+    "meta",
+    "pauta",
+    "web"
+   ],
+   "estado": "frena",
+   "titulo": "Packs en Meta: 0 carritos en 3 días",
+   "detalle": "14–16 dic: ~160 visitas desde Meta, todas en celular; 7 de cada 10 se van sin tocar nada y ninguna agrega al carrito (el conteo funciona: 91 carritos en el mes). Kit con stock en 36/36 combinaciones, así que ahí no es stock: ficha y precio de marca nueva. Kit llegó a su CAC máximo (S/26.10 de 26.81); Sebastian decidió darle más tiempo por la ficha nueva y los anuncios nuevos.",
+   "fuente": "GA4 + Meta, reporte 16-dic"
   }
  ]
 }

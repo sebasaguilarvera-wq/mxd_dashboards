@@ -45,6 +45,23 @@
 #t-camp tr.ad td{font-size:13px;background:color-mix(in srgb,var(--line) 25%,transparent)}
 #t-camp tr.ad td:first-child{padding-left:30px}
 #t-camp tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.tw{overflow-x:auto}
+#t-ads th{cursor:pointer;user-select:none;white-space:nowrap}
+#t-ads th.on{color:#1877f2}
+#t-ads td{vertical-align:middle}
+#t-ads td.n{white-space:nowrap;position:relative}
+#t-ads td.n.on{font-weight:700}
+#t-ads td.n .bar{position:absolute;left:4px;right:4px;bottom:3px;height:4px;border-radius:2px;background:color-mix(in srgb,#1877f2 14%,transparent)}
+#t-ads td.n .bar i{display:block;height:100%;border-radius:2px;background:#1877f2}
+#t-ads .an{display:flex;gap:10px;align-items:center;min-width:190px}
+#t-ads th,#t-ads td{padding-left:5px;padding-right:5px}
+#t-ads .sem{font-size:11px;padding:2px 7px}
+#t-ads .an .th{flex:none;width:40px;height:40px;border-radius:6px;background:var(--acc-soft) center/cover no-repeat}
+#t-ads .an b{display:block;font-weight:600;font-size:13px;line-height:1.25}
+#t-ads tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.ord{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;font-size:13px;margin:0 0 10px}
+.ord label{display:grid;gap:3px;color:var(--muted)}
+.ord select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 8px}
 .obj{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;color:#fff}
 .meta-vs{font-size:11px;color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
@@ -118,6 +135,19 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
     <div class="reglas" id="reglas"></div>
     <table id="t-camp"></table>
     <p class="sub" style="margin:8px 0 0">Toca ▸ para ver los anuncios de cada campaña. Toca un título para ordenar. <b>Ventas</b> = pedidos reales de Shopify con el UTM del anuncio; debajo, en gris, lo que dice Meta.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Anuncios del período</h2>
+    <p class="sub" style="margin:-4px 0 10px">Todos los anuncios, ordenados por el KPI que elijas. La barrita azul compara los anuncios en ese KPI.</p>
+    <div class="ord">
+      <label>Ordenar por<select id="a-ord"></select></label>
+      <label>Orden<select id="a-dir"><option value="-1">De mayor a menor</option><option value="1">De menor a mayor</option></select></label>
+      <label>Conjunto<select id="a-conj"><option value="">Todos</option></select></label>
+      <label>Estado<select id="a-est"><option value="">Todos</option><option value="ACTIVE">Solo activos</option></select></label>
+    </div>
+    <div class="tw"><table id="t-ads"></table></div>
+    <p class="sub" style="margin:8px 0 0">También puedes tocar un título para ordenar. <b>Clics</b> y <b>CTR</b> son de Meta; <b>Visitas</b> y <b>Carrito</b> son de la web (Google Analytics con el UTM del anuncio); <b>Ventas</b> son pedidos reales de Shopify, debajo en gris lo que dice Meta.</p>
   </section>
 
   <section class="panel">
@@ -273,6 +303,58 @@ function pintar() {
   $('t-camp').innerHTML = h;
   $('t-camp').querySelectorAll('th').forEach((th) => th.onclick = () => { const k = th.dataset.k; if (k === 'sem') return; orden.dir = orden.k === k ? -orden.dir : (k === 'nombre' || k === 'objetivo' ? 1 : -1); orden.k = k; pintar(); });
   $('t-camp').querySelectorAll('button[data-id]').forEach((b) => b.onclick = () => { abiertos.has(b.dataset.id) ? abiertos.delete(b.dataset.id) : abiertos.add(b.dataset.id); pintar(); });
+
+  // Anuncios del período: tabla plana ordenable por KPI
+  (function () {
+    const ACOLS = [
+      ['nombre', 'Anuncio', 1], ['gasto', 'Inversión', -1], ['clics', 'Clics', -1], ['cpc', 'CPC', 1], ['ctr', 'CTR', -1],
+      ['vis', 'Visitas', -1], ['carr', 'Carrito', -1], ['q', 'Ventas', -1], ['cpv', 'Costo/venta', 1], ['roas', 'ROAS', -1],
+      ['cpm', 'CPM', 1], ['frec', 'Frec.', 1], ['mg', 'Margen', -1], ['sem', 'Qué hacer', 0],
+    ];
+    const KO = ACOLS.filter(([k]) => k !== 'sem');
+    const ao = pintar.aOrd ||= { k: 'gasto', dir: -1 };
+    if ($('a-ord').options.length !== KO.length) $('a-ord').innerHTML = KO.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+    $('a-ord').value = ao.k; $('a-dir').value = String(ao.dir);
+    const enC = new Set(camps.map((c) => c.id));
+    const base = ads.filter((a) => enC.has(a.campanaId) && (a.gasto > 0 || a.ped.length));
+    const conjs = [...new Set(base.map((a) => a.conjunto))].sort();
+    const cv = $('a-conj').value;
+    $('a-conj').innerHTML = '<option value="">Todos</option>' + conjs.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    $('a-conj').value = conjs.includes(cv) ? cv : '';
+    const wa = d.web?.anuncios || {};
+    const lista = base.filter((a) => (!$('a-conj').value || a.conjunto === $('a-conj').value) && (!$('a-est').value || a.estado === $('a-est').value)).map((a) => {
+      const r = met(a), w = wa[norm(a.nombre)] || wa[norm(a.id)];
+      return { a, ...r, nombre: a.nombre, gasto: a.gasto, clics: a.clics, cpc: a.clics ? a.gasto / a.clics : null, vis: w ? w.visitas : a.visitas, carr: w ? w.carrito : a.carrito, webGA: !!w };
+    });
+    const val = (x) => x[ao.k] ?? null;
+    lista.sort((x, y) => { const a = val(x), b = val(y); if (a == null && b == null) return y.gasto - x.gasto; if (a == null) return 1; if (b == null) return -1; return (typeof a === 'string' ? a.localeCompare(b) : a - b) * ao.dir || y.gasto - x.gasto; });
+    const num = lista.map(val).filter((v) => typeof v === 'number' && isFinite(v)), mx = Math.max(1e-9, ...num.map(Math.abs));
+    const F = { gasto: (v) => S(v, 2), clics: (v) => N(v), cpc: (v) => S(v, 2), ctr: (v) => P(v), vis: (v) => N(v), carr: (v) => N(v), cpv: (v) => S(v), roas: (v) => v.toFixed(1) + 'x', cpm: (v) => S(v, 2), frec: (v) => v.toFixed(2), mg: (v) => S(v) };
+    const celda = (r, k) => {
+      const v = r[k], on = ao.k === k;
+      let t = k === 'q' ? `${r.q}<div class="meta-vs">Meta: ${N(r.a.compras)}</div>` : v == null || !isFinite(v) ? '—' : F[k](v);
+      if (k === 'mg') t = `<span style="color:${v < 0 ? 'var(--bad)' : 'var(--acc)'}">${t}</span>`;
+      const bar = on && typeof v === 'number' && isFinite(v) && k !== 'nombre' ? `<span class="bar"><i style="width:${Math.abs(v) / mx * 100}%"></i></span>` : '';
+      return `<td class="n${on ? ' on' : ''}">${t}${bar}</td>`;
+    };
+    let h = '<tr>' + ACOLS.map(([k, l]) => `<th data-k="${k}" class="${k === 'nombre' || k === 'sem' ? '' : 'n'}${ao.k === k ? ' on' : ''}">${l}${ao.k === k ? (ao.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr>';
+    if (!lista.length) h += `<tr><td colspan="${ACOLS.length}" class="muted">${d.conToken ? 'Ningún anuncio con gasto en el rango' : 'Aparece cuando Meta esté conectado'}</td></tr>`;
+    lista.forEach((r) => {
+      h += `<tr><td><div class="an"><span class="th" style="${r.a.foto ? `background-image:url('${esc(r.a.foto)}')` : ''}"></span><div title="${esc(r.a.nombre)}"><b>${esc(r.a.nombre.replace(/^(IMAGEN|VIDEO|CARRUSEL)-PASILLO-/, ''))}</b><span class="sub">${esc(r.a.conjunto)}</span></div></div></td>` +
+        KO.slice(1).map(([k]) => celda(r, k)).join('') + `<td>${pill(semaforo(r.a.gasto, r.q, r.a.estado))}</td></tr>`;
+    });
+    if (lista.length > 1) {
+      const t = lista.reduce((o, r) => { o.gasto += r.gasto; o.clics += r.clics; o.vis += r.vis || 0; o.carr += r.carr || 0; o.q += r.q; o.v += r.v; o.mg += r.mg; o.imp += r.a.impresiones; o.alc += r.a.alcance; o.cm += r.a.compras; return o; }, { gasto: 0, clics: 0, vis: 0, carr: 0, q: 0, v: 0, mg: 0, imp: 0, alc: 0, cm: 0 });
+      const tt = { ...t, a: { compras: t.cm }, cpc: t.clics ? t.gasto / t.clics : null, ctr: t.imp ? t.clics / t.imp : null, cpv: t.q ? t.gasto / t.q : null, roas: t.gasto ? t.v / t.gasto : null, cpm: t.imp ? t.gasto / t.imp * 1000 : null, frec: null };
+      const sinBar = { ...ao }; ao.k = '_'; h += `<tr class="tot"><td>Totales (${lista.length} anuncios)</td>` + KO.slice(1).map(([k]) => celda(tt, k)).join('') + '<td></td></tr>'; Object.assign(ao, sinBar);
+    }
+    $('t-ads').innerHTML = h;
+    const set = (k, dir) => { ao.k = k; ao.dir = dir; pintar(); };
+    $('t-ads').querySelectorAll('th').forEach((th) => th.onclick = () => { const k = th.dataset.k; if (k === 'sem') return; const def = ACOLS.find((c) => c[0] === k)[2]; set(k, ao.k === k ? -ao.dir : def); });
+    $('a-ord').onchange = () => set($('a-ord').value, ACOLS.find((c) => c[0] === $('a-ord').value)[2]);
+    $('a-dir').onchange = () => set(ao.k, Number($('a-dir').value));
+    $('a-conj').onchange = $('a-est').onchange = () => pintar();
+  })();
 
   // Evolución diaria: KPIs elegibles
   const dias = []; for (let f = d.desde; f <= d.hasta; f = new Date(Date.parse(f) + 864e5).toISOString().slice(0, 10)) dias.push(f);

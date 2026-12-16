@@ -53,9 +53,10 @@
 #t-ads td.n.on{font-weight:700}
 #t-ads td.n .bar{position:absolute;left:4px;right:4px;bottom:3px;height:4px;border-radius:2px;background:color-mix(in srgb,#1877f2 14%,transparent)}
 #t-ads td.n .bar i{display:block;height:100%;border-radius:2px;background:#1877f2}
-#t-ads .an{display:flex;gap:12px;align-items:center;min-width:250px}
+#t-ads .an{display:flex;gap:10px;align-items:center;min-width:230px}
 #t-ads .sem{font-size:12px;padding:3px 9px}
-#t-ads .an .th{flex:none;width:52px;height:52px;border-radius:6px;background:var(--acc-soft) center/cover no-repeat}
+#t-ads th,#t-ads td{padding:10px 7px}
+#t-ads .an .th{flex:none;width:46px;height:46px;border-radius:6px;background:var(--acc-soft) center/cover no-repeat}
 #t-ads .an b{display:block;font-weight:600;font-size:14px;line-height:1.3}
 #t-ads tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .ord{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;font-size:13px;margin:0 0 10px}
@@ -170,7 +171,7 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
       <label>Estado<select id="a-est"><option value="">Todos</option><option value="ACTIVE">Solo activos</option></select></label>
     </div>
     <div class="tw"><table id="t-ads"></table></div>
-    <p class="sub" style="margin:8px 0 0">También puedes tocar un título para ordenar. <b>Clics</b> y <b>CTR</b> son de Meta; <b>Visitas</b> y <b>Carrito</b> son de la web (Google Analytics con el UTM del anuncio); <b>Ventas</b> son pedidos reales de Shopify, debajo en gris lo que dice Meta.</p>
+    <p class="sub" style="margin:8px 0 0">También puedes tocar un título para ordenar. <b>Clics</b> y <b>CTR</b> son de Meta; <b>Visitas</b> y <b>Carrito</b> son de la web (Google Analytics con el UTM del anuncio); <b>Retención</b> = segundos promedio que la visita interactúa con la web (sin Audience Network; “—” si hay menos de 5 visitas); <b>Ventas</b> son pedidos reales de Shopify, debajo en gris lo que dice Meta.</p>
   </section>
 
   <section class="panel">
@@ -331,7 +332,7 @@ function pintar() {
   (function () {
     const ACOLS = [
       ['nombre', 'Anuncio', 1], ['gasto', 'Inversión', -1], ['clics', 'Clics', -1], ['cpc', 'CPC', 1], ['ctr', 'CTR', -1],
-      ['vis', 'Visitas', -1], ['carr', 'Carrito', -1], ['q', 'Ventas', -1], ['cpv', 'Costo/venta', 1], ['roas', 'ROAS', -1],
+      ['vis', 'Visitas', -1], ['ret', 'Retención', -1], ['carr', 'Carrito', -1], ['q', 'Ventas', -1], ['cpv', 'Costo/venta', 1], ['roas', 'ROAS', -1],
       ['cpm', 'CPM', 1], ['frec', 'Frec.', 1], ['mg', 'Margen', -1], ['sem', 'Qué hacer', 0],
     ];
     const KO = ACOLS.filter(([k]) => k !== 'sem');
@@ -347,12 +348,12 @@ function pintar() {
     const wa = d.web?.anuncios || {};
     const lista = base.filter((a) => (!$('a-conj').value || a.conjunto === $('a-conj').value) && (!$('a-est').value || a.estado === $('a-est').value)).map((a) => {
       const r = met(a), w = wa[norm(a.nombre)] || wa[norm(a.id)];
-      return { a, ...r, nombre: a.nombre, gasto: a.gasto, clics: a.clics, cpc: a.clics ? a.gasto / a.clics : null, vis: w ? w.visitas : a.visitas, carr: w ? w.carrito : a.carrito, webGA: !!w };
+      return { a, ...r, nombre: a.nombre, gasto: a.gasto, clics: a.clics, cpc: a.clics ? a.gasto / a.clics : null, vis: w ? w.visitas : a.visitas, carr: w ? w.carrito : a.carrito, webGA: !!w, ret: w && w.visRet >= 5 ? w.seg / w.visRet : null, visRet: w ? w.visRet : 0, seg: w ? w.seg : 0 };
     });
     const val = (x) => x[ao.k] ?? null;
     lista.sort((x, y) => { const a = val(x), b = val(y); if (a == null && b == null) return y.gasto - x.gasto; if (a == null) return 1; if (b == null) return -1; return (typeof a === 'string' ? a.localeCompare(b) : a - b) * ao.dir || y.gasto - x.gasto; });
     const num = lista.map(val).filter((v) => typeof v === 'number' && isFinite(v)), mx = Math.max(1e-9, ...num.map(Math.abs));
-    const F = { gasto: (v) => S(v, 2), clics: (v) => N(v), cpc: (v) => S(v, 2), ctr: (v) => P(v), vis: (v) => N(v), carr: (v) => N(v), cpv: (v) => S(v), roas: (v) => v.toFixed(1) + 'x', cpm: (v) => S(v, 2), frec: (v) => v.toFixed(2), mg: (v) => S(v) };
+    const F = { ret: (v) => (v < 10 ? v.toFixed(1) : Math.round(v)) + ' s', gasto: (v) => S(v, 2), clics: (v) => N(v), cpc: (v) => S(v, 2), ctr: (v) => P(v), vis: (v) => N(v), carr: (v) => N(v), cpv: (v) => S(v), roas: (v) => v.toFixed(1) + 'x', cpm: (v) => S(v, 2), frec: (v) => v.toFixed(2), mg: (v) => S(v) };
     const celda = (r, k) => {
       const v = r[k], on = ao.k === k;
       let t = k === 'q' ? `${r.q}<div class="meta-vs">Meta: ${N(r.a.compras)}</div>` : v == null || !isFinite(v) ? '—' : F[k](v);
@@ -367,8 +368,8 @@ function pintar() {
         KO.slice(1).map(([k]) => celda(r, k)).join('') + `<td>${pill(semaforo(r.a.gasto, r.q, r.a.estado))}</td></tr>`;
     });
     if (lista.length > 1) {
-      const t = lista.reduce((o, r) => { o.gasto += r.gasto; o.clics += r.clics; o.vis += r.vis || 0; o.carr += r.carr || 0; o.q += r.q; o.v += r.v; o.mg += r.mg; o.imp += r.a.impresiones; o.alc += r.a.alcance; o.cm += r.a.compras; return o; }, { gasto: 0, clics: 0, vis: 0, carr: 0, q: 0, v: 0, mg: 0, imp: 0, alc: 0, cm: 0 });
-      const tt = { ...t, a: { compras: t.cm }, cpc: t.clics ? t.gasto / t.clics : null, ctr: t.imp ? t.clics / t.imp : null, cpv: t.q ? t.gasto / t.q : null, roas: t.gasto ? t.v / t.gasto : null, cpm: t.imp ? t.gasto / t.imp * 1000 : null, frec: null };
+      const t = lista.reduce((o, r) => { o.vr += r.visRet; o.sg += r.seg; o.gasto += r.gasto; o.clics += r.clics; o.vis += r.vis || 0; o.carr += r.carr || 0; o.q += r.q; o.v += r.v; o.mg += r.mg; o.imp += r.a.impresiones; o.alc += r.a.alcance; o.cm += r.a.compras; return o; }, { vr: 0, sg: 0, gasto: 0, clics: 0, vis: 0, carr: 0, q: 0, v: 0, mg: 0, imp: 0, alc: 0, cm: 0 });
+      const tt = { ...t, a: { compras: t.cm }, ret: t.vr >= 5 ? t.sg / t.vr : null, cpc: t.clics ? t.gasto / t.clics : null, ctr: t.imp ? t.clics / t.imp : null, cpv: t.q ? t.gasto / t.q : null, roas: t.gasto ? t.v / t.gasto : null, cpm: t.imp ? t.gasto / t.imp * 1000 : null, frec: null };
       const sinBar = { ...ao }; ao.k = '_'; h += `<tr class="tot"><td>Totales (${lista.length} anuncios)</td>` + KO.slice(1).map(([k]) => celda(tt, k)).join('') + '<td></td></tr>'; Object.assign(ao, sinBar);
     }
     $('t-ads').innerHTML = h;

@@ -171,7 +171,7 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
       <label>Estado<select id="a-est"><option value="">Todos</option><option value="ACTIVE">Solo activos</option></select></label>
     </div>
     <div class="tw"><table id="t-ads"></table></div>
-    <p class="sub" style="margin:8px 0 0">También puedes tocar un título para ordenar. <b>Clics</b> y <b>CTR</b> son de Meta; <b>Visitas</b> y <b>Carrito</b> son de la web (Google Analytics con el UTM del anuncio); <b>Retención</b> = segundos promedio que la visita interactúa con la web (sin Audience Network; “—” si hay menos de 5 visitas); <b>Ventas</b> son pedidos reales de Shopify, debajo en gris lo que dice Meta.</p>
+    <p class="sub" style="margin:8px 0 0">También puedes tocar un título para ordenar. <b>Clics</b> y <b>CTR</b> son de Meta; <b>Visitas</b> y <b>Carrito</b> son de la web (Google Analytics con el UTM del anuncio); <b>Días activo</b> = días y horas desde que se creó el anuncio (si está pausado, hasta que se pausó); <b>Retención</b> = segundos promedio que la visita interactúa con la web (sin Audience Network; “—” si hay menos de 5 visitas); <b>Ventas</b> son pedidos reales de Shopify, debajo en gris lo que dice Meta.</p>
   </section>
 
   <section class="panel">
@@ -331,9 +331,9 @@ function pintar() {
   // Anuncios del período: tabla plana ordenable por KPI
   (function () {
     const ACOLS = [
-      ['nombre', 'Anuncio', 1], ['gasto', 'Inversión', -1], ['clics', 'Clics', -1], ['cpc', 'CPC', 1], ['ctr', 'CTR', -1],
+      ['nombre', 'Anuncio', 1], ['dias', 'Días activo', -1], ['gasto', 'Inversión', -1], ['clics', 'Clics', -1], ['cpc', 'CPC', 1], ['ctr', 'CTR', -1],
       ['vis', 'Visitas', -1], ['ret', 'Retención', -1], ['carr', 'Carrito', -1], ['q', 'Ventas', -1], ['cpv', 'Costo/venta', 1], ['roas', 'ROAS', -1],
-      ['cpm', 'CPM', 1], ['frec', 'Frec.', 1], ['mg', 'Margen', -1], ['sem', 'Qué hacer', 0],
+      ['cpm', 'CPM', 1], ['frec', 'Frec.', 1], ['sem', 'Qué hacer', 0],
     ];
     const KO = ACOLS.filter(([k]) => k !== 'sem');
     const ao = pintar.aOrd ||= { k: 'gasto', dir: -1 };
@@ -348,12 +348,12 @@ function pintar() {
     const wa = d.web?.anuncios || {};
     const lista = base.filter((a) => (!$('a-conj').value || a.conjunto === $('a-conj').value) && (!$('a-est').value || a.estado === $('a-est').value)).map((a) => {
       const r = met(a), w = wa[norm(a.nombre)] || wa[norm(a.id)];
-      return { a, ...r, nombre: a.nombre, gasto: a.gasto, clics: a.clics, cpc: a.clics ? a.gasto / a.clics : null, vis: w ? w.visitas : a.visitas, carr: w ? w.carrito : a.carrito, webGA: !!w, ret: w && w.visRet >= 5 ? w.seg / w.visRet : null, visRet: w ? w.visRet : 0, seg: w ? w.seg : 0 };
+      return { a, ...r, nombre: a.nombre, gasto: a.gasto, clics: a.clics, cpc: a.clics ? a.gasto / a.clics : null, vis: w ? w.visitas : a.visitas, carr: w ? w.carrito : a.carrito, webGA: !!w, dias: a.inicio ? Math.max(0, ((a.estado === 'ACTIVE' || !a.editado ? Date.now() : a.editado) - a.inicio) / 36e5) : null, ret: w && w.visRet >= 5 ? w.seg / w.visRet : null, visRet: w ? w.visRet : 0, seg: w ? w.seg : 0 };
     });
     const val = (x) => x[ao.k] ?? null;
     lista.sort((x, y) => { const a = val(x), b = val(y); if (a == null && b == null) return y.gasto - x.gasto; if (a == null) return 1; if (b == null) return -1; return (typeof a === 'string' ? a.localeCompare(b) : a - b) * ao.dir || y.gasto - x.gasto; });
     const num = lista.map(val).filter((v) => typeof v === 'number' && isFinite(v)), mx = Math.max(1e-9, ...num.map(Math.abs));
-    const F = { ret: (v) => (v < 10 ? v.toFixed(1) : Math.round(v)) + ' s', gasto: (v) => S(v, 2), clics: (v) => N(v), cpc: (v) => S(v, 2), ctr: (v) => P(v), vis: (v) => N(v), carr: (v) => N(v), cpv: (v) => S(v), roas: (v) => v.toFixed(1) + 'x', cpm: (v) => S(v, 2), frec: (v) => v.toFixed(2), mg: (v) => S(v) };
+    const F = { dias: (v) => `${Math.floor(v / 24)} d, ${Math.floor(v % 24)} h`, ret: (v) => (v < 10 ? v.toFixed(1) : Math.round(v)) + ' s', gasto: (v) => S(v, 2), clics: (v) => N(v), cpc: (v) => S(v, 2), ctr: (v) => P(v), vis: (v) => N(v), carr: (v) => N(v), cpv: (v) => S(v), roas: (v) => v.toFixed(1) + 'x', cpm: (v) => S(v, 2), frec: (v) => v.toFixed(2), mg: (v) => S(v) };
     const celda = (r, k) => {
       const v = r[k], on = ao.k === k;
       let t = k === 'q' ? `${r.q}<div class="meta-vs">Meta: ${N(r.a.compras)}</div>` : v == null || !isFinite(v) ? '—' : F[k](v);

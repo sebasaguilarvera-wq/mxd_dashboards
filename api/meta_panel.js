@@ -53,8 +53,9 @@ async function meta(desde, hasta, desdeMes) {
   ]);
   let info = {};
   try {
-    const ads = await graph(`${id}/ads`, { fields: 'id,effective_status,creative{thumbnail_url,object_type,video_id}', limit: '500' });
-    info = Object.fromEntries(ads.map((a) => [a.id, { estado: a.effective_status, foto: a.creative?.thumbnail_url || null, formato: a.creative?.video_id ? 'VIDEO' : a.creative?.object_type || '' }]));
+    const ads = await graph(`${id}/ads`, { fields: 'id,effective_status,created_time,updated_time,adset{start_time},creative{thumbnail_url,object_type,video_id}', limit: '500' });
+    // Días activo (pedido de Sebastian 16-dic): desde que se creó el anuncio (o arrancó su conjunto, lo que sea después) hasta ahora; si está pausado, hasta su última edición
+    info = Object.fromEntries(ads.map((a) => [a.id, { inicio: [a.created_time, a.adset?.start_time].filter(Boolean).map((t) => Date.parse(t)).reduce((x, y) => Math.max(x, y), 0) || null, editado: a.updated_time ? Date.parse(a.updated_time) : null, estado: a.effective_status, foto: a.creative?.thumbnail_url || null, formato: a.creative?.video_id ? 'VIDEO' : a.creative?.object_type || '' }]));
   } catch { /* sin permiso para leer creativos */ }
   return {
     total: total[0] ? fila(total[0]) : fila({}),

@@ -359,7 +359,7 @@ function pintar() {
     const celda = (r, k) => {
       const v = r[k], on = ao.k === k;
       const nt = k === 'q' && r.a.nombre ? (window.NOTAS_META || []).find((x) => norm(x.anuncio) === norm(r.a.nombre)) : null;
-      let t = k === 'q' ? `${r.q}<div class="meta-vs">Meta: ${N(r.a.compras)}</div>${nt && r.a.compras ? `<div class="meta-vs" style="color:#c98a1e" title="${esc(nt.detalle)}">${esc(nt.nota)}</div>` : ''}` : v == null || !isFinite(v) ? '—' : F[k](v);
+      let t = k === 'q' ? `${r.q}<div class="meta-vs">Meta: ${N(r.a.compras)}</div>${nt && r.a.compras ? `<div class="meta-vs" style="color:#c98a1e" title="${esc(nt.detalle)}">${nt.compras ? Math.min(nt.compras, r.a.compras) + ' ' : ''}${esc(nt.nota)}</div>` : ''}` : v == null || !isFinite(v) ? '—' : F[k](v);
       if (k === 'mg') t = `<span style="color:${v < 0 ? 'var(--bad)' : 'var(--acc)'}">${t}</span>`;
       const bar = on && typeof v === 'number' && isFinite(v) && k !== 'nombre' ? `<span class="bar"><i style="width:${Math.abs(v) / mx * 100}%"></i></span>` : '';
       return `<td class="n${on ? ' on' : ''}">${t}${bar}</td>`;

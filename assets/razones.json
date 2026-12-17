@@ -418,10 +418,11 @@
    ],
    "estado": "vigilar",
    "anuncio": "IMAGEN-PASILLO-REGALO-FACILIDAD-SEN",
-   "nota": "trabajador: no cuenta",
-   "titulo": "Meta se atribuye una compra que es de un trabajador",
-   "detalle": "Meta le cuenta 1 compra a REGALO-FACILIDAD-SEN (S/198.30, 17-dic, por clic en los últimos 7 días), pero es el pedido #1009 de un trabajador: pagó con Yape y entró directo, no por el anuncio. No es venta de la pauta: Shopify por UTM sigue en 0 (14–17 dic: 280 sesiones de pauta, 1 carrito). Regla: pedido pagado con Yape, transferencia bancaria o descuento por planilla = trabajador.",
-   "fuente": "Hilo de planear anuncios, 17-dic"
+   "nota": "de trabajadores: no cuentan",
+   "titulo": "Meta se atribuye 3 compras que son de trabajadores o pruebas",
+   "detalle": "Meta le cuenta 3 compras (S/567.72, clic en los últimos 7 días) a REGALO-FACILIDAD-SEN, pero son pedidos de trabajadores o pruebas: #1009 (S/198.30, Yape), #1010 (S/182.36, transferencia, cancelado) y #1011 (S/187.06, Yape, 17-dic). Ventas reales de la pauta: 0 (Shopify por UTM). Regla: pago con Yape, transferencia o descuento por planilla, o correo @tukuy.pe / @mxd.pe = trabajador.",
+   "fuente": "Hilo de planear anuncios, 17-dic",
+   "compras": 3
   }
  ]
 }

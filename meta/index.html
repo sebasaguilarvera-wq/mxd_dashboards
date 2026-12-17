@@ -171,7 +171,7 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
       <label>Estado<select id="a-est"><option value="">Todos</option><option value="ACTIVE">Solo activos</option></select></label>
     </div>
     <div class="tw"><table id="t-ads"></table></div>
-    <p class="sub" style="margin:8px 0 0">También puedes tocar un título para ordenar. <b>Clics</b> y <b>CTR</b> son de Meta; <b>Visitas</b> y <b>Carrito</b> son de la web (Google Analytics con el UTM del anuncio); <b>Días activo</b> = días y horas desde que se creó el anuncio (si está pausado, hasta que se pausó); <b>Retención</b> = segundos promedio que la visita interactúa con la web (sin Audience Network; “—” si hay menos de 5 visitas); <b>Ventas</b> son pedidos reales de Shopify, debajo en gris lo que dice Meta.</p>
+    <p class="sub" style="margin:8px 0 0">También puedes tocar un título para ordenar. <b>Clics</b> y <b>CTR</b> son de Meta; <b>Visitas</b> y <b>Carrito</b> son de la web (Google Analytics con el UTM del anuncio); <b>Días activo</b> = días y horas desde que se creó el anuncio (si está pausado, hasta que se pausó); cada anuncio junta su conjunto viejo y el nuevo <i>_CLIENTES</i> del mismo pack; en los <i>_CLIENTES</i>, “Meta” cuenta solo compras de clientes (sin trabajadores); <b>Retención</b> = segundos promedio que la visita interactúa con la web (sin Audience Network; “—” si hay menos de 5 visitas); <b>Ventas</b> son pedidos reales de Shopify, debajo en gris lo que dice Meta.</p>
   </section>
 
   <section class="panel">
@@ -253,10 +253,19 @@ function pintar() {
   // Pedidos del rango con su margen y cruce con anuncios / campañas (por UTM: nombre o id)
   const ped = d.pedidos.filter((o) => o.f >= d.desde && o.f <= d.hasta).map((o) => ({ ...o, m: MARGEN.web(o) }));
   const camps = (m?.campanas || []).filter((c) => !$('f-obj').value || c.objetivo === $('f-obj').value).map((c) => ({ ...c, ped: [], ads: [] }));
-  const ads = (m?.anuncios || []).map((a) => ({ ...a, ped: [] }));
+  // 17-dic: cada anuncio vive en el conjunto viejo y en el nuevo *_CLIENTES del mismo pack (mismo nombre y UTM) → se juntan en una fila por pack
+  const pack = (c) => String(c || '').replace(/_CLIENTES$/i, '');
+  const ads = Object.values((m?.anuncios || []).reduce((o, a) => {
+    const k = a.campanaId + '|' + pack(a.conjunto) + '|' + norm(a.nombre), x = o[k];
+    if (!x) { o[k] = { ...a, conjunto: pack(a.conjunto), ids: [a.id], ped: [] }; return o; }
+    ['gasto', 'impresiones', 'alcance', 'clics', 'visitas', 'vioProducto', 'carrito', 'pago', 'compras', 'valorMeta'].forEach((f) => (x[f] = (x[f] || 0) + (a[f] || 0)));
+    x.ids.push(a.id); const ini = Math.min(x.inicio || Infinity, a.inicio || Infinity); x.inicio = isFinite(ini) ? ini : null; x.editado = Math.max(x.editado || 0, a.editado || 0) || null;
+    if (a.estado === 'ACTIVE') { x.estado = 'ACTIVE'; x.foto = a.foto || x.foto; }
+    return o;
+  }, {}));
   const usados = new Set();
   for (const o of ped) {
-    const a = ads.find((x) => (norm(x.nombre) === norm(o.anuncio) || x.id === o.anuncio) && (!o.campana || norm(x.campana) === norm(o.campana) || x.campanaId === o.campana));
+    const a = ads.find((x) => (norm(x.nombre) === norm(o.anuncio) || x.ids.includes(o.anuncio)) && (!o.campana || norm(x.campana) === norm(o.campana) || x.campanaId === o.campana));
     if (a) { a.ped.push(o); usados.add(o.n); }
     const c = (m?.campanas || []).find((x) => norm(x.nombre) === norm(o.campana) || x.id === o.campana || (a && x.id === a.campanaId));
     if (c) { usados.add(o.n); const cc = camps.find((x) => x.id === c.id); if (cc) cc.ped.push(o); }

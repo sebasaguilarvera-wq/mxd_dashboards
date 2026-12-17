@@ -37,7 +37,13 @@ const fila = (d) => ({
   clics: Number(d.inline_link_clicks || 0),
   ...Object.fromEntries(Object.entries(PASOS).map(([k, t]) => [k, accion(d.actions, t)])),
   valorMeta: accion(d.action_values, PASOS.compras),
+  comprasCliente: accion(d.actions, [COMPRA_CLIENTE]), valorCliente: accion(d.action_values, [COMPRA_CLIENTE]),
 });
+// 17-dic (decisión de Sebastian): la pauta no aprende de compras de trabajadores. Shopify manda al píxel "CompraCliente"
+// (toda compra salvo correo @tukuy.pe/@mxd.pe) = conversión personalizada 1688617429726897. Los conjuntos *_CLIENTES optimizan con ella:
+// ahí "Meta dice" = esa conversión, no Purchase.
+const COMPRA_CLIENTE = 'offsite_conversion.custom.1688617429726897';
+const esClientes = (conjunto) => /_CLIENTES$/i.test(conjunto || '');
 const CAMPOS = 'spend,impressions,reach,inline_link_clicks,actions,action_values';
 
 async function meta(desde, hasta, desdeMes) {
@@ -62,8 +68,18 @@ async function meta(desde, hasta, desdeMes) {
     dias: dias.map((d) => ({ f: d.date_start, ...fila(d) })),
     meses: meses.map((d) => ({ mes: d.date_start.slice(0, 7), ...fila(d) })),
     campanas: campanas.map((c) => ({ id: c.campaign_id, nombre: c.campaign_name, objetivo: c.objective || '', ...fila(c) })),
-    anuncios: anuncios.map((a) => ({ id: a.ad_id, nombre: a.ad_name, campanaId: a.campaign_id, campana: a.campaign_name, conjunto: a.adset_name, ...fila(a), ...(info[a.ad_id] || {}) })),
+    anuncios: anuncios.map((a) => { const f = fila(a); if (esClientes(a.adset_name)) { f.compras = f.comprasCliente; f.valorMeta = f.valorCliente; f.metaMide = 'cliente'; } return { id: a.ad_id, nombre: a.ad_name, campanaId: a.campaign_id, campana: a.campaign_name, conjunto: a.adset_name, ...f, ...(info[a.ad_id] || {}) }; }),
   };
+}
+// Campañas y total: "Meta dice" = suma de lo que dice cada anuncio (así los conjuntos *_CLIENTES cuentan solo compras de clientes)
+function rehacerCompras(m) {
+  if (!m) return m;
+  for (const c of m.campanas) {
+    const ads = m.anuncios.filter((a) => a.campanaId === c.id);
+    if (ads.length) { c.compras = ads.reduce((t, a) => t + a.compras, 0); c.valorMeta = ads.reduce((t, a) => t + a.valorMeta, 0); }
+  }
+  if (m.campanas.length) { m.total.compras = m.campanas.reduce((t, c) => t + c.compras, 0); m.total.valorMeta = m.campanas.reduce((t, c) => t + c.valorMeta, 0); }
+  return m;
 }
 
 // Embudo de la web (Google Analytics) solo del tráfico de Meta: visitas, vio producto, carrito e inicio de pago, por día, campaña y anuncio (utm_content)
@@ -97,7 +113,7 @@ export default async function handler(req, res) {
   const out = { generado: new Date().toISOString(), hoy, desde, hasta, desdeMes, conToken: !!(process.env.META_ACCESS_TOKEN && process.env.META_AD_ACCOUNT_ID), meta: null, pedidos: [], web: null, errores: [] };
   const [p, m, v] = await Promise.allSettled([pedidosWeb(desde < desdeMes ? desde : desdeMes), meta(desde, hasta, desdeMes), webMeta(desde, hasta)]);
   if (p.status === 'fulfilled') out.pedidos = p.value.filter((o) => o.canal === 'Meta' && o.f <= hasta); else out.errores.push('Shopify: ' + p.reason.message);
-  if (m.status === 'fulfilled') out.meta = m.value; else out.errores.push(m.reason.message);
+  if (m.status === 'fulfilled') out.meta = rehacerCompras(m.value); else out.errores.push(m.reason.message);
   if (v.status === 'fulfilled') out.web = v.value; else out.errores.push('Google Analytics: ' + v.reason.message);
   res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
   res.status(200).json(out);

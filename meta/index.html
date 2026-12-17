@@ -226,6 +226,8 @@ function semaforo(g, v, estado) {
 const hoyLima = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10);
 $('f-hasta').value = hoyLima; $('f-desde').value = new Date(Date.parse(hoyLima) - 27 * 864e5).toISOString().slice(0, 10);
 let D = null;
+// Notas por anuncio que mandan los hilos (assets/razones.json, entradas con "anuncio"): ej. compra que Meta se atribuye pero es de un trabajador
+fetch('/assets/razones.json?v=' + Math.floor(Date.now() / 6e5)).then((r) => r.json()).then((j) => { window.NOTAS_META = (j.razones || []).filter((x) => x.anuncio && x.nota); D && pintar(); }).catch(() => {});
 
 let pide = 0;
 function cargar(fresco) {
@@ -356,7 +358,8 @@ function pintar() {
     const F = { dias: (v) => `${Math.floor(v / 24)} d, ${Math.floor(v % 24)} h`, ret: (v) => (v < 10 ? v.toFixed(1) : Math.round(v)) + ' s', gasto: (v) => S(v, 2), clics: (v) => N(v), cpc: (v) => S(v, 2), ctr: (v) => P(v), vis: (v) => N(v), carr: (v) => N(v), cpv: (v) => S(v), roas: (v) => v.toFixed(1) + 'x', cpm: (v) => S(v, 2), frec: (v) => v.toFixed(2), mg: (v) => S(v) };
     const celda = (r, k) => {
       const v = r[k], on = ao.k === k;
-      let t = k === 'q' ? `${r.q}<div class="meta-vs">Meta: ${N(r.a.compras)}</div>` : v == null || !isFinite(v) ? '—' : F[k](v);
+      const nt = k === 'q' && r.a.nombre ? (window.NOTAS_META || []).find((x) => norm(x.anuncio) === norm(r.a.nombre)) : null;
+      let t = k === 'q' ? `${r.q}<div class="meta-vs">Meta: ${N(r.a.compras)}</div>${nt && r.a.compras ? `<div class="meta-vs" style="color:#c98a1e" title="${esc(nt.detalle)}">${esc(nt.nota)}</div>` : ''}` : v == null || !isFinite(v) ? '—' : F[k](v);
       if (k === 'mg') t = `<span style="color:${v < 0 ? 'var(--bad)' : 'var(--acc)'}">${t}</span>`;
       const bar = on && typeof v === 'number' && isFinite(v) && k !== 'nombre' ? `<span class="bar"><i style="width:${Math.abs(v) / mx * 100}%"></i></span>` : '';
       return `<td class="n${on ? ' on' : ''}">${t}${bar}</td>`;

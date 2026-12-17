@@ -408,6 +408,20 @@
    "titulo": "Packs en Meta: 0 carritos en 3 días",
    "detalle": "14–16 dic: ~160 visitas desde Meta, todas en celular; 7 de cada 10 se van sin tocar nada y ninguna agrega al carrito (el conteo funciona: 91 carritos en el mes). Kit con stock en 36/36 combinaciones, así que ahí no es stock: ficha y precio de marca nueva. Kit llegó a su CAC máximo (S/26.10 de 26.81); Sebastian decidió darle más tiempo por la ficha nueva y los anuncios nuevos.",
    "fuente": "GA4 + Meta, reporte 16-dic"
+  },
+  {
+   "id": "meta-compra-trabajador",
+   "fecha": "2026-12-17",
+   "areas": [
+    "meta",
+    "pauta"
+   ],
+   "estado": "vigilar",
+   "anuncio": "IMAGEN-PASILLO-REGALO-FACILIDAD-SEN",
+   "nota": "trabajador: no cuenta",
+   "titulo": "Meta se atribuye una compra que es de un trabajador",
+   "detalle": "Meta le cuenta 1 compra a REGALO-FACILIDAD-SEN (S/198.30, 17-dic, por clic en los últimos 7 días), pero es el pedido #1009 de un trabajador: pagó con Yape y entró directo, no por el anuncio. No es venta de la pauta: Shopify por UTM sigue en 0 (14–17 dic: 280 sesiones de pauta, 1 carrito). Regla: pedido pagado con Yape, transferencia bancaria o descuento por planilla = trabajador.",
+   "fuente": "Hilo de planear anuncios, 17-dic"
   }
  ]
 }

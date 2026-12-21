@@ -50,12 +50,15 @@ async function meta(desde, hasta, desdeMes) {
   if (!process.env.META_ACCESS_TOKEN || !process.env.META_AD_ACCOUNT_ID) return null;
   const cta = String(process.env.META_AD_ACCOUNT_ID), id = cta.startsWith('act_') ? cta : 'act_' + cta;
   const rango = JSON.stringify({ since: desde, until: hasta });
-  const [total, dias, meses, campanas, anuncios] = await Promise.all([
+  const [total, dias, meses, campanas, anuncios, diasCamp, mesesCamp] = await Promise.all([
     graph(`${id}/insights`, { fields: CAMPOS, time_range: rango }),
     graph(`${id}/insights`, { fields: CAMPOS, time_range: rango, time_increment: '1', limit: '500' }),
     graph(`${id}/insights`, { fields: CAMPOS, time_range: JSON.stringify({ since: desdeMes, until: hasta }), time_increment: 'monthly' }),
     graph(`${id}/insights`, { level: 'campaign', fields: 'campaign_id,campaign_name,objective,' + CAMPOS, time_range: rango, limit: '500' }),
     graph(`${id}/insights`, { level: 'ad', fields: 'campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,' + CAMPOS, time_range: rango, limit: '500' }),
+    // Por campaña y día / mes: para que los filtros Marca y Objetivo también muevan la evolución diaria y el evolutivo mensual (21-dic)
+    graph(`${id}/insights`, { level: 'campaign', fields: 'campaign_id,' + CAMPOS, time_range: rango, time_increment: '1', limit: '500' }),
+    graph(`${id}/insights`, { level: 'campaign', fields: 'campaign_id,campaign_name,objective,' + CAMPOS, time_range: JSON.stringify({ since: desdeMes, until: hasta }), time_increment: 'monthly', limit: '500' }),
   ]);
   let info = {};
   try {
@@ -68,6 +71,8 @@ async function meta(desde, hasta, desdeMes) {
     dias: dias.map((d) => ({ f: d.date_start, ...fila(d) })),
     meses: meses.map((d) => ({ mes: d.date_start.slice(0, 7), ...fila(d) })),
     campanas: campanas.map((c) => ({ id: c.campaign_id, nombre: c.campaign_name, objetivo: c.objective || '', ...fila(c) })),
+    diasCamp: diasCamp.map((d) => ({ f: d.date_start, id: d.campaign_id, ...fila(d) })),
+    mesesCamp: mesesCamp.map((d) => ({ mes: d.date_start.slice(0, 7), id: d.campaign_id, nombre: d.campaign_name, objetivo: d.objective || '', ...fila(d) })),
     anuncios: anuncios.map((a) => { const f = fila(a); if (esClientes(a.adset_name)) { f.compras = f.comprasCliente; f.valorMeta = f.valorCliente; f.metaMide = 'cliente'; } return { id: a.ad_id, nombre: a.ad_name, campanaId: a.campaign_id, campana: a.campaign_name, conjunto: a.adset_name, ...f, ...(info[a.ad_id] || {}) }; }),
   };
 }
@@ -91,10 +96,10 @@ async function webMeta(desde, hasta) {
   const [ses, ev] = await Promise.all([rep(dims, desde, hasta, ['sessions', 'userEngagementDuration', 'engagedSessions']), rep([...dims, 'eventName'], desde, hasta, ['eventCount'])]);
   // Retención (pedido de Sebastian 16-dic): segundos de interacción por visita, sin Audience Network (source "an", apagado el 15-dic)
   const vacio = () => ({ visitas: 0, producto: 0, carrito: 0, pago: 0, comprasGA: 0, visRet: 0, seg: 0, interac: 0 });
-  const out = { total: vacio(), dias: {}, campanas: {}, anuncios: {} };
+  const out = { total: vacio(), dias: {}, campanas: {}, anuncios: {}, campDias: {} };
   const sumar = (d, k, v) => {
-    const f = `${d[0].slice(0, 4)}-${d[0].slice(4, 6)}-${d[0].slice(6)}`;
-    for (const b of [out.total, (out.dias[f] ||= vacio()), (out.campanas[d[3].toLowerCase()] ||= vacio()), (out.anuncios[d[4].toLowerCase()] ||= vacio())]) b[k] += v;
+    const f = `${d[0].slice(0, 4)}-${d[0].slice(4, 6)}-${d[0].slice(6)}`, c = d[3].toLowerCase();
+    for (const b of [out.total, (out.dias[f] ||= vacio()), (out.campanas[c] ||= vacio()), (out.anuncios[d[4].toLowerCase()] ||= vacio()), ((out.campDias[c] ||= {})[f] ||= vacio())]) b[k] += v;
   };
   for (const { d, m } of ses) if (esMeta(d[1], d[2])) {
     sumar(d, 'visitas', m[0]);

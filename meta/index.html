@@ -47,9 +47,19 @@
 #t-ads td.n .bar i{display:block;height:100%;border-radius:2px;background:#1877f2}
 #t-ads .an{display:flex;gap:10px;align-items:center;min-width:230px}
 #t-ads .sem{font-size:12px;padding:3px 9px}
+.est{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap;color:var(--ink,inherit)}
+.est i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.est:not(.on){color:var(--muted)}
+.est.on i{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent);animation:estLatido 2.4s ease-out infinite}
+@keyframes estLatido{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
+@media (prefers-reduced-motion:reduce){.est.on i{animation:none}}
+.est-at{font-size:12px;color:var(--muted);align-self:center;margin-left:auto}
 #t-ads th,#t-ads td{padding:10px 7px}
 #t-ads .an .th{flex:none;width:46px;height:46px;border-radius:6px;background:var(--acc-soft) center/cover no-repeat}
 #t-ads .an b{display:block;font-weight:600;font-size:14px;line-height:1.3}
+#t-ads .an .sub .est{font-size:12px;margin-right:2px}
+#t-ads tr.off .an .th{opacity:.45;filter:grayscale(1)}
+#t-ads tr.off .an b{color:var(--muted)}
 #t-ads tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .ord{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;font-size:13px;margin:0 0 10px}
 .ord label{display:grid;gap:3px;color:var(--muted)}
@@ -117,6 +127,7 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
   <section class="panel bar-f">
     <label>Desde<input type="date" id="f-desde"></label>
     <label>Hasta<input type="date" id="f-hasta"></label>
+    <label>Marca<select id="f-marca"><option value="">Todas</option></select></label>
     <label>Objetivo<select id="f-obj"><option value="">Todos</option></select></label>
     <button type="button" onclick="cargar()">Consultar</button>
     <span class="rango" id="rango"></span>
@@ -160,7 +171,8 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
       <label>Ordenar por<select id="a-ord"></select></label>
       <label>Orden<select id="a-dir"><option value="-1">De mayor a menor</option><option value="1">De menor a mayor</option></select></label>
       <label>Conjunto<select id="a-conj"><option value="">Todos</option></select></label>
-      <label>Estado<select id="a-est"><option value="">Todos</option><option value="ACTIVE">Solo activos</option></select></label>
+      <label>Estado<select id="a-est"><option value="">Todos</option><option value="ACTIVE">Activos</option><option value="OFF">Apagados (pausados, en revisión…)</option></select></label>
+      <span class="est-at" id="est-at"></span>
     </div>
     <div class="tw"><table id="t-ads"></table></div>
     <p class="sub" style="margin:8px 0 0">También puedes tocar un título para ordenar. <b>Clics</b> y <b>CTR</b> son de Meta; <b>Visitas</b> y <b>Carrito</b> son de la web (Google Analytics con el UTM del anuncio); <b>Días activo</b> = días y horas desde que se creó el anuncio (si está pausado, hasta que se pausó); cada anuncio junta su conjunto viejo y el nuevo <i>_CLIENTES</i> del mismo pack; en los <i>_CLIENTES</i>, “Meta” cuenta solo compras de clientes (sin trabajadores); <b>Retención</b> = segundos promedio que la visita interactúa con la web (sin Audience Network; “—” si hay menos de 5 visitas); <b>Ventas</b> son pedidos reales de Shopify, debajo en gris lo que dice Meta.</p>
@@ -182,7 +194,7 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
 
   <section class="panel">
     <h2>Evolutivo mensual</h2>
-    <p class="sub" style="margin:-4px 0 12px">Últimos 6 meses, sin importar las fechas del filtro.</p>
+    <p class="sub" style="margin:-4px 0 12px">Últimos 6 meses, sin importar las fechas del filtro (sí respeta Marca y Objetivo).</p>
     <div class="minis" id="g-mes"></div>
     <table id="t-mes"></table>
   </section>
@@ -210,6 +222,32 @@ const OBJ = { OUTCOME_SALES: ['Ventas', '#2f9e57'], OUTCOME_TRAFFIC: ['Tráfico'
 const obj = (o) => OBJ[o] || [o ? o.replace(/^OUTCOME_/, '').toLowerCase() : 'Sin objetivo', '#9a958c'];
 const SEM = { subir: ['#2c8a63', 'Subir 20%'], mantener: ['#c98a1e', 'Cambiar anuncio'], apagar: ['#c4523f', 'Apagar'], aprende: ['#5d82b0', 'Aprendiendo'], pausado: ['#8a96a0', 'Pausado'] };
 const pill = (k) => k ? `<span class="sem" style="background:${SEM[k][0]}">${SEM[k][1]}</span>` : '';
+// Estado real en Meta (effective_status), en vivo desde /api/meta_estado (pedido de Sebastian 21-dic). El número ordena: activo primero.
+const EST_TX = {
+  ACTIVE: ['#2c8a63', 'Activo', 0, 'Está saliendo en Meta ahora.'],
+  IN_PROCESS: ['#5d82b0', 'En revisión', 1, 'Meta lo está revisando; sale cuando lo apruebe.'],
+  PENDING_REVIEW: ['#5d82b0', 'En revisión', 1, 'Meta lo está revisando; sale cuando lo apruebe.'],
+  PREAPPROVED: ['#5d82b0', 'En revisión', 1, 'Meta lo está revisando; sale cuando lo apruebe.'],
+  WITH_ISSUES: ['#c98a1e', 'Con problemas', 2, 'Meta marca un problema: revisarlo en el Administrador de anuncios.'],
+  DISAPPROVED: ['#c4523f', 'Rechazado', 3, 'Meta lo rechazó: no sale.'],
+  PENDING_BILLING_INFO: ['#c4523f', 'Falta el pago', 3, 'Falta el método de pago en la cuenta: no sale.'],
+  PAUSED: ['#8a96a0', 'Pausado', 4, 'Está apagado: no sale.'],
+  ADSET_PAUSED: ['#8a96a0', 'Conjunto pausado', 5, 'El anuncio está prendido pero su conjunto está en pausa: no sale.'],
+  CAMPAIGN_PAUSED: ['#8a96a0', 'Campaña pausada', 6, 'El anuncio está prendido pero su campaña está en pausa: no sale.'],
+  ARCHIVED: ['#b9b3a8', 'Archivado', 7, 'Ya no está en Meta: no sale.'],
+  DELETED: ['#b9b3a8', 'Borrado', 8, 'Ya no está en Meta: no sale.'],
+};
+const estN = (e) => EST_TX[e]?.[2] ?? 9;
+const estTag = (e) => { if (!e) return '<span class="muted">—</span>'; const x = EST_TX[e] || ['#b9b3a8', e.toLowerCase(), 9, e]; return `<span class="est${e === 'ACTIVE' ? ' on' : ''}" style="--c:${x[0]}" data-tip="${esc(x[1] + '|' + x[3])}"><i></i>${x[1]}</span>`; };
+// Marca = la palabra después de PASILLO_ en el nombre de la campaña (PASILLO_SAMSARACOCOON_…, PASILLO_CLASSICWORLD_…)
+const MARCAS = { SAMSARACOCOON: 'Samsara y Cocoon', SAMSARA: 'Samsara y Cocoon', COCOON: 'Samsara y Cocoon', CLASSICWORLD: 'Classic World', CW: 'Classic World', CUKTECH: 'Cuktech', ALLPOWERS: 'ALLPOWERS', BIVIEN: 'Bivien', SUNPRO: 'Bivien', ARRURRU: 'Arrurrú' };
+function marca(nombre) {
+  const n = String(nombre || '').toUpperCase().replace(/[^A-Z0-9_]/g, ''), p = n.split('_');
+  if (MARCAS[p[0] === 'PASILLO' ? p[1] : p[0]]) return MARCAS[p[0] === 'PASILLO' ? p[1] : p[0]];
+  const k = Object.keys(MARCAS).find((x) => x.length > 3 && n.includes(x));
+  if (k) return MARCAS[k];
+  return p[0] === 'PASILLO' && p[1] ? p[1].charAt(0) + p[1].slice(1).toLowerCase() : 'Otras';
+}
 function semaforo(g, v, estado) {
   if (estado && estado !== 'ACTIVE') return 'pausado';
   if (!v) return g >= R.sinVenta ? 'apagar' : g > 0 ? 'aprende' : '';
@@ -226,10 +264,23 @@ function cargar(fresco) {
   const yo = ++pide;
   const q = new URLSearchParams({ desde: $('f-desde').value, hasta: $('f-hasta').value });
   if (fresco) q.set('t', Date.now());
+  cargarEstado(fresco);
   $('err').textContent = ''; $('gen').textContent = 'Cargando…';
   fetch('/api/meta_panel?' + q).then((r) => r.json()).then((d) => { if (yo !== pide) return; D = d; pintar(); }).catch((e) => { $('err').textContent = 'No se pudieron cargar los datos: ' + e.message; });
 }
-$('f-obj').onchange = () => D && pintar();
+$('f-obj').onchange = $('f-marca').onchange = () => D && pintar();
+let EST = null;
+function cargarEstado(fresco) {
+  fetch('/api/meta_estado' + (fresco ? '?t=' + Date.now() : '')).then((r) => r.json()).then((e) => {
+    if (e.error && !Object.keys(e.anuncios || {}).length) return;
+    const cambio = !EST || JSON.stringify([EST.anuncios, EST.campanas]) !== JSON.stringify([e.anuncios, e.campanas]);
+    EST = e;
+    if (!D) return;
+    if (cambio) pintar(); else horaEstado();
+  }).catch(() => {});
+}
+function horaEstado() { $('est-at').textContent = EST ? 'Estado en Meta al ' + new Date(EST.generado).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit' }) + ' · se revisa solo cada 2 min' : ''; }
+setInterval(() => { if (!document.hidden) cargarEstado(); }, 120000);
 
 function pintar() {
   const d = D, m = d.meta, fo = $('f-obj').value;
@@ -241,18 +292,27 @@ function pintar() {
   const objs = [...new Set((m?.campanas || []).map((c) => c.objetivo))];
   if ($('f-obj').options.length !== objs.length + 1) $('f-obj').innerHTML = '<option value="">Todos</option>' + objs.map((o) => `<option value="${esc(o)}">${obj(o)[0]}</option>`).join('');
   $('f-obj').value = fo && objs.includes(fo) ? fo : '';
+  // Marcas disponibles (de los nombres de campaña del rango y de los 6 meses)
+  const fmc = $('f-marca').value, marcas = [...new Set([...(m?.campanas || []), ...(m?.mesesCamp || [])].map((c) => marca(c.nombre)))].sort((a, b) => a.localeCompare(b));
+  if ([...$('f-marca').options].slice(1).map((o) => o.value).join('|') !== marcas.join('|')) $('f-marca').innerHTML = '<option value="">Todas</option>' + marcas.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  $('f-marca').value = fmc && marcas.includes(fmc) ? fmc : '';
+  const fM = $('f-marca').value, filtro = !!(fM || $('f-obj').value);
+  const pasa = (c) => (!fM || marca(c.nombre) === fM) && (!$('f-obj').value || c.objetivo === $('f-obj').value);
+  if (fM) $('rango').textContent += ' · ' + fM;
+  horaEstado();
 
   // Pedidos del rango con su margen y cruce con anuncios / campañas (por UTM: nombre o id)
   const ped = d.pedidos.filter((o) => o.f >= d.desde && o.f <= d.hasta).map((o) => ({ ...o, m: MARGEN.web(o) }));
-  const camps = (m?.campanas || []).filter((c) => !$('f-obj').value || c.objetivo === $('f-obj').value).map((c) => ({ ...c, ped: [], ads: [] }));
+  const camps = (m?.campanas || []).filter(pasa).map((c) => ({ ...c, estado: EST?.campanas?.[c.id], ped: [], ads: [] }));
   // 17-dic: cada anuncio vive en el conjunto viejo y en el nuevo *_CLIENTES del mismo pack (mismo nombre y UTM) → se juntan en una fila por pack
   const pack = (c) => String(c || '').replace(/_CLIENTES$/i, '');
-  const ads = Object.values((m?.anuncios || []).reduce((o, a) => {
+  const ads = Object.values((m?.anuncios || []).map((a) => ({ ...a, estado: EST?.anuncios?.[a.id] || a.estado })).reduce((o, a) => {
     const k = a.campanaId + '|' + pack(a.conjunto) + '|' + norm(a.nombre), x = o[k];
     if (!x) { o[k] = { ...a, conjunto: pack(a.conjunto), ids: [a.id], ped: [] }; return o; }
     ['gasto', 'impresiones', 'alcance', 'clics', 'visitas', 'vioProducto', 'carrito', 'pago', 'compras', 'valorMeta'].forEach((f) => (x[f] = (x[f] || 0) + (a[f] || 0)));
     x.ids.push(a.id); const ini = Math.min(x.inicio || Infinity, a.inicio || Infinity); x.inicio = isFinite(ini) ? ini : null; x.editado = Math.max(x.editado || 0, a.editado || 0) || null;
-    if (a.estado === 'ACTIVE') { x.estado = 'ACTIVE'; x.foto = a.foto || x.foto; }
+    if (estN(a.estado) < estN(x.estado)) x.estado = a.estado; // la fila muestra el mejor estado (activo si cualquiera de los dos lo está)
+    if (a.estado === 'ACTIVE') x.foto = a.foto || x.foto;
     return o;
   }, {}));
   const usados = new Set();
@@ -263,11 +323,11 @@ function pintar() {
     if (c) { usados.add(o.n); const cc = camps.find((x) => x.id === c.id); if (cc) cc.ped.push(o); }
   }
   camps.forEach((c) => { c.ads = ads.filter((a) => a.campanaId === c.id); });
-  const enFiltro = $('f-obj').value ? camps.flatMap((c) => c.ped) : ped;
+  const enFiltro = filtro ? camps.flatMap((c) => c.ped) : ped;
   const sueltos = ped.filter((o) => !usados.has(o.n));
   const sum = (arr, k) => arr.reduce((t, x) => t + (x[k] || 0), 0);
-  const T = m ? Object.fromEntries(['gasto', 'impresiones', 'clics', 'visitas', 'vioProducto', 'carrito', 'pago', 'compras', 'valorMeta'].map((k) => [k, $('f-obj').value ? sum(camps, k) : m.total[k]])) : null;
-  if (T) { T.alcance = $('f-obj').value ? sum(camps, 'alcance') : m.total.alcance; }
+  const T = m ? Object.fromEntries(['gasto', 'impresiones', 'clics', 'visitas', 'vioProducto', 'carrito', 'pago', 'compras', 'valorMeta'].map((k) => [k, filtro ? sum(camps, k) : m.total[k]])) : null;
+  if (T) { T.alcance = filtro ? sum(camps, 'alcance') : m.total.alcance; }
   const venta = sum(enFiltro, 'venta'), pedidos = enFiltro.length, aporte = enFiltro.reduce((t, o) => t + o.m.queda, 0);
   const gasto = T ? T.gasto : null, margen = aporte - (gasto || 0);
 
@@ -304,7 +364,7 @@ function pintar() {
 
   // Embudo mixto: Meta arriba, web (GA4 con UTM de Meta) al medio, Shopify al final
   const W0 = { visitas: 0, producto: 0, carrito: 0, pago: 0 };
-  const webF = !d.web ? W0 : !$('f-obj').value ? d.web.total : camps.reduce((t, c) => { const x = d.web.campanas[norm(c.nombre)] || W0; Object.keys(W0).forEach((k) => (t[k] += x[k] || 0)); return t; }, { ...W0 });
+  const webF = !d.web ? W0 : !filtro ? d.web.total : camps.reduce((t, c) => { const x = d.web.campanas[norm(c.nombre)] || W0; Object.keys(W0).forEach((k) => (t[k] += x[k] || 0)); return t; }, { ...W0 });
   const AZ = '#1877f2', AM = '#c98a1e', VE = 'var(--acc)';
   const pasos = [...(T ? [['Impresiones', T.impresiones, AZ], ['Clics al enlace', T.clics, AZ]] : []), ['Visitas a la web', webF.visitas, AM], ['Vio un producto', webF.producto, AM], ['Agregó al carrito', webF.carrito, AM], ['Inició el pago', webF.pago, AM], ['Venta (Shopify)', pedidos, VE]];
   const mf = Math.max(1, ...pasos.map((x) => x[1]));
@@ -317,15 +377,15 @@ function pintar() {
   const COLS = [['nombre', 'Campaña'], ['objetivo', 'Objetivo'], ['gasto', 'Inversión'], ['q', 'Ventas'], ['v', 'Venta'], ['cpv', 'Costo x venta'], ['roas', 'ROAS real'], ['ctr', 'CTR'], ['cpm', 'CPM'], ['frec', 'Frec.'], ['mg', 'Margen'], ['sem', 'Qué hacer']];
   const orden = pintar.orden ||= { k: 'gasto', dir: -1 }, abiertos = pintar.abiertos ||= new Set();
   const filas = camps.map((c) => ({ c, ...met(c), gasto: c.gasto, nombre: c.nombre, objetivo: obj(c.objetivo)[0] })).sort((a, b) => { const x = a[orden.k] ?? -1e9, y = b[orden.k] ?? -1e9; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * orden.dir; });
-  const celdas = (x, r, nombre) => `<td>${nombre}</td><td>${r.objetivo != null ? `<span class="obj" style="background:${obj(x.objetivo)[1]}">${obj(x.objetivo)[0]}</span>` : ''}</td><td class="n">${S(x.gasto)}</td><td class="n">${r.q}<div class="meta-vs">Meta: ${N(x.compras)}</div></td><td class="n">${S(r.v)}</td><td class="n">${r.cpv == null ? '—' : S(r.cpv)}</td><td class="n">${r.roas == null ? '—' : r.roas.toFixed(1) + 'x'}</td><td class="n">${P(r.ctr)}</td><td class="n">${r.cpm == null ? '—' : S(r.cpm, 2)}</td><td class="n">${r.frec == null ? '—' : r.frec.toFixed(2)}</td><td class="n" style="color:${r.mg < 0 ? 'var(--bad)' : 'var(--acc)'}">${S(r.mg)}</td><td>${pill(semaforo(x.gasto, r.q, x.estado))}</td>`;
+  const celdas = (x, r, nombre) => `<td>${nombre}</td><td>${r.objetivo != null ? `<span class="obj" style="background:${obj(x.objetivo)[1]}">${obj(x.objetivo)[0]}</span>` : ''}</td><td class="n">${S(x.gasto)}</td><td class="n">${r.q}<div class="meta-vs">Meta: ${N(x.compras)}</div></td><td class="n">${S(r.v)}</td><td class="n">${r.cpv == null ? '—' : S(r.cpv)}</td><td class="n">${r.roas == null ? '—' : r.roas.toFixed(1) + 'x'}</td><td class="n">${P(r.ctr)}</td><td class="n">${r.cpm == null ? '—' : S(r.cpm, 2)}</td><td class="n">${r.frec == null ? '—' : r.frec.toFixed(2)}</td><td class="n" style="color:${r.mg < 0 ? 'var(--bad)' : 'var(--acc)'}">${S(r.mg)}</td><td>${x.estado && x.estado !== 'ACTIVE' ? estTag(x.estado) : pill(semaforo(x.gasto, r.q))}</td>`;
   let h = '<tr>' + COLS.map(([k, l]) => `<th data-k="${k}" class="${['nombre', 'objetivo', 'sem'].includes(k) ? '' : 'n'}">${l}${orden.k === k ? (orden.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr>';
   if (!filas.length) h += `<tr><td colspan="12" class="muted">${d.conToken ? 'Ninguna campaña con gasto en el rango' : 'Aparece cuando Meta esté conectado'}</td></tr>`;
   filas.forEach((r) => {
     const ab = abiertos.has(r.c.id);
     h += `<tr class="cp">${celdas(r.c, { ...r, objetivo: 1 }, `<button data-id="${esc(r.c.id)}">${ab ? '▾' : '▸'}</button>${esc(r.c.nombre)}`)}</tr>`;
-    if (ab) [...r.c.ads].sort((a, b) => b.gasto - a.gasto).forEach((a) => { h += `<tr class="ad">${celdas(a, { ...met(a), objetivo: null }, esc(a.nombre) + `<div class="sub">${esc(a.conjunto)}</div>`)}</tr>`; });
+    if (ab) [...r.c.ads].sort((a, b) => b.gasto - a.gasto).forEach((a) => { h += `<tr class="ad">${celdas(a, { ...met(a), objetivo: null }, esc(a.nombre) + `<div class="sub">${estTag(a.estado)} · ${esc(a.conjunto)}</div>`)}</tr>`; });
   });
-  if (sueltos.length) h += `<tr><td colspan="3">Ventas por Meta sin campaña identificada <div class="sub">llegaron por Facebook o Instagram sin UTM</div></td><td class="n">${sueltos.length}</td><td class="n">${S(sum(sueltos, 'venta'))}</td><td colspan="7"></td></tr>`;
+  if (sueltos.length && !filtro) h += `<tr><td colspan="3">Ventas por Meta sin campaña identificada <div class="sub">llegaron por Facebook o Instagram sin UTM</div></td><td class="n">${sueltos.length}</td><td class="n">${S(sum(sueltos, 'venta'))}</td><td colspan="7"></td></tr>`;
   if (filas.length) { const t = { gasto: T.gasto, impresiones: T.impresiones, clics: T.clics, alcance: T.alcance, compras: T.compras, ped: enFiltro }; h += `<tr class="tot">${celdas(t, { ...met(t), objetivo: null }, 'Totales')}</tr>`; }
   $('t-camp').innerHTML = h;
   $('t-camp').querySelectorAll('th').forEach((th) => th.onclick = () => { const k = th.dataset.k; if (k === 'sem') return; orden.dir = orden.k === k ? -orden.dir : (k === 'nombre' || k === 'objetivo' ? 1 : -1); orden.k = k; pintar(); });
@@ -349,7 +409,7 @@ function pintar() {
     $('a-conj').innerHTML = '<option value="">Todos</option>' + conjs.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
     $('a-conj').value = conjs.includes(cv) ? cv : '';
     const wa = d.web?.anuncios || {};
-    const lista = base.filter((a) => (!$('a-conj').value || a.conjunto === $('a-conj').value) && (!$('a-est').value || a.estado === $('a-est').value)).map((a) => {
+    const lista = base.filter((a) => (!$('a-conj').value || a.conjunto === $('a-conj').value) && (!$('a-est').value || ($('a-est').value === 'ACTIVE') === (a.estado === 'ACTIVE'))).map((a) => {
       const r = met(a), w = wa[norm(a.nombre)] || wa[norm(a.id)];
       return { a, ...r, nombre: a.nombre, gasto: a.gasto, clics: a.clics, cpc: a.clics ? a.gasto / a.clics : null, vis: w ? w.visitas : a.visitas, carr: w ? w.carrito : a.carrito, webGA: !!w, dias: a.inicio ? Math.max(0, ((a.estado === 'ACTIVE' || !a.editado ? Date.now() : a.editado) - a.inicio) / 36e5) : null, ret: w && w.visRet >= 5 ? w.seg / w.visRet : null, visRet: w ? w.visRet : 0, seg: w ? w.seg : 0 };
     });
@@ -368,8 +428,8 @@ function pintar() {
     let h = '<tr>' + ACOLS.map(([k, l]) => `<th data-k="${k}" class="${k === 'nombre' || k === 'sem' ? '' : 'n'}${ao.k === k ? ' on' : ''}">${l}${ao.k === k ? (ao.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr>';
     if (!lista.length) h += `<tr><td colspan="${ACOLS.length}" class="muted">${d.conToken ? 'Ningún anuncio con gasto en el rango' : 'Aparece cuando Meta esté conectado'}</td></tr>`;
     lista.forEach((r) => {
-      h += `<tr><td><div class="an"><span class="th" style="${r.a.foto ? `background-image:url('${esc(r.a.foto)}')` : ''}"></span><div title="${esc(r.a.nombre)}"><b>${esc(r.a.nombre.replace(/^(IMAGEN|VIDEO|CARRUSEL)-PASILLO-/, ''))}</b><span class="sub">${esc(r.a.conjunto)}</span></div></div></td>` +
-        KO.slice(1).map(([k]) => celda(r, k)).join('') + `<td>${pill(semaforo(r.a.gasto, r.q, r.a.estado))}</td></tr>`;
+      h += `<tr${r.a.estado && r.a.estado !== 'ACTIVE' ? ' class="off"' : ''}><td><div class="an"><span class="th" style="${r.a.foto ? `background-image:url('${esc(r.a.foto)}')` : ''}"></span><div title="${esc(r.a.nombre)}"><b>${esc(r.a.nombre.replace(/^(IMAGEN|VIDEO|CARRUSEL)-PASILLO-/, ''))}</b><span class="sub">${estTag(r.a.estado)} <span class="cj">· ${esc(r.a.conjunto)}</span></span></div></div></td>` +
+        KO.slice(1).map(([k]) => celda(r, k)).join('') + `<td>${r.a.estado && r.a.estado !== 'ACTIVE' ? '<span class="muted">—</span>' : pill(semaforo(r.a.gasto, r.q))}</td></tr>`;
     });
     if (lista.length > 1) {
       const t = lista.reduce((o, r) => { o.vr += r.visRet; o.sg += r.seg; o.gasto += r.gasto; o.clics += r.clics; o.vis += r.vis || 0; o.carr += r.carr || 0; o.q += r.q; o.v += r.v; o.mg += r.mg; o.imp += r.a.impresiones; o.alc += r.a.alcance; o.cm += r.a.compras; return o; }, { vr: 0, sg: 0, gasto: 0, clics: 0, vis: 0, carr: 0, q: 0, v: 0, mg: 0, imp: 0, alc: 0, cm: 0 });
@@ -386,8 +446,10 @@ function pintar() {
 
   // Evolución diaria: KPIs elegibles
   const dias = []; for (let f = d.desde; f <= d.hasta; f = new Date(Date.parse(f) + 864e5).toISOString().slice(0, 10)) dias.push(f);
-  const gd = Object.fromEntries((m?.dias || []).map((x) => [x.f, x])), wd = d.web?.dias || {}, vd = {};
-  ped.forEach((o) => { vd[o.f] = (vd[o.f] || 0) + 1; });
+  const idsF = new Set(camps.map((c) => c.id)), vd = {};
+  const gd = filtro && m?.diasCamp ? m.diasCamp.filter((x) => idsF.has(x.id)).reduce((o, x) => { (o[x.f] ||= { gasto: 0 }).gasto += x.gasto; return o; }, {}) : Object.fromEntries((m?.dias || []).map((x) => [x.f, x]));
+  const wd = !filtro || !d.web?.campDias ? d.web?.dias || {} : camps.reduce((o, c) => { for (const [f, x] of Object.entries(d.web.campDias[norm(c.nombre)] || {})) { const t = (o[f] ||= {}); ['visitas', 'producto', 'carrito', 'pago'].forEach((k) => (t[k] = (t[k] || 0) + (x[k] || 0))); } return o; }, {});
+  enFiltro.forEach((o) => { vd[o.f] = (vd[o.f] || 0) + 1; });
   const SER = [
     ['producto', 'Product page', '#8a5cd6', (f) => wd[f]?.producto || 0, 'Vio la página de un producto (web, tráfico de Meta)'],
     ['carrito', 'ATC', '#c98a1e', (f) => wd[f]?.carrito || 0, 'Agregó al carrito'],
@@ -418,7 +480,7 @@ function pintar() {
 
   // Top anuncios
   const tarj = (a, i) => { const r = met(a); return `<div class="ad-c"><div class="img" style="${a.foto ? `background-image:url('${esc(a.foto)}')` : ''}">${i != null ? `<b>${i + 1}</b>` : ''}${a.formato ? `<span>${esc(a.formato)}</span>` : ''}</div><div class="tx"><div class="nm">${esc(a.nombre)}</div><div class="cp">${esc(a.campana)}</div>
-    <dl><div><dt>Ventas</dt><dd>${r.q}</dd></div><div><dt>Inversión</dt><dd>${S(a.gasto)}</dd></div><div><dt>Costo x venta</dt><dd>${r.cpv == null ? '—' : S(r.cpv)}</dd></div><div><dt>ROAS</dt><dd>${r.roas == null ? '—' : r.roas.toFixed(1) + 'x'}</dd></div><div><dt>CTR</dt><dd>${P(r.ctr)}</dd></div><div><dt>Meta dice</dt><dd>${N(a.compras)}</dd></div></dl>${pill(semaforo(a.gasto, r.q, a.estado))}</div></div>`; };
+    <dl><div><dt>Ventas</dt><dd>${r.q}</dd></div><div><dt>Inversión</dt><dd>${S(a.gasto)}</dd></div><div><dt>Costo x venta</dt><dd>${r.cpv == null ? '—' : S(r.cpv)}</dd></div><div><dt>ROAS</dt><dd>${r.roas == null ? '—' : r.roas.toFixed(1) + 'x'}</dd></div><div><dt>CTR</dt><dd>${P(r.ctr)}</dd></div><div><dt>Meta dice</dt><dd>${N(a.compras)}</dd></div></dl>${a.estado && a.estado !== 'ACTIVE' ? estTag(a.estado) : pill(semaforo(a.gasto, r.q))}</div></div>`; };
   const enCamps = new Set(camps.map((c) => c.id)), adsF = ads.filter((a) => enCamps.has(a.campanaId) && (a.gasto > 0 || a.ped.length));
   const con = adsF.filter((a) => a.ped.length).sort((a, b) => b.ped.length - a.ped.length || (a.gasto / a.ped.length) - (b.gasto / b.ped.length));
   const sin = adsF.filter((a) => !a.ped.length).sort((a, b) => b.gasto - a.gasto);
@@ -428,8 +490,10 @@ function pintar() {
 
   // Evolutivo mensual (toda la cuenta)
   const meses = []; for (let x = d.desdeMes.slice(0, 7); x <= d.hasta.slice(0, 7);) { meses.push(x); const [y, mm] = x.split('-').map(Number); x = mm === 12 ? `${y + 1}-01` : `${y}-${String(mm + 1).padStart(2, '0')}`; }
-  const mm = Object.fromEntries((m?.meses || []).map((x) => [x.mes, x])), pm = {};
-  d.pedidos.forEach((o) => { const k = o.f.slice(0, 7); (pm[k] ||= []).push(o); });
+  const campsTodas = [...(m?.campanas || []), ...(m?.mesesCamp || [])];
+  const campDe = (o) => campsTodas.find((c) => c.id === o.campana || norm(c.nombre) === norm(o.campana)) || (o.campana ? { nombre: o.campana, objetivo: '' } : null);
+  const mm = !filtro || !m?.mesesCamp ? Object.fromEntries((m?.meses || []).map((x) => [x.mes, x])) : m.mesesCamp.filter(pasa).reduce((o, x) => { const t = (o[x.mes] ||= { gasto: 0, impresiones: 0, alcance: 0, clics: 0 }); for (const k in t) t[k] += x[k] || 0; return o; }, {}), pm = {};
+  d.pedidos.filter((o) => !filtro || (campDe(o) && pasa(campDe(o)))).forEach((o) => { const k = o.f.slice(0, 7); (pm[k] ||= []).push(o); });
   const fm = meses.map((k) => { const x = mm[k] || {}, ps = (pm[k] || []).map((o) => ({ ...o, m: MARGEN.web(o) })), v = sum(ps, 'venta'), g = x.gasto || 0; return { k, g, q: ps.length, v, cpv: ps.length && m ? g / ps.length : null, roas: g ? v / g : null, ctr: x.impresiones ? x.clics / x.impresiones : null, cpm: x.impresiones ? g / x.impresiones * 1000 : null, frec: x.alcance ? x.impresiones / x.alcance : null, imp: x.impresiones || 0, alc: x.alcance || 0, mg: ps.reduce((t, o) => t + o.m.queda, 0) - g }; });
   const nomMes = (k) => new Date(k + '-15T12:00:00Z').toLocaleDateString('es-PE', { month: 'short', year: '2-digit', timeZone: 'UTC' }).toUpperCase();
   const corto = (k) => new Date(k + '-15T12:00:00Z').toLocaleDateString('es-PE', { month: 'short', timeZone: 'UTC' }).replace('.', '').toUpperCase();
@@ -440,7 +504,7 @@ function pintar() {
 
   // Pedidos
   $('t-ped').innerHTML = '<tr><th>Pedido</th><th>Fecha</th><th>Campaña</th><th>Anuncio</th><th>Productos</th><th class="n">Venta</th><th class="n">Deja (antes de pauta)</th></tr>' +
-    (ped.length ? ped.map((o) => `<tr><td>${esc(o.n)}</td><td>${fecha(o.f)}</td><td>${esc(o.campana || '—')}</td><td>${esc(o.anuncio || '—')}</td><td>${esc(o.lineas.map((l) => `${l.q}× ${l.t}`).join(' · '))}</td><td class="n">${S(o.venta)}</td><td class="n">${S(o.m.queda)}</td></tr>`).join('') : '<tr><td colspan="7" class="muted">Todavía no hay ventas que lleguen por Meta en el rango</td></tr>');
+    (enFiltro.length ? enFiltro.map((o) => `<tr><td>${esc(o.n)}</td><td>${fecha(o.f)}</td><td>${esc(o.campana || '—')}</td><td>${esc(o.anuncio || '—')}</td><td>${esc(o.lineas.map((l) => `${l.q}× ${l.t}`).join(' · '))}</td><td class="n">${S(o.venta)}</td><td class="n">${S(o.m.queda)}</td></tr>`).join('') : '<tr><td colspan="7" class="muted">Todavía no hay ventas que lleguen por Meta en el rango</td></tr>');
 }
 addEventListener('resize', () => D && pintar());
 cargar(new URLSearchParams(location.search).has('t'));

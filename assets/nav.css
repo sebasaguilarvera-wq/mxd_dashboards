@@ -1,0 +1,58 @@
+/* Menú "constelación" de MXD (assets/nav.js). Gana sobre la barra lateral de tema_saga/tema_web. */
+body:has(> nav.mx-nav){padding-left:0}
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: .55s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+
+.mxd-nav.mx-nav{position:sticky;top:0;inset:0 auto auto auto;z-index:50;width:auto;display:flex;flex-direction:row;align-items:center;gap:18px;flex-wrap:nowrap;height:58px;padding:0 20px;background:#131211;color:#f3f1ec;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 1px 0 rgba(255,255,255,.06),0 6px 20px rgba(0,0,0,.18)}
+.mx-nav a:focus-visible,.mx-nav button:focus-visible{outline:2px solid #6b93ff;outline-offset:2px}
+.mx-home{display:flex;align-items:center;padding:6px 4px;border-radius:8px;flex-shrink:0;view-transition-name:mx-logo}
+.mx-home .mx-logo{display:block;transition:filter .3s}
+.mx-home .mx-x{transform-box:fill-box;transform-origin:center;transition:transform .7s cubic-bezier(.3,1.4,.4,1)}
+.mx-home:hover .mx-x{transform:rotate(180deg)}
+.mx-home:hover .mx-logo{filter:drop-shadow(0 0 8px rgba(75,158,82,.6))}
+
+.mx-row{position:relative;display:flex;align-items:center;gap:6px;min-width:0;padding:0 8px}
+.mx-row::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.16)}
+.mx-row::after{content:"";position:absolute;top:50%;left:-60px;width:60px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);animation:mxComet 5s linear infinite;pointer-events:none}
+@keyframes mxComet{0%{left:-60px;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+.mx-gap{width:12px;flex-shrink:0}
+.mx-dot{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:30px;padding:0 5px;color:#f3f1ec;text-decoration:none;border-radius:99px;animation:mxPop .45s cubic-bezier(.2,.9,.3,1.5) both;animation-delay:calc(var(--i) * 45ms + 60ms)}
+.mx-dot i{display:block;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #131211,0 0 10px color-mix(in srgb,var(--c) 70%,transparent);transition:transform .25s cubic-bezier(.2,.9,.3,1.5)}
+.mx-dot span{position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,-4px);white-space:nowrap;padding:5px 9px;border-radius:8px;background:#f3f1ec;color:#131211;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.mx-dot:hover i,.mx-dot:focus-visible i{transform:scale(1.6)}
+.mx-dot:hover span,.mx-dot:focus-visible span{opacity:1;transform:translate(-50%,0)}
+.mx-dot.on{padding:0 11px 0 7px;background:#252321}
+.mx-dot.on i{width:11px;height:11px;animation:mxBreath 2.6s ease-in-out infinite}
+.mx-dot.on:hover i{transform:none}
+.mx-dot.on span{position:static;transform:none;opacity:1;background:none;box-shadow:none;color:#f3f1ec;padding:0;font-size:13.5px}
+@keyframes mxBreath{0%,100%{box-shadow:0 0 0 3px #131211,0 0 8px var(--c)}50%{box-shadow:0 0 0 3px #131211,0 0 0 7px color-mix(in srgb,var(--c) 24%,transparent),0 0 20px var(--c)}}
+@keyframes mxPop{from{opacity:0;transform:scale(.4)}}
+
+.mxd-nav.mx-nav .nav-st{margin:0 0 0 auto;color:#a39e94;opacity:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mxd-nav.mx-nav .nav-btn{flex-shrink:0;margin-left:auto;display:flex;align-items:center;gap:7px;height:34px;padding:0 13px;font-size:13px;font:inherit;font-weight:600;color:#f3f1ec;background:transparent;border:1px solid rgba(255,255,255,.26);border-radius:10px;cursor:pointer;transition:background .15s,border-color .15s}
+.mxd-nav.mx-nav .nav-st + .nav-btn{margin-left:0}
+.mxd-nav.mx-nav .nav-btn:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.42);filter:none}
+.mxd-nav.mx-nav .nav-btn svg{transition:transform .5s cubic-bezier(.3,1.3,.4,1)}
+.mxd-nav.mx-nav .nav-btn:hover svg{transform:rotate(180deg)}
+.mxd-nav.mx-nav .nav-btn.spin svg{animation:mxSpin .8s cubic-bezier(.3,.8,.3,1)}
+@keyframes mxSpin{to{transform:rotate(540deg)}}
+
+@media (max-width:720px){
+  .mxd-nav.mx-nav{gap:6px;height:54px;padding:0 6px 0 10px}
+  .mx-home .mx-logo{width:58px;height:auto}
+  .mx-row{gap:2px;padding:0 4px}
+  .mx-gap{width:6px}
+  .mx-dot{padding:0 4px}
+  .mx-dot.on{padding:0 4px;background:none}
+  .mx-dot span,.mx-dot.on span{display:none}
+  .mxd-nav.mx-nav .nav-st{display:none}
+  .mxd-nav.mx-nav .nav-btn{width:40px;height:40px;padding:0;justify-content:center;border:0}
+  .mxd-nav.mx-nav .nav-btn,.mxd-nav.mx-nav .nav-st + .nav-btn{margin-left:auto}
+  .mxd-nav.mx-nav .nav-btn span{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .mx-row::after,.mx-dot,.mx-dot.on i,.mxd-nav.mx-nav .nav-btn.spin svg{animation:none}
+  .mx-home .mx-x,.mxd-nav.mx-nav .nav-btn svg{transition:none}
+  ::view-transition-group(*),::view-transition-old(root),::view-transition-new(root){animation:none}
+}

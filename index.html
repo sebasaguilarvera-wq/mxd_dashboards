@@ -107,6 +107,7 @@ const INFO = {
 };
 const KPI = {};
 ['resumen', 'pauta'].forEach((id) => { KPI[id] = { v: INFO[id].k, s: INFO[id].ks }; });
+['cw', 'ang', 'web', 'meta'].forEach((id) => { KPI[id] = { v: '…', s: INFO[id].ks }; });
 
 const LAYOUT = {
   d: { W: 1280, H: 680, C: [640, 345],

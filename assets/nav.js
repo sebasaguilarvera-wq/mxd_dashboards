@@ -3,13 +3,9 @@
 (() => {
   const CH = [
     { id: 'resumen', n: 'Resumen', href: '/resumen', c: '#f3f1ec', g: '' },
-    { id: 'cw', n: 'Classic World', href: '/saga-cw', c: '#f27d48', g: 'saga' },
-    { id: 'ang', n: 'Angeltex', href: '/saga-angeltex', c: '#4b93ec', g: 'saga' },
-    { id: 'spauta', n: 'Pauta y orgánico', href: '/saga-pauta', c: '#e3a536', g: 'saga' },
-    { id: 'web', n: 'Web y Google', href: '/web', c: '#2db38b', g: 'web' },
-    { id: 'org', n: 'Posicionamiento orgánico', href: '/organico', c: '#6b93ff', g: 'web' },
+    { id: 'fal', n: 'Falabella', href: '/falabella', c: '#f27d48', g: 'saga', al: ['/saga-cw', '/saga-angeltex', '/saga-pauta'] },
+    { id: 'seo', n: 'SEO web', href: '/organico', c: '#2db38b', g: 'web', al: ['/web'] },
     { id: 'meta', n: 'Meta', href: '/meta', c: '#3f92f7', g: 'web' },
-    { id: 'pauta', n: 'Pauta en prueba', href: '/pauta', c: '#e8705c', g: 'prueba' },
   ];
   const GN = { saga: 'Saga Falabella', web: 'Web Pasillo' };
   const logo = (w) => `<svg class="mx-logo" width="${w}" height="${Math.round(w * 185 / 600)}" viewBox="0 0 600 185" aria-hidden="true"><g fill="none" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"><path stroke="#fff" d="M15,168 V61 A46,46 0 0 1 107,61 V168 M107,61 A46,46 0 0 1 199,61 V168"/><path class="mx-x" stroke="#4b9e52" d="M256,15 V21 A71,71 0 0 0 398,21 V15 M256,170 V163 A71,71 0 0 1 398,163 V170"/><path stroke="#fff" d="M454,15 H508 A77,77 0 0 1 508,169 H454 Z"/></g></svg>`;
@@ -18,7 +14,7 @@
   const nav = document.querySelector('nav.mxd-nav');
   if (!nav) return;
   const path = location.pathname.replace(/\/$/, '') || '/';
-  const cur = CH.find((c) => c.href === path);
+  const cur = CH.find((c) => c.href === path || (c.al || []).some((x) => path === x || path.startsWith(x + '/')));
   const st = nav.querySelector('.nav-st');
   const btn = nav.querySelector('.nav-btn');
   nav.textContent = '';

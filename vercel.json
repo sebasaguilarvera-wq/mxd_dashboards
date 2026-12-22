@@ -2,6 +2,25 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
-    "api/*.js": { "maxDuration": 60 }
-  }
+    "api/*.js": {
+      "maxDuration": 60
+    }
+  },
+  "redirects": [
+    {
+      "source": "/saga-cw",
+      "destination": "/falabella?marca=cw",
+      "permanent": false
+    },
+    {
+      "source": "/saga-angeltex",
+      "destination": "/falabella?marca=ang",
+      "permanent": false
+    },
+    {
+      "source": "/saga-pauta",
+      "destination": "/falabella#fmedia",
+      "permanent": false
+    }
+  ]
 }

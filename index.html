@@ -47,6 +47,13 @@ body.cx{min-height:100vh;color:#f3f1ec;overflow-x:hidden;color-scheme:dark}
 .cx-lbl .d{display:block;font-size:12.5px;line-height:16px;color:#a39e94;margin-top:2px;text-wrap:balance}
 .cx-lbl .k{display:block;margin-top:5px;font-size:13px;line-height:17px;color:#f3f1ec;font-variant-numeric:tabular-nums}
 .cx-lbl .k:empty{display:none}
+.cx-stage.d .cx-lbl.b{left:-160px;width:320px;top:24px;text-align:center;--dx:0}
+.cx-lbl .mk{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;align-items:center}
+.cx-lbl.l .mk{justify-content:flex-end}
+.cx-lbl.b .mk{justify-content:center}
+.cx-lbl .mk em{font-style:normal;font-size:11.5px;color:#8d877c;width:100%}
+.cx-lbl .mk i{font-style:normal;font-size:11.5px;line-height:15px;padding:2px 8px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:#e6e1d7;background:color-mix(in srgb,var(--c) 12%,transparent)}
+.cx-stage.m .cx-lbl .mk{display:none}
 .cx-lbl .k strong,.cx-card .k strong{font-weight:650}
 .cx-lbl .k em,.cx-card .k em{font-style:normal;color:#a39e94}
 .cx-stage[data-hot] .cx-node:not(.hot){opacity:.3}
@@ -96,25 +103,21 @@ body.cx{min-height:100vh;color:#f3f1ec;overflow-x:hidden;color-scheme:dark}
 const CH = window.MXD_CH;
 const GN = window.MXD_GN;
 const INFO = {
-  resumen: { d: 'Ganancia de cada canal, semana a semana.', g: 'Todos los canales', k: '5 canales', ks: 'en un solo cuadro', tip: 'Resumen|Lo que le queda a MXD de cada canal por semana, después de costos, comisiones, delivery y publicidad.' },
-  cw: { d: 'Ventas, costos y qué hacer con cada ficha.', ks: 'netos este mes', tip: 'Este mes|Ventas netas de comisión de Classic World en Falabella en lo que va del mes.' },
-  ang: { d: 'Samsara y Cocoon: ventas, campaña y reposición.', ks: 'netos este mes', tip: 'Este mes|Ventas netas de comisión de Samsara y Cocoon en Falabella en lo que va del mes.' },
-  spauta: { d: 'Falabella Media y lo que Samsara y Cocoon venden solos.' },
-  web: { d: 'Ventas Shopify y tráfico de Google Analytics.', ks: 'sesiones este mes', tip: 'Este mes|Visitas a la web en lo que va del mes, según Shopify.' },
-  org: { d: 'Google gratis: clics, puesto y búsquedas cerca de la página 1.' },
-  meta: { d: 'Gasto, costo por venta y semáforo por anuncio.', ks: 'ventas web por Meta, 28 días', tip: 'Ventas por Meta|Ventas de la web en los últimos 28 días que llegaron desde Facebook o Instagram, según Shopify.' },
-  pauta: { d: 'Gasto, ventas y qué hacer hoy con cada campaña.', g: 'Saga · Web · Meta', k: '2', ks: 'campañas con semáforo', tip: 'Pauta en prueba|Semáforo de las campañas: Angeltex en Falabella Media y Classic World en la web con Meta.' },
+  resumen: { d: 'Lo que le queda a MXD de cada canal, semana a semana.', g: 'Todos los canales', k: '3 canales', ks: 'en un solo cuadro', tip: 'Resumen|Lo que le queda a MXD de cada canal por semana, después de costos, comisiones, delivery y publicidad.' },
+  fal: { d: 'Ventas, lo que cobra Falabella, margen y Falabella Media.', ks: 'netos este mes', mk: ['Classic World', 'Samsara y Cocoon'], tip: 'Este mes|Ventas netas de comisión en Falabella (Classic World + Samsara y Cocoon) en lo que va del mes.' },
+  seo: { d: 'Google gratis, Shopping, las IA y las ventas de pasillo.pe.', ks: 'sesiones este mes', mk: ['Classic World', 'Samsara y Cocoon', 'Cuktech', 'ALLPOWERS', 'Arrurrú', 'Sun Pro', 'y 2 más'], tip: 'Este mes|Visitas a la web en lo que va del mes, según Shopify.' },
+  meta: { d: 'Gasto, costo por venta y estado real de cada anuncio.', ks: 'ventas web por Meta, 28 días', mk: ['Samsara y Cocoon', 'Classic World'], tip: 'Ventas por Meta|Ventas de la web en los últimos 28 días que llegaron desde Facebook o Instagram, según Shopify.' },
 };
 const KPI = {};
-['resumen', 'pauta'].forEach((id) => { KPI[id] = { v: INFO[id].k, s: INFO[id].ks }; });
-['cw', 'ang', 'web', 'meta'].forEach((id) => { KPI[id] = { v: '…', s: INFO[id].ks }; });
+['resumen'].forEach((id) => { KPI[id] = { v: INFO[id].k, s: INFO[id].ks }; });
+['fal', 'seo', 'meta'].forEach((id) => { KPI[id] = { v: '…', s: INFO[id].ks }; });
 
 const LAYOUT = {
-  d: { W: 1280, H: 680, C: [640, 345],
-       P: { resumen: [640, 90, 'r'], cw: [340, 190, 'l'], ang: [270, 345, 'l'], spauta: [340, 500, 'l'], web: [940, 190, 'r'], org: [1010, 345, 'r'], meta: [940, 500, 'r'], pauta: [640, 605, 'r'] },
-       hub: [260, 100, 210], orb: [[330, 190], [420, 270]], grp: { saga: [380, 312], web: [790, 312] } },
+  d: { W: 1280, H: 740, C: [640, 300],
+       P: { resumen: [640, 110, 'r'], fal: [318, 474, 'l'], seo: [640, 570, 'b'], meta: [962, 474, 'r'] },
+       hub: [260, 100, 210], orb: [[330, 190], [420, 270]], grp: {} },
   m: { W: 360, H: 400, C: [180, 200], R: 136,
-       A: { resumen: [-90, 't'], web: [-45, 't'], org: [0, 'b'], meta: [45, 'b'], pauta: [90, 'b'], spauta: [135, 'b'], ang: [180, 'b'], cw: [-135, 't'] },
+       A: { resumen: [-90, 't'], fal: [150, 'b'], seo: [90, 'b'], meta: [30, 'b'] },
        hub: [152, 50, 116], orb: [[136, 136], [172, 172]] },
 };
 if (LAYOUT.m.A) {
@@ -183,7 +186,7 @@ function build(m) {
     a.className = 'cx-node'; a.href = c.href; a.dataset.id = c.id;
     a.style.cssText = `left:${x}px;top:${y}px;--c:${c.c};--i:${i}`;
     const info = INFO[c.id];
-    a.innerHTML = `<i class="cx-dot" style="view-transition-name:dot-${c.id}"></i><span class="cx-lbl ${side}"><b>${c.n}</b><span class="d">${info.d}</span><span class="k" id="k-${c.id}"${info.tip ? ` data-tip="${info.tip}"` : ''}>${kpiHTML(c.id)}</span></span>`;
+    a.innerHTML = `<i class="cx-dot" style="view-transition-name:dot-${c.id}"></i><span class="cx-lbl ${side}"><b>${c.n}</b><span class="d">${info.d}</span><span class="k" id="k-${c.id}"${info.tip ? ` data-tip="${info.tip}"` : ''}>${kpiHTML(c.id)}</span>${info.mk ? `<span class="mk"><em>Filtro de marca</em>${info.mk.map((x) => `<i>${x}</i>`).join('')}</span>` : ''}</span>`;
     a.setAttribute('aria-label', `${c.n}: ${info.d}`);
     a.addEventListener('mouseenter', () => { if (mode === 'd') setHot(c.id); });
     a.addEventListener('mouseleave', () => { if (mode === 'd') setHot(null); });
@@ -313,9 +316,8 @@ const pon = (id, v, s) => {
   const el = document.getElementById('k-' + id); if (el) el.innerHTML = kpiHTML(id);
   if (mode === 'm' && sel === id) card.querySelector('.k').innerHTML = kpiHTML(id);
 };
-fetch('/api/saga?m=cw').then((r) => r.json()).then((j) => pon('cw', S(neto(j, 0.15)))).catch(() => pon('cw', '—', 'no cargó'));
-fetch('/api/saga?m=angeltex').then((r) => r.json()).then((j) => pon('ang', S(neto(j, 0.25)))).catch(() => pon('ang', '—', 'no cargó'));
+Promise.allSettled([fetch('/api/saga?m=cw').then((r) => r.json()), fetch('/api/saga?m=angeltex').then((r) => r.json())]).then(([a, b]) => { const ok = [a, b].filter((x) => x.status === 'fulfilled' && x.value.data); if (!ok.length) return pon('fal', '—', 'no cargó'); pon('fal', S((a.value?.data ? neto(a.value, 0.15) : 0) + (b.value?.data ? neto(b.value, 0.25) : 0)), ok.length < 2 ? 'netos este mes (falta una marca)' : null); });
 fetch('/api/meta').then((r) => r.json()).then((j) => pon('meta', S(j.pedidos.filter((o) => o.canal === 'Meta' && o.f >= j.desde28).reduce((t, o) => t + o.venta, 0)), j.conToken ? null : 'ventas por Meta, 28 días · falta conectar el gasto')).catch(() => pon('meta', '—', 'no cargó'));
-fetch('/api/web').then((r) => r.json()).then((j) => pon('web', j.dias.filter((x) => x.dia >= j.desde).reduce((t, x) => t + (x.sesionesShop ?? x.sesionesGA), 0).toLocaleString('es-PE'))).catch(() => pon('web', '—', 'no cargó'));
+fetch('/api/web').then((r) => r.json()).then((j) => pon('seo', j.dias.filter((x) => x.dia >= j.desde).reduce((t, x) => t + (x.sesionesShop ?? x.sesionesGA), 0).toLocaleString('es-PE'))).catch(() => pon('seo', '—', 'no cargó'));
 </script>
 </body></html>

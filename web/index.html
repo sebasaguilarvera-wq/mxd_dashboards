@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Web y Google · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/margen.js"></script><style>
+<title>Ventas de la web · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/seo_web.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/margen.js"></script><style>
 @keyframes mxdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .wrap>*{animation:mxdIn .35s ease both}
 </style><style>
@@ -8,6 +8,12 @@
 .bar-f{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;font-size:13px}
 .bar-f label{display:grid;gap:3px;color:var(--muted)}
 .bar-f input{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 8px}
+.sub-tabs{display:flex;gap:6px;padding:10px 16px 0;max-width:1120px;margin:0 auto;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;flex-wrap:wrap}
+.sub-tabs a{padding:6px 14px;border-radius:99px;border:1px solid var(--line,#e2ded6);color:var(--fg,#1d1b17);text-decoration:none;background:var(--panel,#fff);transition:border-color .15s}
+.sub-tabs a:hover{border-color:var(--acc,#0f6b55)}
+.sub-tabs a[aria-current]{background:var(--acc,#0f6b55);border-color:var(--acc,#0f6b55);color:#fff;font-weight:600}
+.bar-f select{font:inherit;font-weight:600;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 8px}
+.nota-mk{font-size:12.5px;color:var(--muted);margin:4px 0 0}
 .bar-f .rap{display:flex;gap:6px;flex-wrap:wrap}
 .bar-f .rap button,.bar-f .ir{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:99px;padding:4px 10px;cursor:pointer}
 .bar-f .ir{background:#0f6b55;color:#fff;border-color:#0f6b55;font-weight:600;border-radius:5px;padding:6px 14px;font-size:13px}
@@ -19,17 +25,20 @@
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap"><link rel="stylesheet" href="/assets/tema_web.css"></head>
 <body>
 <nav class="mxd-nav"><span class="nav-brand"><b>◼</b>MXD</span><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen">Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex">Saga Angeltex</a><a href="/saga-pauta">Saga pauta y orgánico</a><a href="/web" aria-current=page>Web y Google</a><a href="/organico">Posicionamiento orgánico</a><a href="/meta">Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st"></span><button type="button" class="nav-btn" onclick="cargar(true)" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav><script src="/assets/nav.js"></script>
+<div class="sub-tabs"><a data-sub href="/organico">Google gratis y Shopping</a><a data-sub href="/web" aria-current=page>Ventas de la web</a></div>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Google · Web Pasillo</div>
-    <h1>Web y Google</h1>
+    <div class="eyebrow">SEO web · pasillo.pe</div>
+    <h1>Ventas de la web</h1>
     <p class="lede">Ventas de Shopify y tráfico de Google Analytics, en vivo, en las fechas que elijas. <span id="gen" class="muted"></span></p>
+    <p class="nota-mk" id="nota-mk" hidden></p>
     <p id="err" class="err"></p>
   </header>
 
   <section class="panel bar-f">
     <label>Desde<input type="date" id="f-desde"></label>
     <label>Hasta<input type="date" id="f-hasta"></label>
+    <label>Marca<select id="f-marca"></select></label>
     <button type="button" class="ir" onclick="cargar()">Consultar</button>
     <div class="rap"><button type="button" data-r="mes">Este mes</button><button type="button" data-r="pasado">Mes pasado</button><button type="button" data-r="7">Últimos 7 días</button><button type="button" data-r="30">Últimos 30 días</button></div>
   </section>
@@ -48,7 +57,7 @@
 
   <section class="panel">
     <h2>Visitas y ventas por día</h2>
-    <div class="leg-w"><span><i style="background:var(--acc)"></i>Sesiones (Shopify)</span><span><i style="background:var(--now);height:3px"></i>Sesiones (Google Analytics)</span><span><i style="background:#3ccf7a;border-radius:50%"></i>Día con pedido</span></div>
+    <div class="leg-w"><span id="leg-shop"><i style="background:var(--acc)"></i>Sesiones (Shopify)</span><span><i style="background:var(--now);height:3px"></i>Sesiones (Google Analytics)</span><span><i style="background:#3ccf7a;border-radius:50%"></i>Día con pedido</span></div>
     <div id="chart"></div>
     <p class="muted" style="font-size:12px;margin:6px 0 0">Pasa el mouse por un día para ver el detalle.</p>
   </section>
@@ -92,6 +101,7 @@ function rango(r) {
 }
 document.querySelectorAll('.rap button').forEach((b) => b.onclick = () => { const [a, c] = rango(b.dataset.r); $('f-desde').value = a; $('f-hasta').value = c; cargar(); });
 [$('f-desde').value, $('f-hasta').value] = rango('mes');
+const MK = SEOWEB.init($('f-marca'), () => cargar());
 
 function tabla(id, cols, rows) {
   const t = $(id); t.textContent = '';
@@ -104,16 +114,22 @@ function tabla(id, cols, rows) {
 let pide = 0;
 function cargar(fresco) {
   const yo = ++pide;
-  const q = new URLSearchParams({ desde: $('f-desde').value, hasta: $('f-hasta').value }); if (fresco) q.set('t', Date.now());
+  const q = new URLSearchParams({ desde: $('f-desde').value, hasta: $('f-hasta').value }); if (fresco) q.set('t', Date.now()); if (MK()) q.set('marca', MK());
   $('gen').textContent = 'Cargando…'; $('err').textContent = '';
   fetch('/api/web?' + q).then((r) => r.json()).then((d) => { if (yo !== pide) return; D = d; HOY = d.hoy; pintar(); }).catch((e) => { $('err').textContent = 'No se pudieron cargar los datos: ' + e.message; });
 }
 
 function pintar() {
   const d = D, a = d.desde, b = d.hasta;
-  $('gen').textContent = `Del ${fecha(a)} al ${fecha(b)} · actualizado ${new Date(d.generado).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })}.`;
+  $('gen').textContent = `Del ${fecha(a)} al ${fecha(b)}${d.marca ? ' · solo ' + d.marca : ''} · actualizado ${new Date(d.generado).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })}.`;
   if (d.errores.length) $('err').textContent = 'No cargó: ' + d.errores.join(' · ');
-  const ped = d.pedidos.filter((o) => o.f >= a).map((o) => ({ ...o, m: MARGEN.web(o) })), prev = d.pedidos.filter((o) => o.f < a).map((o) => ({ ...o, m: MARGEN.web(o) }));
+  // Con marca: cada pedido se queda solo con las líneas de esa marca (el envío se reparte en proporción)
+  const mk = d.marca || '';
+  const deMarca = (o) => { if (!mk) return o; const lineas = (o.lineas || []).filter((l) => SEOWEB.grupo(l.marca) === mk); if (!lineas.length) return null; const venta = lineas.reduce((t, l) => t + l.v, 0); return { ...o, lineas, envio: o.venta ? (o.envio || 0) * venta / o.venta : 0, venta }; };
+  const todos = d.pedidos.map(deMarca).filter(Boolean);
+  $('nota-mk').hidden = !mk;
+  $('nota-mk').textContent = mk ? `Solo ${mk}: ventas = las líneas de esa marca en cada pedido. Visitas, canales y campañas = las que entraron por una página de la marca (Google Analytics).` : '';
+  const ped = todos.filter((o) => o.f >= a).map((o) => ({ ...o, m: MARGEN.web(o) })), prev = todos.filter((o) => o.f < a).map((o) => ({ ...o, m: MARGEN.web(o) }));
   const dias = d.dias.filter((x) => x.dia >= a), diasP = d.dias.filter((x) => x.dia < a);
   const ses = (x) => x.reduce((t, y) => t + (y.sesionesShop ?? y.sesionesGA), 0);
   const K = (p, s) => { const v = p.reduce((t, o) => t + o.venta, 0); return { v, u: p.reduce((t, o) => t + o.m.queda, 0), n: p.length, tk: p.length ? v / p.length : 0, s, cv: s ? p.length / s : 0 }; };
@@ -124,7 +140,7 @@ function pintar() {
     kpi('#0f6b55', 'Venta', S(k.v), dl(k.v, kp.v), 'Pedidos de Shopify sin envío ni cancelados.', `<div class="u">Utilidad real: <b class="${k.u < 0 ? 'neg' : ''}">${S(k.u)}</b> <span class="sub">${k.v ? Math.round(k.u / k.v * 100) + '%' : ''}</span></div>`),
     kpi('#0f6b55', 'Pedidos', N(k.n), dl(k.n, kp.n), 'Compras completadas en la web.'),
     kpi('#0f6b55', 'Ticket promedio', S(k.tk), dl(k.tk, kp.tk), 'Venta ÷ pedidos.'),
-    kpi('#eb6834', 'Sesiones', N(k.s), dl(k.s, kp.s), 'Visitas a la tienda según Shopify. Una persona puede hacer varias.'),
+    kpi('#eb6834', 'Sesiones', N(k.s), dl(k.s, kp.s), d.marca ? 'Visitas que entraron por una página de la marca, según Google Analytics.' : 'Visitas a la tienda según Shopify. Una persona puede hacer varias.'),
     kpi('#3ccf7a', 'Conversión', k.s ? (k.cv * 100).toFixed(2) + '%' : '—', kp.s ? `antes ${(kp.cv * 100).toFixed(2)}%` : 'pedidos ÷ sesiones', 'De cada 100 visitas, cuántas terminan en pedido.'),
   ].join('');
 
@@ -161,6 +177,7 @@ function pintar() {
   // Visitas y ventas por día
   const vd = {}; ped.forEach((o) => { const x = (vd[o.f] ||= { n: 0, v: 0 }); x.n++; x.v += o.venta; });
   (function () {
+    $('leg-shop').style.display = mk ? 'none' : '';
     const el = $('chart'), W = Math.max(el.clientWidth, 300), H = 240, P = { l: 8, r: 44, t: 18, b: 26 };
     const sv = (x) => x.sesionesShop ?? x.sesionesGA, max = Math.max(1, ...dias.map((x) => Math.max(sv(x), x.sesionesGA)));
     const bw = (W - P.l - P.r) / dias.length, alto = H - P.t - P.b, base = P.t + alto, y = (v) => base - (v / max) * alto, cx = (i) => P.l + i * bw + bw / 2;
@@ -169,7 +186,7 @@ function pintar() {
     const paso = Math.ceil(dias.length / Math.max(1, Math.floor((W - P.l - P.r) / 48)));
     dias.forEach((x, i) => {
       const w = Math.max(2, Math.min(18, bw * 0.7)), v = sv(x);
-      if (v) svg += `<rect x="${cx(i) - w / 2}" y="${y(v)}" width="${w}" height="${base - y(v)}" rx="2" fill="var(--acc)" opacity=".85"/>`;
+      if (v && !mk) svg += `<rect x="${cx(i) - w / 2}" y="${y(v)}" width="${w}" height="${base - y(v)}" rx="2" fill="var(--acc)" opacity=".85"/>`;
       if (vd[x.dia]) svg += `<circle cx="${cx(i)}" cy="${P.t - 8}" r="5" fill="#3ccf7a"/>`;
       if ((i % paso === 0 && dias.length - 1 - i >= paso) || i === dias.length - 1) svg += `<text x="${cx(i)}" y="${H - 8}" text-anchor="${i === dias.length - 1 ? 'end' : 'middle'}">${fecha(x.dia)}</text>`;
     });

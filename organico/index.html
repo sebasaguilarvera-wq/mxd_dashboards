@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Posicionamiento orgánico · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><style>
+<title>Posicionamiento orgánico · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/seo_web.js"></script><style>
 @keyframes mxdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .wrap>*{animation:mxdIn .35s ease both}
 </style><style>
@@ -8,6 +8,12 @@
 .bar-f{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;font-size:13px}
 .bar-f label{display:grid;gap:3px;color:var(--muted)}
 .bar-f input{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 8px}
+.sub-tabs{display:flex;gap:6px;padding:10px 16px 0;max-width:1120px;margin:0 auto;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;flex-wrap:wrap}
+.sub-tabs a{padding:6px 14px;border-radius:99px;border:1px solid var(--line,#e2ded6);color:var(--fg,#1d1b17);text-decoration:none;background:var(--panel,#fff);transition:border-color .15s}
+.sub-tabs a:hover{border-color:var(--acc,#0f6b55)}
+.sub-tabs a[aria-current]{background:var(--acc,#0f6b55);border-color:var(--acc,#0f6b55);color:#fff;font-weight:600}
+.bar-f select{font:inherit;font-weight:600;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 8px}
+.nota-mk{font-size:12.5px;color:var(--muted);margin:4px 0 0}
 .bar-f .rap{display:flex;gap:6px;flex-wrap:wrap}
 .bar-f .rap button,.bar-f .ir{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:99px;padding:4px 10px;cursor:pointer}
 .bar-f .ir{background:#0f6b55;color:#fff;border-color:#0f6b55;font-weight:600;border-radius:5px;padding:6px 14px;font-size:13px}
@@ -19,16 +25,19 @@
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap"><link rel="stylesheet" href="/assets/tema_web.css"></head>
 <body>
 <nav class="mxd-nav"><span class="nav-brand"><b>◼</b>MXD</span><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen">Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex">Saga Angeltex</a><a href="/saga-pauta">Saga pauta y orgánico</a><a href="/web">Web y Google</a><a href="/organico" aria-current=page>Posicionamiento orgánico</a><a href="/meta">Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st"></span><button type="button" class="nav-btn" onclick="cargar(true);cargarShopping(true)" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav><script src="/assets/nav.js"></script>
+<div class="sub-tabs"><a data-sub href="/organico" aria-current=page>Google gratis y Shopping</a><a data-sub href="/web">Ventas de la web</a></div>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Google gratis · pasillo.pe</div>
+    <div class="eyebrow">SEO web · Google gratis</div>
     <h1>Posicionamiento orgánico</h1>
     <p class="lede">Cómo nos encuentra la gente en Google sin pagar, comparado con el periodo anterior del mismo largo. Google entrega estos datos con 2 días de atraso. <span id="gen" class="muted"></span></p>
+    <p class="nota-mk" id="nota-mk" hidden></p>
     <p id="err" class="err"></p>
   </header>
   <section class="panel bar-f">
     <label>Desde<input type="date" id="f-desde"></label>
     <label>Hasta<input type="date" id="f-hasta"></label>
+    <label>Marca<select id="f-marca"></select></label>
     <button type="button" class="ir" onclick="cargar()">Consultar</button>
     <div class="rap"><button type="button" data-r="7">Última semana</button><button type="button" data-r="28">Últimos 28 días</button><button type="button" data-r="90">Últimos 3 meses</button></div>
   </section>
@@ -96,6 +105,7 @@ const ULT = () => suma(HOY, -2);
 function rango(r) { return [suma(ULT(), -(Number(r) - 1)), ULT()]; }
 document.querySelectorAll('.rap button').forEach((b) => b.onclick = () => { [$('f-desde').value, $('f-hasta').value] = rango(b.dataset.r); cargar(); });
 [$('f-desde').value, $('f-hasta').value] = rango(7);
+const MK = SEOWEB.init($('f-marca'), () => { cargar(); if (SH) pintarShopping(SH); });
 
 function tabla(id, cols, rows) {
   const t = $(id); t.textContent = '';
@@ -108,7 +118,7 @@ function tabla(id, cols, rows) {
 let pide = 0;
 function cargar(fresco) {
   const yo = ++pide;
-  const q = new URLSearchParams({ desde: $('f-desde').value, hasta: $('f-hasta').value }); if (fresco) q.set('t', Date.now());
+  const q = new URLSearchParams({ desde: $('f-desde').value, hasta: $('f-hasta').value }); if (fresco) q.set('t', Date.now()); if (MK()) q.set('marca', MK());
   $('gen').textContent = 'Cargando…'; $('err').textContent = '';
   fetch('/api/organico?' + q).then((r) => r.json()).then((d) => { if (yo !== pide) return; if (d.error) throw new Error(d.error); D = d; HOY = d.hoy; pintar(); })
     .catch((e) => { $('err').textContent = 'No se pudieron cargar los datos: ' + e.message; $('gen').textContent = ''; });
@@ -124,7 +134,9 @@ function cambio(a, b, menos, dec = 0) {
 
 function pintar() {
   const a = D.ahora, b = D.antes;
-  $('gen').textContent = `${fecha(D.desde)} – ${fecha(D.hasta)} vs ${fecha(D.pDesde)} – ${fecha(D.pHasta)}`;
+  $('gen').textContent = `${fecha(D.desde)} – ${fecha(D.hasta)} vs ${fecha(D.pDesde)} – ${fecha(D.pHasta)}` + (D.marca ? ` · solo ${D.marca}` : '');
+  $('nota-mk').hidden = !D.marca;
+  $('nota-mk').textContent = D.marca ? `Solo ${D.marca}: cuenta la página de pasillo.pe donde salimos en Google (sus fichas o su colección). Lo que cae en el inicio o el blog no tiene marca y no entra. Las visitas son las que entraron por una página de la marca.` : '';
   const kpi = (l, v, sub, tip) => `<div class="kpi" style="--c:#2f6bff"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${v}</div><div class="d">${sub}</div></div>`;
   $('kp').innerHTML = [
     kpi('Clics', N(a.clics), cambio(a.clics, b.clics), 'Veces que alguien hizo clic en pasillo.pe desde Google (búsqueda gratis, sin anuncios).'),
@@ -214,8 +226,9 @@ function pintarRendimiento(r) {
 let SH = null;
 function pintarDos() {
   if (!D || !SH || !SH.rendimiento || !SH.rendimiento.dias.length) return;
-  const m = Object.fromEntries(SH.rendimiento.dias.map((d) => [d.dia, d])), g = Object.fromEntries(D.dias.map((d) => [d.dia, d]));
-  const dias = [...new Set([...Object.keys(m), ...D.dias.map((d) => d.dia)])].filter((d) => d >= SH.rendimiento.dias[0].dia).sort();
+  const RS = shVista(SH).rendimiento;
+  const m = Object.fromEntries(RS.dias.map((d) => [d.dia, d])), g = Object.fromEntries(D.dias.map((d) => [d.dia, d]));
+  const dias = [...new Set([...Object.keys(m), ...D.dias.map((d) => d.dia)])].filter((d) => d >= RS.dias[0].dia).sort();
   const filas = dias.map((d) => ({ dia: d, li: g[d]?.impresiones || 0, lc: g[d]?.clics || 0, fi: m[d]?.impresiones || 0, fc: m[d]?.clics || 0, gsc: !!g[d] }));
   const sum = (k) => filas.reduce((a, f) => a + f[k], 0);
   const k = (c, l, v, sub, tip) => `<div class="kpi" style="--c:${c}"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${v}</div><div class="d">${sub}</div></div>`;
@@ -233,8 +246,17 @@ function pintarDos() {
     svg += `<rect class="mxd-hit" x="${x}" y="${P.t}" width="${bw}" height="${alto}" data-tip="${esc(fecha(f.dia) + '|Link normal\t' + (f.gsc ? N(f.li) + ' · ' + N(f.lc) + ' clics' : 'aún sin dato') + '\nFicha con foto\t' + N(f.fi) + ' · ' + N(f.fc) + ' clics')}"/>`; });
   $('chart-dos').innerHTML = svg + '</svg>';
 }
-function pintarShopping(d) {
-  SH = d; pintarDos();
+// Shopping con la marca elegida: conteos, avisos y rendimiento solo de sus productos (marca del producto en Merchant Center)
+function shVista(d) {
+  const mk = MK(); if (!mk || !d.porMarca) return d;
+  const pm = d.porMarca[mk] || { total: 0, aprobados: 0, limitados: 0, rechazados: 0, pendientes: 0, avisos: {} }, r = d.rendimiento || {};
+  const pd = {}; (r.diasMarca || []).filter((x) => x.marca === mk).forEach((x) => { const y = (pd[x.dia] ||= { dia: x.dia, clics: 0, impresiones: 0 }); y.clics += x.clics; y.impresiones += x.impresiones; });
+  const pal = mk === 'Samsara y Cocoon' ? ['samsara', 'cocoon'] : [mk.toLowerCase()];
+  return { ...d, ...pm, rendimiento: { ...r, dias: (r.dias || []).map((x) => pd[x.dia] || { dia: x.dia, clics: 0, impresiones: 0 }), productos: (r.productosMarca || []).filter((x) => x.marca === mk).slice(0, 15) },
+    avisos: (d.avisos || []).filter((a) => pm.avisos[a.aviso]).map((a) => ({ ...a, n: pm.avisos[a.aviso], productos: (a.productos || []).filter((t) => pal.some((w) => String(t).toLowerCase().includes(w))) })) };
+}
+function pintarShopping(d0) {
+  SH = d0; const d = shVista(d0); pintarDos();
   pintarRendimiento(d.rendimiento);
   $('gen-sh').textContent = 'Actualizado ' + new Date(d.generado).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) + '.';
   const k = (l, v, c, sub, tip) => `<div class="kpi" style="--c:${c}"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${N(v)}</div><div class="d">${sub}</div></div>`;

@@ -12,14 +12,16 @@ function classicWorld(P, I) {
   const cw = P.filter((p) => /classic/i.test(p.Brand));
   const sku = new Set(cw.map((p) => p.SellerSku));
   const marcaDe = Object.fromEntries(P.map((p) => [p.SellerSku, p.Brand]));
+  // El 15-dic los códigos perdieron el prefijo CW (CW54419 → 54419) y los títulos nuevos ya no dicen "Classic": las ventas viejas se buscan con el código nuevo
+  const actual = (k) => (marcaDe[k] ? k : k.replace(/^CW/, ''));
   const stock = {}, fichas = {};
   for (const p of cw) {
     const bu = p.BusinessUnits.BusinessUnit;
     stock[p.SellerSku] = { n: p.Name, s: Number(bu.Stock), pr: precio(bu), u: p.Url };
     fichas[p.SellerSku] = { cs: p.ContentScore ? Number(p.ContentScore) : null, img: fotos(p), act: bu.Status === 'active' };
   }
-  const ventas = I.filter((i) => (marcaDe[i.Sku] ? sku.has(i.Sku) : /classic/i.test(i.Name)))
-    .map((i) => ({ f: i.CreatedAt.slice(0, 10), o: i.OrderId, k: i.Sku, n: i.Name, e: ESTADO[i.Status] || i.Status, p: Number(i.PaidPrice) }))
+  const ventas = I.filter((i) => (marcaDe[actual(i.Sku)] ? sku.has(actual(i.Sku)) : /classic/i.test(i.Name)))
+    .map((i) => ({ f: i.CreatedAt.slice(0, 10), o: i.OrderId, k: actual(i.Sku), n: i.Name, e: ESTADO[i.Status] || i.Status, p: Number(i.PaidPrice) }))
     .sort((a, b) => (a.f < b.f ? -1 : a.f > b.f ? 1 : 0));
   return { data: { ventas, stock }, fichas };
 }

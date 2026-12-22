@@ -49,7 +49,8 @@ td.pos{color:var(--acc);font-weight:700} td.neg{color:var(--bad);font-weight:700
 #fmedia .kp .kpi{border-top:4px solid var(--c,var(--line))}
 #fmedia .dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:760px){#fmedia .dos{grid-template-columns:1fr}}
-#fmedia .cas{display:grid;grid-template-columns:150px 1fr 90px;gap:6px 10px;align-items:center;font-size:13px}
+#fmedia .cas{display:grid;grid-template-columns:150px 1fr 90px;gap:6px 10px;align-items:center;font-size:13px;height:auto;overflow:visible;border-radius:0;margin:0}
+#fmedia .cas div{display:block;overflow:visible}
 #fmedia .cas .b{height:18px;border-radius:3px;position:relative}
 #fmedia .cas .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 #fmedia .cas .tot{font-weight:700}
@@ -149,7 +150,7 @@ td.pos{color:var(--acc);font-weight:700} td.neg{color:var(--bad);font-weight:700
       <div class="panel"><h2 style="font-size:18px">De lo vendido, ¿cuánto nos queda?</h2><p class="sub" style="margin:-4px 0 12px">Venta sin IGV menos Falabella, costo del juguete y pauta.</p><div class="cas" id="p-cas"></div></div>
       <div class="panel"><h2 style="font-size:18px">¿Cuál apago?</h2><p class="sub" style="margin:-4px 0 12px">Barra = lo gastado en cada juguete frente al máximo que aguanta sin venta (su costo máximo por venta). Si llega al final sin vender, se apaga.</p><div id="p-apaga"></div></div>
     </div>
-    <div class="panel"><h2 style="font-size:18px">Juguete por juguete</h2><table id="p-tab"></table><p class="nota" id="p-regla"></p></div>
+    <div class="panel"><h2 style="font-size:18px">Juguete por juguete</h2><table id="p-tab"></table><p class="nota" id="p-camp"></p><p class="nota" id="p-regla"></p></div>
   </section>
 
   <!-- ============ ORGÁNICO ============ -->
@@ -339,15 +340,19 @@ function pauta(p) {
     return `<span>${t}</span><div><div class="b" style="margin-left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;background:${col}"></div></div><span class="n">${S(v)}</span>`;
   }).join('') + `<span class="tot">${c.ganamos >= 0 ? 'Ganamos' : 'Perdemos'}</span><div><div class="b" style="width:${(Math.abs(c.ganamos) / max * 100).toFixed(2)}%;background:${c.ganamos >= 0 ? '#2c8a63' : '#c4523f'}"></div></div><span class="n tot">${S(c.ganamos)}</span>`;
   // Gasto vs costo máximo por venta, de lo que más vendió a lo que menos
-  const js = [...p.por_juguete].sort((a, b) => b.ventas - a.ventas || b.gasto / b.cac_max - a.gasto / a.cac_max);
-  const sem = (j) => j.ventas ? ['#2c8a63', 'Vendió'] : j.gasto >= j.cac_max ? ['#c4523f', 'Apagar'] : j.gasto >= j.cac_max / 2 ? ['#c98a1e', 'Ojo'] : ['#5d82b0', 'Sigue'];
+  // cac_max null = juguete sin costo cargado: no se marca para apagar
+  const r = (j) => (j.cac_max ? j.gasto / j.cac_max : 0);
+  const js = [...p.por_juguete].sort((a, b) => b.ventas - a.ventas || r(b) - r(a) || b.gasto - a.gasto);
+  const sem = (j) => j.ventas ? ['#2c8a63', 'Vendió'] : !j.cac_max ? ['#8a96a0', 'Sin costo'] : j.gasto >= j.cac_max ? ['#c4523f', 'Apagar'] : j.gasto >= j.cac_max / 2 ? ['#c98a1e', 'Ojo'] : ['#5d82b0', 'Sigue'];
   $('p-apaga').innerHTML = '<div style="display:grid;grid-template-columns:120px 1fr 74px;gap:8px 10px;align-items:center;font-size:13px">' + js.map((j) => {
-    const s = sem(j), pct = Math.min(100, j.gasto / j.cac_max * 100);
-    return `<span>${esc(j.j)}</span><div class="gm" data-tip="${esc(j.j)}|Gastado ${S(j.gasto)} de ${S(j.cac_max)} que aguanta sin venta"><span style="width:${Math.max(pct, 1.5).toFixed(2)}%;background:${s[0]}"></span></div><span class="sem" style="background:${s[0]}">${s[1]}</span>`;
+    const s = sem(j), pct = Math.min(100, r(j) * 100);
+    return `<span>${esc(j.j)}</span><div class="gm" data-tip="${esc(j.j)}|Gastado ${S(j.gasto)}${j.cac_max ? ` de ${S(j.cac_max)} que aguanta sin venta` : ''}${j.campanas ? ' · ' + j.campanas.join(' y ') : ''}"><span style="width:${Math.max(pct, 1.5).toFixed(2)}%;background:${s[0]}"></span></div><span class="sem" style="background:${s[0]}">${s[1]}</span>`;
   }).join('') + '</div>';
   $('p-tab').innerHTML = '<thead><tr><th>Juguete</th><th class="n">Veces que se vio</th><th class="n">Clics</th><th class="n">Gasto</th><th class="n">Ventas</th><th class="n">Aguanta sin venta</th><th class="n">Le queda</th></tr></thead><tbody>' +
-    js.map((j) => `<tr><td>${esc(j.j)}</td><td class="n">${N(j.imp)}</td><td class="n">${N(j.clics)}</td><td class="n">${S(j.gasto)}</td><td class="n">${N(j.ventas)}</td><td class="n">${S(j.cac_max)}</td><td class="n">${j.ventas ? '—' : S(j.cac_max - j.gasto)}</td></tr>`).join('') +
+    js.map((j) => `<tr><td>${esc(j.j)}</td><td class="n">${N(j.imp)}</td><td class="n">${N(j.clics)}</td><td class="n">${S(j.gasto)}</td><td class="n">${N(j.ventas)}</td><td class="n">${j.cac_max ? S(j.cac_max) : '—'}</td><td class="n">${j.ventas || !j.cac_max ? '—' : S(j.cac_max - j.gasto)}</td></tr>`).join('') +
     `<tr style="font-weight:700"><td>Total</td><td class="n">${N(p.impresiones)}</td><td class="n">${N(p.clics)}</td><td class="n">${S(p.gasto)}</td><td class="n">${nv}</td><td></td><td></td></tr></tbody>`;
+  const camp = (p.campanas || []).map((c) => `${c.tipo}: ${S(c.gasto)}, ${N(c.clics)} clics, ${c.ventas ? 'ROAS ' + N(c.roas, 1) : 'sin venta'}`).join(' · ');
+  $('p-camp').textContent = camp ? `Por campaña · ${camp}.${p.nota ? ' ' + p.nota : ''}` : (p.nota || '');
   $('p-regla').textContent = 'Reglas: toda venta en Falabella de un juguete que está en pauta cuenta para la campaña, aunque Falabella Media no la atribuya (decidido el 15-dic). Se apaga un juguete cuando su gasto sin venta llega a lo que aguanta.';
 }
 

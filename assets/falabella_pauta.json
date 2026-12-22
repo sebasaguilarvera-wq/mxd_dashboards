@@ -1,88 +1,158 @@
 {
- "fecha": "2026-12-15",
- "campana": "MXD_NAVIDAD_CLASSICWORLD_VENTA (Falabella Media)",
+ "fecha": "2026-12-22",
+ "campana": "Falabella Media CW: MXD_NAVIDAD v2 (manual) + MXD_NAVIDAD vieja (automática)",
  "inicio": "2026-12-11",
- "reporte": "9-15 dic",
- "gasto": 24.62,
- "impresiones": 7494,
- "clics": 58,
- "cpc": 0.42,
+ "reporte": "16-22 dic",
+ "campanas": [
+  {
+   "nombre": "MXD_NAVIDAD v2_CLASSICWORLD_VENTA",
+   "tipo": "puja manual",
+   "impresiones": 12230,
+   "clics": 65,
+   "gasto": 23.03,
+   "ventas": 129,
+   "roas": 5.6
+  },
+  {
+   "nombre": "MXD_NAVIDAD_CLASSICWORLD_VENTA",
+   "tipo": "automática (debía apagarse)",
+   "impresiones": 1879,
+   "clics": 19,
+   "gasto": 6.28,
+   "ventas": 0,
+   "roas": 0
+  }
+ ],
+ "gasto": 29.31,
+ "impresiones": 14109,
+ "clics": 84,
+ "cpc": 0.35,
  "regla_atribucion": "Sebastian 15-dic: toda venta en Falabella de un juguete que está en pauta cuenta para la campaña aunque Falabella Media no la atribuya",
  "ventas": [
   {
-   "juguete": "Kit de Doctor CW54419",
+   "juguete": "Kit de Doctor 54419",
    "precio": 129,
    "atribuida_falabella": true,
-   "fecha": "2026-12-12"
-  },
-  {
-   "juguete": "Guitarra 4027",
-   "precio": 152.9,
-   "atribuida_falabella": false,
-   "fecha": "2026-12-14"
+   "fecha": "2026-12-21"
   }
  ],
- "venta_total": 281.9,
- "roas": 11.5,
- "roas_solo_atribuido": 5.2,
- "roas_minimo": 2.4,
+ "venta_total": 129.0,
+ "roas": 4.4,
+ "roas_solo_atribuido": 4.4,
+ "roas_minimo": 2.2,
  "cuenta": {
-  "venta_sin_igv": 238.9,
-  "falabella": -65.68,
-  "costo": -58.11,
-  "pauta": -24.62,
-  "ganamos": 90.49
+  "venta_sin_igv": 109.32,
+  "falabella": -30.06,
+  "costo": -21.82,
+  "pauta": -29.31,
+  "ganamos": 28.13
  },
  "por_juguete": [
   {
    "j": "Kit de Doctor",
-   "imp": 1835,
-   "clics": 21,
-   "gasto": 7.86,
+   "imp": 5357,
+   "clics": 28,
+   "gasto": 14.23,
    "ventas": 1,
-   "cac_max": 57.45
-  },
-  {
-   "j": "Guitarra",
-   "imp": 1024,
-   "clics": 8,
-   "gasto": 3.98,
-   "ventas": 1,
-   "cac_max": 57.66
-  },
-  {
-   "j": "Pista F1",
-   "imp": 1994,
-   "clics": 10,
-   "gasto": 3.88,
-   "ventas": 0,
-   "cac_max": 77.84
-  },
-  {
-   "j": "Set Musical Iris",
-   "imp": 867,
-   "clics": 8,
-   "gasto": 4.32,
-   "ventas": 0,
-   "cac_max": 74.89
+   "cac_max": 57.45,
+   "campanas": [
+    "v2 manual",
+    "vieja automática"
+   ]
   },
   {
    "j": "Caja Registradora",
-   "imp": 1322,
-   "clics": 9,
-   "gasto": 3.83,
+   "imp": 3211,
+   "clics": 24,
+   "gasto": 6.94,
    "ventas": 0,
-   "cac_max": 54.43
+   "cac_max": 54.43,
+   "campanas": [
+    "v2 manual",
+    "vieja automática"
+   ]
+  },
+  {
+   "j": "Guitarra",
+   "imp": 1879,
+   "clics": 21,
+   "gasto": 4.95,
+   "ventas": 0,
+   "cac_max": 57.66,
+   "campanas": [
+    "v2 manual",
+    "vieja automática"
+   ]
+  },
+  {
+   "j": "Cubo Abeja",
+   "imp": 1075,
+   "clics": 7,
+   "gasto": 1.78,
+   "ventas": 0,
+   "cac_max": 159.17,
+   "campanas": [
+    "v2 manual"
+   ]
+  },
+  {
+   "j": "Pista F1",
+   "imp": 2456,
+   "clics": 3,
+   "gasto": 1.19,
+   "ventas": 0,
+   "cac_max": 77.84,
+   "campanas": [
+    "v2 manual",
+    "vieja automática"
+   ]
+  },
+  {
+   "j": "Bloques León",
+   "imp": 44,
+   "clics": 1,
+   "gasto": 0.22,
+   "ventas": 0,
+   "cac_max": 25.0,
+   "campanas": [
+    "vieja automática"
+   ]
+  },
+  {
+   "j": "Set Musical Iris",
+   "imp": 29,
+   "clics": 0,
+   "gasto": 0,
+   "ventas": 0,
+   "cac_max": 74.89,
+   "campanas": [
+    "vieja automática"
+   ]
+  },
+  {
+   "j": "Patos",
+   "imp": 58,
+   "clics": 0,
+   "gasto": 0,
+   "ventas": 0,
+   "cac_max": null,
+   "campanas": [
+    "vieja automática"
+   ]
   },
   {
    "j": "Cohete",
-   "imp": 452,
-   "clics": 2,
-   "gasto": 0.75,
+   "imp": 0,
+   "clics": 0,
+   "gasto": 0,
    "ventas": 0,
-   "cac_max": 47.05
+   "cac_max": 47.05,
+   "campanas": [
+    "vieja automática"
+   ]
   }
  ],
+ "nota": "Otras ventas CW 16-22 dic fuera de pauta: Bloques Ciudad 5005 S/237 (20-dic), Torre del Oso 20100 S/65 (21-dic). La campaña vieja siguió gastando S/6.28.",
  "regla_apagar": "apagar un juguete cuando su gasto sin venta llega a su CAC máximo",
  "pagina": "https://claude.ai/artifact/5LNxbbSyZ4jvFuWM8cUCbS"
 }

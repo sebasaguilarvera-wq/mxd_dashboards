@@ -9,7 +9,8 @@ window.MARGEN = (() => {
     costoSinDato: 0.5,     // si un producto no tiene costo cargado: 50% de la venta sin IGV (estimado)
     comCW: 0.15, comAng: 0.25,
     deliveryAng: 3.9,      // cofinanciamiento logístico por prenda si el SKU no salió en el reporte (packs: 4.90)
-    deliveryCW: 0.071,     // % de la venta sin IGV si el SKU no salió en el reporte
+    deliveryCW: 0.083,     // delivery 7.1% + promo de envío 1.2%, sobre el precio con IGV
+    subeDelivery: '2026-11-09',
   };
   const r2 = (n) => Math.round(n * 100) / 100;
   const costoLinea = (l) => {
@@ -28,20 +29,21 @@ window.MARGEN = (() => {
     const envio = !o.envio && o.venta >= REGLAS.envioGratisDesde ? REGLAS.courier : 0;
     return { venta: o.venta, sinIgv: r2(sin), igv: r2(o.venta - sin), costo: r2(costo), cobro: r2(pasarela), envio, queda: r2(sin - costo - pasarela - envio), estimado: est };
   }
-  // Ítem de Saga Classic World (una unidad): { k, p }. Igual que /saga-cw: sin IGV, comisión sobre la venta sin IGV.
+  // Ítem de Falabella Classic World (una unidad): { k, p }. Regla aprobada por Sebastian el 22-dic:
+  // precio sin IGV − 23.3% del precio (15% comisión + 7.1% delivery + 1.2% promo de envío, del reporte de transacciones) − costo.
   const deliveryReal = (k) => window.SAGA_CARGOS?.delivery?.[k] ?? null;
   function sagaCW(i) {
     const sin = i.p / IGV, cu = window.COSTO_CW?.[String(i.k).replace(/^CW/, '')];
-    const costo = cu != null ? cu : sin * REGLAS.costoSinDato, com = sin * REGLAS.comCW;
-    const real = deliveryReal(i.k), del = real != null ? real / IGV : sin * REGLAS.deliveryCW;
+    const costo = cu != null ? cu : sin * REGLAS.costoSinDato, com = i.p * REGLAS.comCW, del = i.p * REGLAS.deliveryCW;
     return { venta: i.p, sinIgv: r2(sin), igv: r2(i.p - sin), costo: r2(costo), cobro: r2(com), envio: r2(del), queda: r2(sin - costo - com - del), estimado: cu == null };
   }
-  // Ítem de Saga Angeltex: { k, p }. Igual que /saga-angeltex: costo mayorista, comisión 25% con IGV, delivery fijo.
+  // Ítem de Falabella Samsara y Cocoon: { f, k, p }. Precio − 25% de comisión − delivery fijo por venta − costo mayorista.
+  // El delivery subió S/ 2 por venta el 9-nov-2026 (S/ 3.90 → S/ 5.90), según el reporte de transacciones.
   function sagaAng(i) {
     const c = window.COSTO_ANG?.[i.k];
     const u = c ? Math.max(1, Math.round(i.p / c[1])) : 1;
     const costo = c ? u * c[0] : i.p * 0.6, com = i.p * REGLAS.comAng;
-    const del = deliveryReal(i.k) ?? REGLAS.deliveryAng;
+    const del = (deliveryReal(i.k) ?? REGLAS.deliveryAng) + (i.f >= REGLAS.subeDelivery ? 2 : 0);
     return { venta: i.p, sinIgv: i.p, igv: 0, costo: r2(costo), cobro: r2(com), envio: r2(del), queda: r2(i.p - costo - com - del), estimado: !c };
   }
   return { REGLAS, web, sagaCW, sagaAng };

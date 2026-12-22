@@ -1,393 +1,291 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Falabella · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/saga_cargos.js"></script><script src="/assets/margen.js"></script><script src="/assets/razones.js"></script><style>
-@keyframes mxdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.wrap>*{animation:mxdIn .35s ease both}
-</style><style>
-.sub-tabs{display:flex;gap:6px;padding:10px 16px 0;max-width:1080px;margin:0 auto;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;flex-wrap:wrap}
-.sub-tabs a{padding:6px 14px;border-radius:99px;border:1px solid var(--line,#e2ded6);color:var(--fg,#1d1b17);text-decoration:none;background:var(--panel,#fff);transition:border-color .15s}
-.sub-tabs a:hover{border-color:var(--acc,#0f6b55)}
-.sub-tabs a[aria-current]{background:var(--acc,#0f6b55);border-color:var(--acc,#0f6b55);color:#fff;font-weight:600}
-
-.bar-f{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;font-size:13px}
-.bar-f label{display:grid;gap:3px;color:var(--muted)}
-.bar-f input,.bar-f select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 8px}
-.bar-f .rap{display:flex;gap:6px;flex-wrap:wrap}
-.bar-f .rap button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:99px;padding:4px 10px;cursor:pointer}
-.bar-f .rap button:hover{border-color:var(--acc)}
-.bloque{display:grid;gap:14px}
-.bloque>h2{display:flex;align-items:center;gap:10px;margin:0}
-.fuente{font:600 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:4px;color:#fff}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.kp .kpi{border-top:4px solid var(--c,var(--line))}
-.kp .kpi.big{grid-column:span 2}
-.kp .kpi.big .v{font-size:40px}
-@media (max-width:560px){.kp .kpi.big{grid-column:auto}}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.chips button{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--c);color:var(--fg);background:transparent;border-radius:99px;padding:4px 12px;cursor:pointer}
-.chips button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
-.chips button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 18%,transparent);font-weight:600}
-.chips button[aria-pressed=false]{opacity:.55}
-.cas{display:flex;height:30px;border-radius:6px;overflow:hidden;margin:4px 0 6px}
-.cas div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0}
-.leg-w{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}.leg-w span{display:inline-flex;align-items:center;gap:6px}.leg-w i{display:inline-block;width:12px;height:12px;border-radius:3px}
-.sub{font-size:12px;color:var(--muted)}
-.cob{font-size:13px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,#c98a1e 10%,var(--panel));border-left:4px solid #c98a1e}
-table td.n{white-space:nowrap}
-.minibar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;margin-right:6px}
-td.pos{color:var(--acc);font-weight:700} td.neg{color:var(--bad);font-weight:700}
-/* Falabella Media y lo que se vende solo (antes /saga-pauta) */
-#fmedia .sub{font-size:12px;color:var(--muted)}
-#fmedia .tabs-f{display:flex;gap:8px;flex-wrap:wrap}
-#fmedia .tabs-f a{font-size:14px;font-weight:600;text-decoration:none;color:var(--fg);border:1.5px solid var(--line);border-radius:99px;padding:6px 14px}
-#fmedia .tabs-f a:hover{border-color:var(--fg)}
-#fmedia .bloque{display:grid;gap:14px;scroll-margin-top:60px}
-#fmedia .bloque>.tit{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--fg);padding-bottom:6px}
-#fmedia .bloque>.tit h2{font-size:26px;margin:0}
-#fmedia .fuente{display:inline-block;font:600 11px var(--sans);color:#fff;border-radius:4px;padding:2px 7px;vertical-align:middle}
-#fmedia .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-#fmedia .kp .kpi{border-top:4px solid var(--c,var(--line))}
-#fmedia .dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media (max-width:760px){#fmedia .dos{grid-template-columns:1fr}}
-#fmedia .cas{display:grid;grid-template-columns:150px 1fr 90px;gap:6px 10px;align-items:center;font-size:13px;height:auto;overflow:visible;border-radius:0;margin:0}
-#fmedia .cas div{display:block;overflow:visible}
-#fmedia .cas .b{height:18px;border-radius:3px;position:relative}
-#fmedia .cas .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-#fmedia .cas .tot{font-weight:700}
-#fmedia .gm{position:relative;height:14px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:4px;min-width:160px}
-#fmedia .gm span{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
-#fmedia .sem{display:inline-block;padding:2px 9px;border-radius:99px;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
-#fmedia td.n,#fmedia th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-#fmedia td.pr{min-width:200px;max-width:260px}
-#fmedia #o-tab{font-size:13px}
-#fmedia #o-tab td,#fmedia #o-tab th{padding:6px 6px}
-#fmedia #o-tab a{text-decoration:none}
-#fmedia #o-tab a:hover{text-decoration:underline}
-#fmedia .qd{display:flex;align-items:center;gap:8px;white-space:nowrap}
-#fmedia .qd b{min-width:62px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
-#fmedia .mc{display:inline-block;font-size:10px;font-weight:700;color:#fff;border-radius:3px;padding:1px 5px;margin-right:6px;vertical-align:middle}
-#fmedia .bar-h{display:flex;align-items:center;gap:6px}
-#fmedia .bar-h i{display:block;height:12px;border-radius:0 3px 3px 0}
-#fmedia .dv{display:grid;grid-template-columns:1fr 2.2fr;align-items:center;width:130px;flex:none}
-#fmedia .dv .neg{display:flex;justify-content:flex-end}
-#fmedia .dv i{display:block;height:12px}
-#fmedia .dv .neg i{border-radius:3px 0 0 3px;background:#c4523f}
-#fmedia .dv .pos{border-left:1px solid var(--muted)}
-#fmedia .dv .pos i{border-radius:0 3px 3px 0;background:#2c8a63}
-#fmedia .meses{display:flex;align-items:flex-end;gap:12px;height:150px;padding-top:18px}
-#fmedia .meses div{flex:1;display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--muted)}
-#fmedia .meses b{display:block;width:100%;max-width:56px;background:#5d82b0;border-radius:4px 4px 0 0}
-#fmedia .meses em{font-style:normal;font-weight:700;color:var(--fg)}
-#fmedia .aviso{border-left:5px solid #c98a1e;background:color-mix(in srgb,#c98a1e 10%,var(--panel));padding:14px 16px;border-radius:8px;font-size:14px}
-#fmedia .aviso b{display:block;font-size:16px;margin-bottom:4px}
-#fmedia .leg-w{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:4px 0 6px}
-#fmedia .leg-w span{display:inline-flex;align-items:center;gap:6px}
-#fmedia .leg-w i{display:inline-block;width:12px;height:12px;border-radius:3px}
-#fmedia .nota{font-size:13px;color:var(--muted);margin:6px 0 0}
-#fmedia [hidden]{display:none!important}
-#fmedia .sec-tit{font-size:13px;font-weight:700;color:var(--muted);text-transform:none;margin:8px 0 -4px}
-.bar-f select#f-marca{font-weight:600}
-</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap"><link rel="stylesheet" href="/assets/tema_saga.css"></head>
+<title>Falabella · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/saga_cargos.js"></script><script src="/assets/falabella_media.js"></script><script src="/assets/margen.js"></script><script src="/assets/razones.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap"><link rel="stylesheet" href="/assets/tema_saga.css"><style>
+/* Barra clara = venta · oscura = lo que nos queda. Verde en pauta, gris sin pauta, rojo pierde, amarillo la cuenta final (estilo elegido por Sebastian el 22-dic). */
+:root{--pa:#1f6f4a;--pa2:#b7dcc8;--sp:#4f5b69;--sp2:#d5dae0;--pi:#c0392b;--pi2:#f2c4bd;--fc:#e0e1dc;--fin:#d4a017}
+.wrap{gap:20px}
+.marcas{display:flex;flex-wrap:wrap;gap:8px}
+.marcas button,.rap button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px}
+.marcas button{font-size:15px;font-weight:600;padding:9px 16px}
+.marcas button[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:var(--lima)}
+.fechas{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px}
+.rap{display:flex;flex-wrap:wrap;gap:6px}
+.rap button{padding:6px 12px;font-size:13px}
+.rap button[aria-pressed=true]{border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde);font-weight:600}
+.marcas button:hover,.rap button:hover{border-color:var(--verde)}
+:is(.marcas,.rap,.mas) button:focus-visible,.fechas input:focus-visible,summary:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+.fechas label{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.fechas input{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+.panel{padding:24px;overflow:visible}
+.panel h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.hero{border-radius:16px;padding:22px 24px;color:#fff;background:var(--pa);display:grid;gap:4px}
+.hero.no{background:#a93226}.hero.nd{background:var(--sp)}
+.hero .q{font-size:20px;font-weight:600}
+.hero .m{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.hero .m b{font-size:clamp(36px,8vw,52px);line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero .m span{font-size:17px}
+.hero .c{font-size:15px;color:#ffe39a}
+.fila{display:grid;grid-template-columns:210px minmax(0,1fr);gap:4px 16px;align-items:center;padding:9px 0}
+.fila .n{min-width:0}
+.fila .n b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.fila .n small{color:var(--muted);font-size:13px}
+.pista{display:flex;align-items:center;gap:12px;min-width:0}
+.barra{position:relative;flex:none;height:var(--h,30px);border-radius:5px;background:var(--c2);min-width:4px}
+.barra i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--c1);min-width:4px}
+.val{font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
+.val b{font-weight:700}
+.val .rojo,.rojo{color:var(--pi)}
+.linea{border-top:1px solid var(--line);margin:12px 0}
+.nota{font-size:13px;color:var(--muted);margin:14px 0 0}
+.ley{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:0 0 10px}
+.ley span{display:inline-flex;align-items:center;gap:7px}
+.ley i{width:13px;height:13px;border-radius:4px}
+#b2 .fila{padding:5px 0;grid-template-columns:270px minmax(0,1fr)}
+#b2 .n b{display:flex;gap:10px;font-weight:500;font-size:14px}
+#b2 .n b time{color:var(--muted);flex:none;width:50px;font-variant-numeric:tabular-nums}
+#b2 .n b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#b2 .barra{--h:26px}
+#b3 .fila{grid-template-columns:270px minmax(0,1fr)}
+.mas{margin-top:12px}
+.mas button{font:inherit;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;padding:8px 14px}
+.doble{display:grid;gap:4px;flex:1;min-width:0}
+.doble .pista{gap:8px;font-size:13px}
+.doble .barra{--h:14px}
+.total{font-size:17px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.dos h3{font-size:16px;font-weight:700;margin:0 0 2px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.item b{font-weight:600;font-size:15px}
+.item p{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted)}
+.item .tope{grid-column:1/-1;height:8px;border-radius:4px;background:var(--fc);overflow:hidden;margin-top:4px}
+.item .tope i{display:block;height:100%;border-radius:4px}
+.tag{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:3px 10px;white-space:nowrap}
+details.panel summary{cursor:pointer;font-weight:600;font-size:16px}
+details.panel[open] summary{margin-bottom:14px}
+.masdet{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
+.masdet a{color:var(--acc)}
+.carg{color:var(--muted);padding:40px 0;text-align:center}
+[hidden]{display:none!important}
+@media (max-width:760px){
+  .panel{padding:18px 16px}
+  .fila,#b2 .fila,#b3 .fila{grid-template-columns:minmax(0,1fr);gap:4px}
+  #b2 .pt{display:none}#b2 .val b{display:block}
+  .val{font-size:13px}.pista{gap:9px}
+  #b2 .fila{padding:8px 0}
+  .dos{grid-template-columns:minmax(0,1fr);gap:26px}
+  .marcas button{font-size:14px;padding:8px 12px}
+  .fechas label{flex:1 1 40%}.fechas input{flex:1;min-width:0}
+}
+</style></head>
 <body>
 <nav class="mxd-nav"><span class="nav-brand"><b>✳</b>MXD</span><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen">Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex" aria-current=page>Saga Angeltex</a><a href="/saga-pauta">Saga pauta y orgánico</a><a href="/web">Web y Google</a><a href="/organico">Posicionamiento orgánico</a><a href="/meta">Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st" id="nav-st">Cargando…</span><button type="button" class="nav-btn" onclick="location.search='?t='+Date.now()" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav><script src="/assets/nav.js"></script>
-<div class="sub-tabs"><a href="/falabella" aria-current=page>Resumen</a><a href="/saga-angeltex/diario">Ventas diarias · Samsara y Cocoon</a><a href="/saga-cw/anterior">Decisiones por ficha · Classic World</a><a href="/saga-angeltex/anterior">Decisiones por modelo · Samsara y Cocoon</a></div>
 <div class="wrap">
+  <div class="marcas" id="marcas" role="group" aria-label="Marca"></div>
   <header>
-    <div class="eyebrow">Saga Falabella</div>
     <h1>Falabella</h1>
-    <p class="lede">Todas las marcas en Saga Falabella: ventas en vivo, lo que cobra Falabella según el reporte de transacciones, cuánto queda de margen y la pauta de Falabella Media. Elige la marca arriba. <span id="gen" class="muted"></span></p>
-    <p id="err" class="err"></p>
+    <p id="err" class="err" hidden></p>
   </header>
-
-  <section class="panel bar-f">
+  <div class="fechas">
+    <div class="rap" id="rap"><button type="button" data-r="mes">Este mes</button><button type="button" data-r="pasado">Mes pasado</button><button type="button" data-r="30">Últimos 30 días</button><button type="button" data-r="anio">Este año</button></div>
     <label>Desde<input type="date" id="f-desde"></label>
     <label>Hasta<input type="date" id="f-hasta"></label>
-    <label>Marca<select id="f-marca"><option value="">Todas las marcas</option><option value="cw">Classic World</option><option value="ang">Samsara y Cocoon</option><option value="Samsara">Solo Samsara</option><option value="Cocoon">Solo Cocoon</option></select></label>
-    <div class="rap"><button type="button" data-r="mes">Este mes</button><button type="button" data-r="pasado">Mes pasado</button><button type="button" data-r="30">Últimos 30 días</button><button type="button" data-r="anio">Este año</button></div>
-  </section>
-
-  <section class="bloque">
-    <h2>Ventas <span class="fuente" style="background:#1877f2">En vivo · API</span></h2>
-    <div class="kp" id="k-api"></div>
-    <div class="panel">
-      <h2 style="font-size:18px">Progreso diario</h2>
-      <p class="sub" style="margin:-4px 0 8px">Elige qué ver. Unidades y pedidos en el eje izquierdo; soles en el derecho. <span id="agrupa"></span></p>
-      <div class="chips" id="chips"></div>
-      <div id="g-dia"></div>
-    </div>
-  </section>
-
-  <section class="bloque">
-    <h2>Lo que cobra Falabella <span class="fuente" style="background:#c98a1e">Exportado · cada lunes</span></h2>
-    <div class="cob" id="cob"></div>
-    <div class="kp" id="k-rep"></div>
-    <div class="panel">
-      <h2 style="font-size:18px">De cada S/ 100 vendidos</h2>
-      <div class="cas" id="cas-rep"></div>
-      <div class="leg-w"><span><i style="background:#f0913a"></i>Comisión</span><span><i style="background:#a3ada6"></i>Delivery</span><span><i style="background:#1d5c44"></i>Depósito a MXD</span></div>
-    </div>
-    <div class="panel"><h2 style="font-size:18px">Delivery por producto</h2><table id="t-del"></table></div>
-  </section>
-
-  <section class="bloque">
-    <h2>Margen de contribución <span class="fuente" style="background:#0f6b55">Calculado con tus costos</span></h2>
-    <div class="kp" id="k-mg"></div>
-    <div class="panel">
-      <h2 style="font-size:18px">A dónde se va cada sol</h2>
-      <div class="cas" id="cas-mg"></div>
-      <div class="leg-w" id="leg-mg"></div>
-    </div>
-    <div class="panel"><h2 style="font-size:18px">Productos más rentables</h2><table id="t-rent"></table>
-      <p class="sub" style="margin:8px 0 0" id="nota-mg"></p></div>
-  </section>
-
-  <!-- Falabella Media y lo que se vende solo (antes /saga-pauta); se muestra según la marca elegida -->
-  <div id="fmedia" style="display:grid;gap:28px">
-  <section class="bloque" id="pauta">
-    <div class="tit"><h2>Falabella Media: juguetes Classic World</h2><span class="fuente" style="background:#c98a1e">Reporte de Falabella Media que subes</span><span class="sub" id="p-rango"></span></div>
-    <div class="kp" id="p-kpi"></div>
-    <div class="dos">
-      <div class="panel"><h2 style="font-size:18px">De lo vendido, ¿cuánto nos queda?</h2><p class="sub" style="margin:-4px 0 12px">Venta sin IGV menos Falabella, costo del juguete y pauta.</p><div class="cas" id="p-cas"></div></div>
-      <div class="panel"><h2 style="font-size:18px">¿Cuál apago?</h2><p class="sub" style="margin:-4px 0 12px">Barra = lo gastado en cada juguete frente al máximo que aguanta sin venta (su costo máximo por venta). Si llega al final sin vender, se apaga.</p><div id="p-apaga"></div></div>
-    </div>
-    <div class="panel"><h2 style="font-size:18px">Juguete por juguete</h2><table id="p-tab"></table><p class="nota" id="p-camp"></p><p class="nota" id="p-regla"></p></div>
-  </section>
-
-  <!-- ============ ORGÁNICO ============ -->
-  <section class="bloque" id="organico">
-    <div class="tit"><h2>Sin pauta: lo que Samsara y Cocoon venden solos</h2><span class="fuente" style="background:#1877f2">API de Falabella · foto del día</span><span class="sub" id="o-rango"></span></div>
-    <div class="kp" id="o-kpi"></div>
-    <div class="dos">
-      <div class="panel"><h2 style="font-size:18px">Prendas vendidas por mes</h2><p class="sub" style="margin:-4px 0 4px">Sin anulados ni devueltos. Diciembre va hasta hoy.</p><div class="meses" id="o-meses"></div></div>
-      <div class="panel aviso" id="o-veredicto"></div>
-    </div>
-    <div class="panel">
-      <h2 style="font-size:18px">Lo que más se vende: stock y cuánto deja</h2>
-      <p class="sub" style="margin:-4px 0 8px">Ordenado por prendas vendidas desde agosto. "Nos queda" = (precio − costo − 25% Falabella − S/ 5.90 de delivery) ÷ 1.18. "Clics que aguanta" = lo que nos queda ÷ S/ 0.42 por clic.</p>
-      <div class="leg-w"><span><i style="background:#2c8a63"></i>Nos queda</span><span><i style="background:#c4523f"></i>Perdemos</span><span><i style="background:#5d82b0"></i>Vendidas</span></div>
-      <table id="o-tab"></table>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>¿Por qué puede estar pasando?</h2>
-    <p class="sub" style="margin:-4px 0 12px">Lo que reportan los hilos de Falabella, Shopify y pauta.</p>
-    <div id="razones"></div>
-  </section>
+  </div>
+  <div id="carg" class="carg">Cargando las ventas de Falabella…</div>
+  <div id="cuerpo" hidden style="display:grid;gap:20px">
+    <section class="panel" id="b1"></section>
+    <section class="panel" id="b2"></section>
+    <section class="panel" id="b3"></section>
+    <section class="panel" id="b4"></section>
+    <details class="panel"><summary>¿Por qué puede estar pasando?</summary><div id="razones"></div></details>
+    <div class="masdet"><span>Más detalle:</span><a href="/saga-angeltex/diario">Ventas diarias de Samsara y Cocoon</a><a href="/saga-cw/anterior">Ficha por ficha de Classic World</a><a href="/saga-angeltex/anterior">Modelo por modelo de Samsara y Cocoon</a></div>
   </div>
 </div>
 <script>
-const S = (n, d = 0) => (n < 0 ? '−S/ ' : 'S/ ') + Math.abs(n).toLocaleString('es-PE', { minimumFractionDigits: d, maximumFractionDigits: d });
-const N = (n, d = 0) => (n || 0).toLocaleString('es-PE', { maximumFractionDigits: d });
 const $ = (id) => document.getElementById(id);
+const S = (n, d = 2) => (n < -0.004 ? '−' : '') + 'S/' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const DIA = 864e5, suma = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DIA).toISOString().slice(0, 10);
-const fecha = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-PE', { timeZone: 'UTC', day: 'numeric', month: 'short' });
-const VALIDO = (e) => !['Cancelado', 'Devuelto', 'failed', 'Fallido'].includes(e);
-const C = window.SAGA_CARGOS || { trans: [], media: [] };
-let D = null, HOY = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10);
-// Filtro de marca (pedido de Sebastian 21-dic: un solo tablero de Falabella con la marca adentro). Queda en la URL: /falabella?marca=cw
-const NOMBRE_F = { '': 'Todas las marcas', cw: 'Classic World', ang: 'Samsara y Cocoon', Samsara: 'Samsara', Cocoon: 'Cocoon' };
-const F = () => $('f-marca').value;
-const incl = (m, b) => { const f = F(); return !f || (f === 'cw' ? m === 'cw' : m === 'ang' && (f === 'ang' || b === f)); };
-const conCW = () => !F() || F() === 'cw', conAng = () => F() !== 'cw';
-{ const q = new URLSearchParams(location.search).get('marca'); if (q && q in NOMBRE_F) $('f-marca').value = q; }
-$('f-marca').addEventListener('change', () => { const u = new URL(location); F() ? u.searchParams.set('marca', F()) : u.searchParams.delete('marca'); history.replaceState(null, '', u); });
+const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DIA) + 1;
+const fecha = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-PE', { timeZone: 'UTC', day: 'numeric', month: 'short' }).replace('.', '');
+const VALIDO = (v) => !['Cancelado', 'Devuelto', 'failed', 'Fallido'].includes(v.e);
+const plu = (n, s, p = s + 's') => `${n} ${n === 1 ? s : p}`;
+const MEDIA = window.FAL_MEDIA || [];
 
-function rango(r) {
-  const [y, m] = HOY.split('-').map(Number);
-  if (r === 'mes') return [HOY.slice(0, 8) + '01', HOY];
-  if (r === 'pasado') { const a = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`; return [a + '-01', suma(HOY.slice(0, 8) + '01', -1)]; }
-  if (r === '30') return [suma(HOY, -29), HOY];
-  return [y + '-01-01', HOY];
+// Marca: se elige arriba del todo y filtra toda la página. Queda en la URL (?marca=cw)
+const MARCAS = [['', 'Todas'], ['cw', 'Classic World'], ['ang', 'Samsara y Cocoon'], ['Samsara', 'Samsara'], ['Cocoon', 'Cocoon'], ['arr', 'Arrurrú']];
+const NOM = { cw: 'Classic World', ang: 'Samsara y Cocoon', Samsara: 'Samsara', Cocoon: 'Cocoon', arr: 'Arrurrú', crea: 'Creaplast' };
+let F = new URLSearchParams(location.search).get('marca') || ''; if (!MARCAS.some(([k]) => k === F)) F = '';
+const grupo = (b) => (b === 'Samsara' || b === 'Cocoon' ? 'ang' : b);
+const incl = (b) => !F || b === F || grupo(b) === F;
+$('marcas').innerHTML = MARCAS.map(([k, n]) => `<button type="button" data-k="${k}">${n}</button>`).join('');
+$('marcas').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; F = b.dataset.k; const u = new URL(location); F ? u.searchParams.set('marca', F) : u.searchParams.delete('marca'); history.replaceState(null, '', u); todas = false; pintar(); };
+
+// Nombres cortos; los que no están aquí se recortan solos
+const CORTO = { 10517: 'Caballo Balancín', 5005: 'Bloques Ciudad', 10508: 'Tren para Jalar', 4027: 'Guitarra Tucán', 54419: 'Kit de Doctor', 53634: 'Cámara de Fotos', 20100: 'Torre del Oso', 20188: 'Arca de Noé', 54167: 'Caja Registradora', 20170: 'Cohete', 3570: 'Pista F1', 40559: 'Set Musical Iris', 20192: 'Cubo Abeja',
+  '3572': 'Body Short', '2536': 'Bóxer Faja Talle Alto', '3585': 'Bóxer Invisible', 'SAM.92ALB': 'Body Alba', 'SAM.92BAL': 'Body Balti', 'SAM.92BEV': 'Body Beverly', 'SAM.73FIO': 'Camiseta Fiore', 'SAM.73LED': 'Camiseta Leda', 'SAM.73MAI': 'Camiseta Maira', 'SAM.03CAB': 'Pantimedia Control Abdomen', 'SAM.04': 'Pantimedia Compresión', 'SAM.07': 'Pantimedia Seda Fría', 'BV-100143': 'Colonia Azul 220', 'BV-100018': 'Colonia Rosada 220', 'BV-101708': 'Shampoo Claro 220' };
+const nombre = (v) => { const k = v.k; return CORTO[k] || CORTO[k.split('-')[0]] || CORTO[k.slice(0, 9)] || CORTO[k.slice(0, 6)] || v.n.replace(/\s*(marca\s+)?classic world/i, '').replace(/^samsara\s+/i, '').replace(/\s+(de madera|para niños|mujer)\b.*$/i, '').trim(); };
+const talla = (k) => (/^SAM/.test(k) ? k.replace(/^SAM\.\w+\.*/, '').replace(/\./g, ' ') : k.split('-').slice(1).join(' '));
+
+// Lo que nos queda de una venta (null = falta un dato para saberlo)
+const cuenta = (v) => { const x = v.b === 'cw' ? MARGEN.sagaCW(v) : grupo(v.b) === 'ang' ? MARGEN.sagaAng(v) : null; return x && !x.estimado ? x : null; };
+
+/* Pauta (reportes de Falabella Media). Regla de Sebastian: si se vende un producto que está dentro de una campaña, la venta es de la pauta. */
+const pidDe = (k) => D.fichas[k]?.pid;
+const CAMP = {}; MEDIA.forEach((r) => { const c = (CAMP[r.id] ||= { filas: [], pids: new Set() }); c.filas.push(r); r.prod.forEach((p) => c.pids.add(p.pid)); });
+const enPauta = (v) => { const p = pidDe(v.k); return !!p && MEDIA.some((r) => v.f >= r.desde && (v.f <= r.hasta || r.sigue) && (r.prod.length ? r.prod.some((x) => x.pid === p) : CAMP[r.id].pids.has(p))); };
+const nomPid = (p) => { const k = Object.keys(D.fichas).find((q) => D.fichas[q].pid === p.pid); return k ? nombre({ k, n: D.fichas[k].n }) : p.n; };
+const hastaPauta = MEDIA.filter((r) => r.sigue).map((r) => r.hasta).sort().at(-1) || null;
+function gastoEn(a, b) {
+  const prod = {}; let total = 0; const suelto = [];
+  MEDIA.forEach((r) => {
+    const d = dias(r.desde > a ? r.desde : a, r.hasta < b ? r.hasta : b); if (d <= 0) return;
+    const parte = d / dias(r.desde, r.hasta);
+    r.prod.forEach((p) => { if (!incl(D.marcaPid[p.pid])) return; const x = (prod[p.pid] ||= { pid: p.pid, n: D.marcaPid[p.pid] === 'cw' ? p.n : nomPid(p), g: 0 }); x.g += p.g * parte; total += p.g * parte; });
+    if (!r.prod.length && incl(r.m)) { total += r.gasto * parte; suelto.push({ n: 'Cierre de ' + r.c.replace(' juguetes', ''), g: r.gasto * parte }); }
+  });
+  return { prod, total, suelto };
 }
-function poner(r) { const [a, b] = rango(r); $('f-desde').value = a; $('f-hasta').value = b; D && pintar(); }
-document.querySelectorAll('.rap button').forEach((b) => b.onclick = () => poner(b.dataset.r));
-['f-desde', 'f-hasta', 'f-marca'].forEach((id) => $(id) && ($(id).onchange = () => D && pintar()));
-poner('mes');
+
+let D = null, HOY = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), R = 'mes', todas = false;
+const finMes = (iso) => { const [y, m] = iso.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
+function rango(r) {
+  if (r === 'mes') return [HOY.slice(0, 8) + '01', HOY];
+  if (r === 'pasado') { const b = suma(HOY.slice(0, 8) + '01', -1); return [b.slice(0, 8) + '01', b]; }
+  if (r === '30') return [suma(HOY, -29), HOY];
+  return [HOY.slice(0, 5) + '01-01', HOY];
+}
+// Con qué se compara: un mes (o parte) contra los mismos días del mes anterior; otro rango, contra los días justo antes
+function anterior(a, b) {
+  if (a.endsWith('-01') && a.slice(0, 7) === b.slice(0, 7)) {
+    const f = suma(a, -1), i = f.slice(0, 8) + '01'; if (b === finMes(b)) return [i, f];
+    const x = suma(i, dias(a, b) - 1); return [i, x < f ? x : f];
+  }
+  if (a.endsWith('-01-01') && a.slice(0, 4) === b.slice(0, 4)) { const y = +a.slice(0, 4) - 1; return [y + a.slice(4), b.slice(5) === '02-29' ? y + '-02-28' : y + b.slice(4)]; }
+  return [suma(a, -dias(a, b)), suma(a, -1)];
+}
+function poner(r) { R = r; [$('f-desde').value, $('f-hasta').value] = rango(r); todas = false; pintar(); }
+$('rap').onclick = (e) => { const b = e.target.closest('button'); if (b) poner(b.dataset.r); };
+['f-desde', 'f-hasta'].forEach((id) => { $(id).onchange = () => { R = ''; todas = false; pintar(); }; });
 
 const T = new URLSearchParams(location.search).get('t');
-const traer = (m) => fetch('/api/saga?m=' + m + (T ? '&t=' + T : '')).then((r) => r.json()).then((d) => { if (d.error) throw new Error(d.error); return d; });
-Promise.allSettled([traer('cw'), traer('angeltex')]).then(([a, b]) => {
-  const fallo = [[a, 'Classic World'], [b, 'Samsara y Cocoon']].filter(([x]) => x.status !== 'fulfilled').map(([x, n]) => n + ': ' + x.reason.message);
-  if (fallo.length === 2) throw new Error(fallo.join(' · '));
-  const cw = a.value, an = b.value;
-  D = { generado: [cw?.generado, an?.generado].filter(Boolean).sort()[0], hoy: cw?.hoy || an?.hoy,
-    data: { ventas: [...(cw?.data.ventas || []).map((v) => ({ ...v, _m: 'cw' })), ...(an?.data.ventas || []).map((v) => ({ ...v, _m: 'ang' }))], stock: cw?.data.stock || {}, modelos: an?.data.modelos || [] } };
-  HOY = D.hoy || HOY;
-  if (fallo.length) $('err').textContent = 'No cargó ' + fallo.join(' · ');
-  $('nav-st').textContent = 'Actualizado ' + new Date(D.generado).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
-  pintar();
-}).catch((e) => { $('err').textContent = 'No se pudieron cargar los datos de Falabella: ' + e.message; $('nav-st').textContent = 'Error'; });
+poner('mes');
+fetch('/api/falabella' + (T ? '?t=' + T : '')).then((r) => r.json()).then((d) => {
+  if (d.error) throw new Error(d.error);
+  D = d; HOY = d.hoy || HOY;
+  D.marcaPid = {}; Object.values(D.fichas).forEach((x) => { if (x.pid) D.marcaPid[x.pid] = x.b; });
+  $('nav-st').textContent = 'Actualizado ' + new Date(d.generado).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
+  $('carg').hidden = true; $('cuerpo').hidden = false;
+  R ? poner(R) : pintar();
+}).catch((e) => { $('carg').hidden = true; $('err').hidden = false; $('err').textContent = 'No cargaron los datos de Falabella: ' + e.message; $('nav-st').textContent = 'Error'; });
 
-const nombreDe = (v) => v._m === 'cw' ? (D.data.stock?.[v.k]?.n || v.n || v.k) : ((D.data.modelos || []).find((x) => x.m === v.m)?.n || v.m || v.k);
-const marcaSku = (k) => (/^SAM/.test(k) ? 'Samsara' : 'Cocoon');
+const barra = (w, p, c1, c2, tip = '') => `<div class="barra" style="width:${w.toFixed(2)}%;--c1:${c1};--c2:${c2}"${tip ? ` data-tip="${esc(tip)}"` : ''}>${p > 0 ? `<i style="width:${Math.min(100, p).toFixed(2)}%"></i>` : ''}</div>`;
+const filaB = (n, sub, bar, val, cls = '') => `<div class="fila ${cls}"><div class="n"><b>${n}</b>${sub ? `<small>${sub}</small>` : ''}</div><div class="pista">${bar}<div class="val">${val}</div></div></div>`;
+
+function resumen(a, b) {
+  const vs = D.ventas.filter((v) => VALIDO(v) && incl(v.b) && v.f >= a && v.f <= b).map((v) => { const x = cuenta(v); return { v, x, q: x ? x.queda : null, pa: enPauta(v) }; });
+  const g = gastoEn(a, b), con = vs.filter((r) => r.q != null);
+  return { vs, g, venta: vs.reduce((t, r) => t + r.v.p, 0), queda: con.reduce((t, r) => t + r.q, 0), sin: vs.filter((r) => r.q == null), con, neto: con.reduce((t, r) => t + r.q, 0) - g.total };
+}
 
 function pintar() {
-  const a = $('f-desde').value, b = $('f-hasta').value;
-  const todas = D.data.ventas.filter((v) => VALIDO(v.e) && incl(v._m, v.b));
-  const vs = todas.filter((v) => v.f >= a && v.f <= b);
-  const nd = Math.round((Date.parse(b) - Date.parse(a)) / DIA) + 1, pa = suma(a, -nd), pb = suma(a, -1);
-  const prev = todas.filter((v) => v.f >= pa && v.f <= pb);
-  const kpis = (x) => { const venta = x.reduce((t, v) => t + v.p, 0), ped = new Set(x.map((v) => v.o || v.f + v.k)).size; return { venta, uni: x.length, ped, tk: ped ? venta / ped : 0 }; };
-  const K = kpis(vs), Kp = kpis(prev);
-  const dl = (x, y) => (!y ? 'sin datos el periodo anterior' : `${x >= y ? '▲' : '▼'} ${Math.abs(Math.round((x / y - 1) * 100))}% vs periodo anterior`);
-  const kpi = (c, l, v, sub, tip, cls = '') => `<div class="kpi ${cls}" style="--c:${c}"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${v}</div><div class="d">${sub}</div></div>`;
-  $('gen').textContent = `Del ${fecha(a)} al ${fecha(b)} · ${NOMBRE_F[F()]}.`;
-  $('pauta').hidden = !conCW(); $('organico').hidden = !conAng();
-  $('k-api').innerHTML = [
-    kpi('#123d2c', 'Venta bruta', S(K.venta), dl(K.venta, Kp.venta), 'Lo que pagaron los clientes, con IGV y sin envío. Sin cancelados ni devueltos.', 'big'),
-    kpi('#123d2c', 'Unidades', N(K.uni), dl(K.uni, Kp.uni), 'Ítems vendidos (un pack cuenta como 1).'),
-    kpi('#123d2c', 'Pedidos', N(K.ped), dl(K.ped, Kp.ped), 'Órdenes distintas.'),
-    kpi('#123d2c', 'Ticket promedio', S(K.tk), dl(K.tk, Kp.tk), 'Venta bruta ÷ pedidos.'),
-  ].join('');
-
-  // Progreso diario (o semanal si el rango es largo)
-  const sem = nd > 62, clave = (f) => sem ? suma(f, -((new Date(f + 'T00:00:00Z').getUTCDay() + 6) % 7)) : f;
-  $('agrupa').textContent = sem ? 'Rango largo: se agrupa por semana.' : '';
-  const ejes = []; for (let f = clave(a); f <= b; f = suma(f, sem ? 7 : 1)) ejes.push(f);
-  const g = Object.fromEntries(ejes.map((f) => [f, []])); vs.forEach((v) => g[clave(v.f)]?.push(v));
-  const SER = [['uni', 'Unidades', '#1d5c44', 'q'], ['ped', 'Pedidos', '#9fd13a', 'q'], ['venta', 'Venta bruta', '#3f9b6e', 's'], ['tk', 'Ticket promedio', '#f0913a', 's']];
-  const sel = pintar.sel ||= (() => { try { return new Set(JSON.parse(localStorage.getItem('sagaSel')) || ['uni', 'tk']); } catch { return new Set(['uni', 'tk']); } })();
-  $('chips').innerHTML = SER.map(([k, n, c]) => `<button type="button" data-k="${k}" style="--c:${c}" aria-pressed="${sel.has(k)}"><i></i>${n}</button>`).join('');
-  $('chips').querySelectorAll('button').forEach((x) => x.onclick = () => { sel.has(x.dataset.k) ? sel.delete(x.dataset.k) : sel.add(x.dataset.k); try { localStorage.setItem('sagaSel', JSON.stringify([...sel])); } catch {} pintar(); });
-  const val = ejes.map((f) => kpis(g[f]));
-  (function () {
-    const el = $('g-dia'), W = Math.max(el.clientWidth, 300), H = 240, P = { l: 34, r: 60, t: 12, b: 26 }, alto = H - P.t - P.b, base = P.t + alto;
-    const act = SER.filter(([k]) => sel.has(k)), q = act.filter((x) => x[3] === 'q'), s = act.filter((x) => x[3] === 's');
-    const mq = Math.max(1, ...q.flatMap(([k]) => val.map((v) => v[k]))), ms = Math.max(1, ...s.flatMap(([k]) => val.map((v) => v[k])));
-    const bw = (W - P.l - P.r) / ejes.length, cx = (i) => P.l + i * bw + bw / 2;
-    let svg = `<svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Progreso diario">`;
-    [0.5, 1].forEach((k) => { const y = base - alto * k; svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="2 4"/>${q.length ? `<text x="${P.l - 6}" y="${y + 4}" text-anchor="end">${N(mq * k, 1)}</text>` : ''}${s.length ? `<text x="${W - P.r + 6}" y="${y + 4}">${S(ms * k)}</text>` : ''}`; });
-    const paso = Math.ceil(ejes.length / Math.max(1, Math.floor((W - P.l - P.r) / 48)));
-    ejes.forEach((f, i) => { if ((i % paso === 0 && ejes.length - 1 - i >= paso) || i === ejes.length - 1) svg += `<text x="${cx(i)}" y="${H - 8}" text-anchor="${i === ejes.length - 1 ? 'end' : 'middle'}">${fecha(f)}</text>`; });
-    const nq = q.length, w = Math.max(3, Math.min(22, bw * 0.7)) / Math.max(1, nq);
-    q.forEach(([k, , c], j) => val.forEach((v, i) => { if (v[k]) svg += `<rect x="${cx(i) - (w * nq) / 2 + j * w}" y="${base - v[k] / mq * alto}" width="${w}" height="${v[k] / mq * alto}" rx="2" fill="${c}"/>`; }));
-    s.forEach(([k, , c]) => { svg += `<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${val.map((v, i) => cx(i) + ',' + (base - v[k] / ms * alto)).join(' ')}"/>`; val.forEach((v, i) => { if (v[k]) svg += `<circle cx="${cx(i)}" cy="${base - v[k] / ms * alto}" r="2.5" fill="${c}"/>`; }); });
-    svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
-    ejes.forEach((f, i) => { const v = val[i]; svg += `<rect class="mxd-hit" x="${P.l + i * bw}" y="${P.t}" width="${bw}" height="${alto}" data-tip="${esc((sem ? 'Semana del ' + fecha(f) : new Date(f + 'T12:00:00Z').toLocaleDateString('es-PE', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })) + '|Venta bruta\t' + S(v.venta) + '\nUnidades\t' + v.uni + '\nPedidos\t' + v.ped + '\nTicket promedio\t' + (v.ped ? S(v.tk) : '—'))}"/>`; });
-    el.innerHTML = svg + '</svg>';
-  })();
-
-  // Reporte de transacciones (cada lunes): comisión real, delivery por producto, depósito real
-  const hastaRep = C.reporteHasta || '';
-  const tr = (C.trans || []).filter(([f, , k, m]) => f >= a && f <= b && incl(m, m === 'ang' ? marcaSku(k) : null));
-  const conRep = vs.filter((v) => v.f <= hastaRep), sinRep = vs.length - conRep.length;
-  $('cob').innerHTML = !hastaRep ? 'Todavía no se ha subido ningún reporte de transacciones.' :
-    `El último reporte cubre ventas hasta el <b>${fecha(hastaRep)}</b>. ${sinRep ? `<b>${sinRep} de ${vs.length}</b> unidades del rango son posteriores y aún no salen en el reporte: se completan cuando subas el del próximo lunes.` : 'Cubre todo el rango elegido.'}`;
-  const R = tr.reduce((t, [, , , , pr, co, de, dp]) => ({ pr: t.pr + pr, co: t.co + co, de: t.de + de, dp: t.dp + dp }), { pr: 0, co: 0, de: 0, dp: 0 });
-  $('k-rep').innerHTML = [
-    kpi('#f0913a', 'Comisión real cobrada', S(R.co, 2), R.pr ? `${Math.round(R.co / R.pr * 100)}% de lo vendido` : 'sin datos en el rango', 'Lo que Falabella descontó de comisión, según el reporte (con IGV).'),
-    kpi('#a3ada6', 'Delivery cobrado', S(R.de, 2), R.pr ? `${Math.round(R.de / R.pr * 100)}% de lo vendido` : '', 'Cofinanciamiento logístico y promos de envío que paga MXD.'),
-    kpi('#1d5c44', 'Depósito real a MXD', S(R.dp, 2), R.pr ? `de ${S(R.pr, 2)} vendidos en el reporte` : '', 'Lo que Falabella deposita: precio − comisión − delivery.'),
-  ].join('');
-  const casa = (id, segs) => { const t = segs.reduce((x, [, v]) => x + Math.max(0, v), 0) || 1; $(id).innerHTML = segs.filter(([, v]) => v > 0).map(([n, v, c]) => `<div style="flex:${v / t};background:${c}" title="${esc(n + ': ' + S(v, 2))}">${v / t > 0.07 ? Math.round(v / t * 100) + '%' : ''}</div>`).join('') || '<div style="flex:1;background:var(--line);color:var(--muted)">sin datos</div>'; };
-  casa('cas-rep', [['Comisión', R.co, '#f0913a'], ['Delivery', R.de, '#a3ada6'], ['Depósito', R.dp, '#1d5c44']]);
-  const nom = (k) => { const v = D.data.ventas.find((x) => x.k === k); return v ? nombreDe(v) : k; };
-  const porSku = {}; tr.forEach(([, , k, , , , de]) => { const n = nom(k), x = (porSku[n] ||= { k: n, u: 0, de: 0 }); x.u++; x.de += de; });
-  const dRows = Object.values(porSku).sort((x, y) => y.de - x.de), mxd = Math.max(1, ...dRows.map((x) => x.de));
-  $('t-del').innerHTML = '<tr><th>Producto</th><th class="n">Unidades</th><th class="n">Delivery por unidad</th><th class="n">Delivery total</th></tr>' +
-    (dRows.length ? dRows.map((x) => `<tr><td>${esc(x.k)}</td><td class="n">${x.u}</td><td class="n">${S(x.de / x.u, 2)}</td><td class="n"><span class="minibar" style="width:${x.de / mxd * 60}px;background:#a3ada6"></span>${S(x.de, 2)}</td></tr>`).join('') : '<tr><td colspan="4" class="muted">Sin ventas del rango en el reporte</td></tr>');
-
-  // Margen de contribución
-  const mg = vs.map((v) => ({ v, x: v._m === 'cw' ? MARGEN.sagaCW(v) : MARGEN.sagaAng(v) }));
-  const pauta = (C.media || []).filter((c) => (c.m === 'cw' ? conCW() : c.m === 'angeltex' && conAng())).reduce((t, c) => { const n = Math.round((Date.parse(c.hasta) - Date.parse(c.desde)) / DIA) + 1; let s = 0; for (let i = 0; i < n; i++) { const f = suma(c.desde, i); if (f >= a && f <= b) s += c.gasto / n; } return t + s; }, 0);
-  const M = mg.reduce((t, { x }) => ({ costo: t.costo + x.costo, com: t.com + x.cobro, del: t.del + x.envio, igv: t.igv + x.igv, q: t.q + x.queda, est: t.est + (x.estimado ? 1 : 0) }), { costo: 0, com: 0, del: 0, igv: 0, q: 0, est: 0 });
-  const util = M.q - pauta;
-  $('k-mg').innerHTML = [
-    kpi(util < 0 ? 'var(--bad)' : 'var(--acc)', util < 0 ? 'Perdemos' : 'Utilidad (margen de contribución)', S(util), K.venta ? `${Math.round(util / K.venta * 100)}% de la venta bruta` : '', 'Venta − costo del producto − comisión − delivery' + (conCW() ? (conAng() ? ' − IGV de Classic World' : ' − IGV') : '') + ' − pauta Falabella Media.', 'big ' + (util < 0 ? 'neg' : 'pos')),
-    kpi('#2c3e36', 'Costo del producto', S(M.costo), !conAng() ? 'FOB + importación' : !conCW() ? 'precio mayorista' : 'FOB (Classic World) y mayorista (Samsara y Cocoon)', 'Costo de lo vendido en el rango.'),
-    kpi('#f2c94c', 'Pauta Falabella Media', S(pauta), pauta ? 'del reporte de campaña' : 'sin campaña en el rango', 'Gasto de Falabella Media repartido en los días de cada campaña.'),
-  ].join('');
-  const segs = [['Costo', M.costo, '#2c3e36'], ['Comisión', M.com, '#f0913a'], ['Delivery', M.del, '#a3ada6'], ...(conCW() ? [['IGV', M.igv, '#d3dad4']] : []), ['Pauta', pauta, '#f2c94c'], ['Utilidad', Math.max(0, util), '#9fd13a']];
-  casa('cas-mg', segs);
-  $('leg-mg').innerHTML = segs.map(([n, v, c]) => `<span><i style="background:${c}"></i>${n} ${S(v)}</span>`).join('');
-  const pr = {}; mg.forEach(({ v, x }) => { const n = nombreDe(v); const y = (pr[n] ||= { n, u: 0, venta: 0, q: 0, est: false }); y.u++; y.venta += v.p; y.q += x.queda; y.est ||= x.estimado; });
-  const rows = Object.values(pr).sort((x, y) => y.q - x.q), mq2 = Math.max(1, ...rows.map((x) => Math.abs(x.q)));
-  $('t-rent').innerHTML = '<tr><th>Producto</th><th class="n">Unidades</th><th class="n">Venta</th><th class="n">Utilidad</th><th class="n">Margen</th></tr>' +
-    (rows.length ? rows.slice(0, 20).map((x) => `<tr><td>${esc(x.n)}${x.est ? ' <span class="sub">(costo estimado)</span>' : ''}</td><td class="n">${x.u}</td><td class="n">${S(x.venta)}</td><td class="n ${x.q < 0 ? 'neg' : 'pos'}"><span class="minibar" style="width:${Math.abs(x.q) / mq2 * 60}px;background:${x.q < 0 ? 'var(--bad)' : 'var(--acc)'}"></span>${S(x.q)}</td><td class="n">${x.venta ? Math.round(x.q / x.venta * 100) + '%' : '—'}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">Sin ventas en el rango</td></tr>');
-  $('nota-mg').textContent = 'Utilidad por producto antes de pauta. Comisión: ' + (!conAng() ? '15%' : !conCW() ? '25%' : '15% Classic World y 25% Samsara y Cocoon') + '. Delivery: el real por producto del reporte; si el producto no salió en el reporte, ' + (!conAng() ? '7.1% de la venta.' : !conCW() ? 'S/ 3.90.' : '7.1% de la venta en Classic World y S/ 3.90 en Samsara y Cocoon.') + (M.est ? ` ${M.est} unidades sin costo cargado: se estimó.` : '');
-}
-addEventListener('resize', () => D && pintar());
-</script>
-<script>
-// Falabella Media (juguetes Classic World) y lo que Samsara y Cocoon venden solos: datos que deja el hilo de Falabella (assets/falabella_*.json)
-(() => {
-const S = (n, d = 2) => (n < 0 ? '−S/ ' : 'S/ ') + Math.abs(n).toLocaleString('es-PE', { minimumFractionDigits: d, maximumFractionDigits: d });
-const N = (n, d = 0) => (n || 0).toLocaleString('es-PE', { maximumFractionDigits: d });
-const $ = (id) => document.getElementById(id);
-const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const dia = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-PE', { timeZone: 'UTC', day: 'numeric', month: 'short' });
-const MES = { '01': 'ene', '02': 'feb', '03': 'mar', '04': 'abr', '05': 'may', '06': 'jun', '07': 'jul', '08': 'ago', '09': 'set', '10': 'oct', '11': 'nov', '12': 'dic' };
-const kpi = (l, v, d, c) => `<div class="kpi" style="--c:${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-const PISO_PAUTA = 24; // Samsara/Cocoon: pauta desde S/ 24 de ganancia por venta (regla de Sebastian)
-
-function pauta(p) {
-  $('p-rango').textContent = `Reporte ${p.reporte} · campaña desde el ${dia(p.inicio)}`;
-  const nv = p.ventas.length;
-  $('p-kpi').innerHTML =
-    kpi('Gastamos en pauta', S(p.gasto), `${N(p.clics)} clics a ${S(p.cpc)} c/u`, '#c98a1e') +
-    kpi('Vendimos', S(p.venta_total), `${nv} venta${nv === 1 ? '' : 's'}: ${p.ventas.map((v) => v.juguete.split(' CW')[0].replace(/ \d+$/, '')).join(' y ')}`, '#5d82b0') +
-    kpi('ROAS', N(p.roas, 1), `mínimo para no perder: ${N(p.roas_minimo, 1)}`, p.roas >= p.roas_minimo ? '#2c8a63' : '#c4523f') +
-    kpi(p.cuenta.ganamos >= 0 ? 'Ganamos' : 'Perdemos', S(p.cuenta.ganamos), 'después de Falabella, costo y pauta', p.cuenta.ganamos >= 0 ? '#2c8a63' : '#c4523f');
-  // Cascada: venta sin IGV → menos cada cosa → ganamos
-  const c = p.cuenta, max = c.venta_sin_igv;
-  const filas = [['Venta sin IGV', c.venta_sin_igv, '#5d82b0'], ['Falabella (comisión)', c.falabella, '#c98a1e'], ['Costo de los juguetes', c.costo, '#8a96a0'], ['Pauta', c.pauta, '#c4523f']];
-  let acc = 0;
-  $('p-cas').innerHTML = filas.map(([t, v, col], i) => {
-    const ini = i === 0 ? 0 : acc + v; const w = Math.abs(v) / max * 100; const l = i === 0 ? 0 : (acc + v) / max * 100;
-    acc = i === 0 ? v : acc + v;
-    return `<span>${t}</span><div><div class="b" style="margin-left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;background:${col}"></div></div><span class="n">${S(v)}</span>`;
-  }).join('') + `<span class="tot">${c.ganamos >= 0 ? 'Ganamos' : 'Perdemos'}</span><div><div class="b" style="width:${(Math.abs(c.ganamos) / max * 100).toFixed(2)}%;background:${c.ganamos >= 0 ? '#2c8a63' : '#c4523f'}"></div></div><span class="n tot">${S(c.ganamos)}</span>`;
-  // Gasto vs costo máximo por venta, de lo que más vendió a lo que menos
-  // cac_max null = juguete sin costo cargado: no se marca para apagar
-  const r = (j) => (j.cac_max ? j.gasto / j.cac_max : 0);
-  const js = [...p.por_juguete].sort((a, b) => b.ventas - a.ventas || r(b) - r(a) || b.gasto - a.gasto);
-  const sem = (j) => j.ventas ? ['#2c8a63', 'Vendió'] : !j.cac_max ? ['#8a96a0', 'Sin costo'] : j.gasto >= j.cac_max ? ['#c4523f', 'Apagar'] : j.gasto >= j.cac_max / 2 ? ['#c98a1e', 'Ojo'] : ['#5d82b0', 'Sigue'];
-  $('p-apaga').innerHTML = '<div style="display:grid;grid-template-columns:120px 1fr 74px;gap:8px 10px;align-items:center;font-size:13px">' + js.map((j) => {
-    const s = sem(j), pct = Math.min(100, r(j) * 100);
-    return `<span>${esc(j.j)}</span><div class="gm" data-tip="${esc(j.j)}|Gastado ${S(j.gasto)}${j.cac_max ? ` de ${S(j.cac_max)} que aguanta sin venta` : ''}${j.campanas ? ' · ' + j.campanas.join(' y ') : ''}"><span style="width:${Math.max(pct, 1.5).toFixed(2)}%;background:${s[0]}"></span></div><span class="sem" style="background:${s[0]}">${s[1]}</span>`;
-  }).join('') + '</div>';
-  $('p-tab').innerHTML = '<thead><tr><th>Juguete</th><th class="n">Veces que se vio</th><th class="n">Clics</th><th class="n">Gasto</th><th class="n">Ventas</th><th class="n">Aguanta sin venta</th><th class="n">Le queda</th></tr></thead><tbody>' +
-    js.map((j) => `<tr><td>${esc(j.j)}</td><td class="n">${N(j.imp)}</td><td class="n">${N(j.clics)}</td><td class="n">${S(j.gasto)}</td><td class="n">${N(j.ventas)}</td><td class="n">${j.cac_max ? S(j.cac_max) : '—'}</td><td class="n">${j.ventas || !j.cac_max ? '—' : S(j.cac_max - j.gasto)}</td></tr>`).join('') +
-    `<tr style="font-weight:700"><td>Total</td><td class="n">${N(p.impresiones)}</td><td class="n">${N(p.clics)}</td><td class="n">${S(p.gasto)}</td><td class="n">${nv}</td><td></td><td></td></tr></tbody>`;
-  const camp = (p.campanas || []).map((c) => `${c.tipo}: ${S(c.gasto)}, ${N(c.clics)} clics, ${c.ventas ? 'ROAS ' + N(c.roas, 1) : 'sin venta'}`).join(' · ');
-  $('p-camp').textContent = camp ? `Por campaña · ${camp}.${p.nota ? ' ' + p.nota : ''}` : (p.nota || '');
-  $('p-regla').textContent = 'Reglas: toda venta en Falabella de un juguete que está en pauta cuenta para la campaña, aunque Falabella Media no la atribuya (decidido el 15-dic). Se apaga un juguete cuando su gasto sin venta llega a lo que aguanta.';
+  document.querySelectorAll('#marcas button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === F));
+  document.querySelectorAll('#rap button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.r === R));
+  if (!D) return;
+  const a = $('f-desde').value, b = $('f-hasta').value; if (!a || !b || a > b) return;
+  const [pa, pb] = anterior(a, b), X = resumen(a, b), P = resumen(pa, pb);
+  const otro = (y) => (y.slice(0, 4) !== HOY.slice(0, 4) ? ' ' + y.slice(0, 4) : '');
+  const rng = (x, y) => (x === y ? fecha(x) : x.slice(0, 7) === y.slice(0, 7) ? `${+x.slice(8)} al ${fecha(y)}` : `${fecha(x)} al ${fecha(y)}`);
+  const quien = F ? NOM[F] : 'Falabella';
+  bloque1(X, P, rng(a, b), rng(pa, pb) + otro(pb), quien); bloque2(X, rng(a, b)); bloque3(X, rng(a, b), b); bloque4();
 }
 
-function organico(o) {
-  const L = o.organico_samsara_cocoon;
-  $('o-rango').textContent = `Al ${dia(o.fecha)}`;
-  const tot = L.reduce((s, r) => s + r.vendidas_desde_ago, 0), d30 = L.reduce((s, r) => s + r.vendidas_30d, 0);
-  const pierden = L.filter((r) => r.nos_queda_por_venta < 0), apag = L.filter((r) => r.stock_apagado > 0);
-  const mejor = Math.max(...L.map((r) => r.nos_queda_por_venta));
-  $('o-kpi').innerHTML =
-    kpi('Prendas vendidas desde agosto', N(tot), `${N(d30)} en los últimos 30 días`, '#5d82b0') +
-    kpi('Lo máximo que deja una venta', S(mejor), `para pautar necesitamos ${S(PISO_PAUTA, 0)}`, '#c4523f') +
-    kpi('Modelos que pierden plata', N(pierden.length), pierden.length ? 'pantimedias de S/ 28-29' : 'ninguno', pierden.length ? '#c4523f' : '#2c8a63') +
-    kpi('Unidades apagadas con stock', N(apag.reduce((s, r) => s + r.stock_apagado, 0)), `en ${apag.length} modelos que no se pueden comprar`, '#c98a1e');
-  const meses = Object.entries(o.ventas_por_mes).sort(), mx = Math.max(...meses.map((m) => m[1]));
-  $('o-meses').innerHTML = meses.map(([k, v]) => `<div data-tip="${MES[k.slice(5)]} ${k.slice(0, 4)}|${v} prendas vendidas"><em>${v}</em><b style="height:${(v / mx * 110).toFixed(1)}px"></b>${MES[k.slice(5)]}</div>`).join('');
-  const clicsVenta = 21; // el Kit de Doctor necesitó 21 clics para 1 venta en Falabella Media
-  $('o-veredicto').innerHTML = `<b>¿Da para una campaña? Hoy no.</b>Lo que más deja una venta es ${S(mejor)}: con clics a S/ 0.42 aguanta ${Math.floor(mejor / 0.42)} clics, y el Kit de Doctor necesitó ${clicsVenta} para vender una vez. Ningún modelo llega a los ${S(PISO_PAUTA, 0)} por venta que pedimos para pautar.<br><br><b style="font-size:14px">Lo que sí suma sin pauta</b>Prender los ${apag.length} modelos apagados que tienen stock y revisar el precio de las ${pierden.length} pantimedias que pierden con cada venta.`;
-  const mv = Math.max(...L.map((r) => r.vendidas_desde_ago)), mq = Math.max(...L.map((r) => Math.abs(r.nos_queda_por_venta)));
-  const MC = { Samsara: '#8a5cd6', Cocoon: '#d6336c' };
-  $('o-tab').innerHTML = '<thead><tr><th>Prenda</th><th>Vendidas<br>desde agosto</th><th class="n">Últimos<br>30 días</th><th class="n">Stock a<br>la venta</th><th class="n">Apagado<br>con stock</th><th class="n">Precio</th><th>Nos queda por venta</th><th class="n">Clics que<br>aguanta</th></tr></thead><tbody>' +
-    L.map((r) => {
-      const q = r.nos_queda_por_venta, w = (Math.abs(q) / mq * 100).toFixed(1);
-      return `<tr><td class="pr"><span class="mc" style="background:${MC[r.marca] || '#8a96a0'}">${esc(r.marca)}</span><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(r.prenda.replace(/ Mujer$/, ''))}</a></td>
-        <td><div class="bar-h"><i style="width:${(r.vendidas_desde_ago / mv * 90).toFixed(1)}px;background:#5d82b0"></i>${r.vendidas_desde_ago}</div></td>
-        <td class="n">${r.vendidas_30d}</td><td class="n">${N(r.stock_a_la_venta)}</td><td class="n" style="${r.stock_apagado ? 'color:var(--bad);font-weight:700' : ''}">${r.stock_apagado ? N(r.stock_apagado) : '—'}</td><td class="n">${S(r.precio)}</td>
-        <td><div class="qd"><b style="color:${q < 0 ? 'var(--bad)' : 'inherit'}">${S(q)}</b><div class="dv" data-tip="${esc(r.prenda)}|${q < 0 ? 'Perdemos' : 'Nos queda'} ${S(Math.abs(q))} por venta"><div class="neg">${q < 0 ? `<i style="width:${(Math.abs(q) / 1.5 * 100).toFixed(1)}%"></i>` : ''}</div><div class="pos">${q >= 0 ? `<i style="width:${w}%"></i>` : ''}</div></div></div></td>
-        <td class="n">${q < 0 ? '0' : Math.floor(r.clics_que_aguanta)}</td></tr>`;
-    }).join('') + '</tbody>';
+/* 1. ¿Cuánto nos dejó Falabella? */
+function bloque1(X, P, r, rp, quien) {
+  const nada = !X.con.length && !X.g.total, si = X.neto >= 0;
+  const hero = !X.vs.length && !X.g.total ? `<div class="hero nd"><div class="q">Sin ventas en estas fechas</div></div>`
+    : nada ? `<div class="hero nd"><div class="q">¿Vamos ganando? Todavía no se puede saber</div><div class="m"><b>${S(X.venta)}</b><span>vendidos. Falta la comisión que cobra Falabella.</span></div></div>`
+    : `<div class="hero ${si ? '' : 'no'}"><div class="q">¿Vamos ganando? ${si ? 'Sí' : 'No'}</div><div class="m"><b>${S(Math.abs(X.neto))}</b><span>${si ? `nos dejó ${quien}` : `perdimos con ${quien}`}${X.g.total ? ' después de la pauta' : ''}</span></div>` +
+      `<div class="c">${P.con.length || P.g.total ? `${X.neto >= P.neto ? '▲' : '▼'} ${rp}: ${P.neto >= 0 ? `nos dejó ${S(P.neto)}` : `perdimos ${S(-P.neto)}`}` : `${rp}: sin ventas`}</div></div>`;
+  const por = {}; X.vs.forEach((q) => { const k = F === 'ang' ? q.v.b : grupo(q.v.b); const g = (por[k] ||= { k, n: 0, v: 0, q: 0, sin: 0 }); g.n++; g.v += q.v.p; q.q == null ? g.sin++ : g.q += q.q; });
+  const L = Object.values(por).sort((x, y) => (x.sin === x.n) - (y.sin === y.n) || y.q - x.q), mv = Math.max(1, ...L.map((g) => g.v)), W = 58;
+  const mm = Math.max(1, Math.abs(X.queda), X.g.total, Math.abs(X.neto));
+  $('b1').innerHTML = `<h2>¿Cuánto nos dejó Falabella?</h2><p class="sub">${r} · comparado con ${rp}</p>${hero}` +
+    (L.length ? `<p class="sub" style="margin:20px 0 4px">${L.length > 1 ? 'Por marca. ' : ''}Barra clara: lo que vendió. Barra oscura: lo que nos queda.</p>` + L.map((g) => {
+      const falta = g.sin === g.n, neg = g.q < 0;
+      return filaB(NOM[g.k], plu(g.n, 'venta') + (falta ? (g.k === 'arr' ? ' · falta la comisión' : ' · falta el costo') : g.sin ? ` · ${g.sin} sin costo` : ''), barra(g.v / mv * W, falta ? 0 : Math.abs(g.q) / g.v * 100, neg ? 'var(--pi)' : 'var(--pa)', falta ? 'var(--fc)' : neg ? 'var(--pi2)' : 'var(--pa2)'),
+        `vendió ${S(g.v)}<br><b class="${neg ? 'rojo' : ''}">${falta ? 'nos queda: falta dato' : neg ? `perdemos ${S(-g.q)}` : `nos queda ${S(g.q)}`}</b>`);
+    }).join('') : '') +
+    (nada ? '' : `<div class="linea"></div>` + filaB('Lo que nos queda', '', barra(Math.abs(X.queda) / mm * W, 100, X.queda < 0 ? 'var(--pi)' : 'var(--pa)', 'transparent'), `<b>${S(X.queda)}</b>`) +
+      filaB('Menos la pauta', X.g.total ? '' : 'sin pauta en estas fechas', barra(X.g.total / mm * W, X.g.total ? 100 : 0, 'var(--pi)', 'transparent'), `<b>${X.g.total ? '−' : ''}${S(X.g.total)}</b>`) +
+      filaB(X.neto >= 0 ? '= Nos dejó' : '= Perdimos', '', barra(Math.abs(X.neto) / mm * W, 100, X.neto < 0 ? 'var(--pi)' : 'var(--fin)', 'transparent'), `<b class="${X.neto < 0 ? 'rojo' : ''}">${S(X.neto)}</b>`, 'total')) +
+    `<p class="nota">${[(!F || F === 'cw') && 'Classic World: venta sin IGV, menos 23.3% de Falabella, menos el costo.', (!F || grupo(F) === 'ang') && 'Samsara y Cocoon: venta menos 25% de comisión, menos el delivery (S/5.90 por venta; S/3.90 antes del 9 de nov), menos el costo mayorista.', X.sin.length && X.con.length && `${plu(X.sin.length, 'venta')} por ${S(X.sin.reduce((t, q) => t + q.v.p, 0))} no ${X.sin.length === 1 ? 'entra' : 'entran'} en la cuenta porque falta un dato.`].filter(Boolean).join(' ')}</p>`;
 }
 
-Promise.all([fetch('/assets/falabella_pauta.json').then((r) => r.json()), fetch('/assets/falabella_organico.json').then((r) => r.json())])
-  .then(([p, o]) => { pauta(p); organico(o); })
-  .catch((e) => { $('err').textContent = 'No se pudieron cargar los datos: ' + e.message; });
+/* 2. Venta por venta */
+function bloque2(X, r) {
+  const L = [...X.vs].sort((x, y) => (x.q == null) - (y.q == null) || (y.q ?? 0) - (x.q ?? 0) || y.v.p - x.v.p), mx = Math.max(1, ...L.map((q) => q.v.p)), W = 56, TOPE = 25;
+  const ver = todas ? L : L.slice(0, TOPE), malas = L.filter((q) => q.q != null && q.q < 0);
+  const hay = { pa: L.some((q) => q.pa && q.q >= 0), sp: L.some((q) => !q.pa && q.q != null && q.q >= 0), pi: malas.length, fc: X.sin.length };
+  $('b2').innerHTML = `<h2>Venta por venta</h2><p class="sub">${r} · de la que más deja a la que menos</p>` + (!L.length ? '<p class="nota">Sin ventas en estas fechas.</p>' :
+    `<div class="ley">${hay.pa ? '<span><i style="background:var(--pa)"></i>En pauta</span>' : ''}${hay.sp ? '<span><i style="background:var(--sp)"></i>Sin pauta</span>' : ''}${hay.pi ? '<span><i style="background:var(--pi)"></i>Perdemos</span>' : ''}${hay.fc ? '<span><i style="background:var(--fc)"></i>Falta un dato</span>' : ''}<span>Barra clara: venta. Oscura: lo que nos queda.</span></div>` +
+    ver.map((q) => {
+      const neg = q.q != null && q.q < 0, [c1, c2] = q.q == null ? ['var(--fc)', 'var(--fc)'] : neg ? ['var(--pi)', 'var(--pi2)'] : q.pa ? ['var(--pa)', 'var(--pa2)'] : ['var(--sp)', 'var(--sp2)'];
+      const x = q.x, tip = `${nombre(q.v)}${talla(q.v.k) && grupo(q.v.b) === 'ang' ? ' · ' + talla(q.v.k) : ''}|${NOM[q.v.b]} · ${q.v.e} · ${q.pa ? 'en pauta' : 'sin pauta'}\nVenta\t${S(q.v.p)}` + (x ? `${x.igv ? `\nIGV\t−${S(x.igv)}` : ''}\nComisión\t−${S(x.cobro)}\nDelivery\t−${S(x.envio)}\nCosto\t−${S(x.costo)}\n${neg ? 'Perdemos' : 'Nos queda'}\t${S(Math.abs(x.queda))}` : '\nFalta la comisión o el costo para saber cuánto queda');
+      return `<div class="fila"><div class="n"><b><time>${fecha(q.v.f)}</time><span>${esc(nombre(q.v))}</span></b></div><div class="pista">${barra(q.v.p / mx * W, q.q == null ? 0 : Math.max(1.5, Math.abs(q.q) / q.v.p * 100), c1, c2, tip)}<div class="val ${neg ? 'rojo' : ''}">${S(q.v.p)}<span class="pt"> · </span><b>${q.q == null ? 'falta dato' : neg ? `perdemos ${S(-q.q)}` : `queda ${S(q.q)}`}</b></div></div></div>`;
+    }).join('') +
+    (L.length > TOPE ? `<div class="mas"><button type="button" id="ver-todas">${todas ? 'Ver menos' : `Ver las ${L.length} ventas`}</button></div>` : '') +
+    `<p class="nota">${plu(L.length, 'venta')} por ${S(X.venta)}.${X.con.length ? ` Nos quedan ${S(X.queda)} antes de la pauta.` : ''}${malas.length ? ` En ${plu(malas.length, 'venta')} perdimos plata: ${[...new Set(malas.map((q) => nombre(q.v)))].slice(0, 4).join(', ')}.` : ''}</p>`);
+  const bt = $('ver-todas'); if (bt) bt.onclick = () => { todas = !todas; bloque2(X, r); };
+}
+
+/* 3. ¿La pauta se paga? */
+function bloque3(X, r, b) {
+  const el = $('b3'), g = X.g, vp = X.vs.filter((q) => q.pa);
+  if (!g.total && !vp.length) { el.innerHTML = `<h2>¿La pauta se paga?</h2><p class="nota" style="margin-top:4px">${F && F !== 'arr' && MEDIA.some((m) => incl(m.m)) || !F ? `En estas fechas no hubo pauta${F ? ' de ' + NOM[F] : ''}.` : `${NOM[F] || 'Esta marca'} no tiene pauta en Falabella.`}</p>`; return; }
+  const dejan = vp.reduce((t, q) => t + (q.q || 0), 0), vendio = vp.reduce((t, q) => t + q.v.p, 0), neto = dejan - g.total, si = neto >= 0, mm = Math.max(1, Math.abs(dejan), g.total, Math.abs(neto)), W = 58;
+  const J = { ...Object.fromEntries(Object.values(g.prod).map((p) => [p.pid, { ...p, q: 0, n2: 0 }])) };
+  vp.forEach((q) => { const p = pidDe(q.v.k), x = (J[p] ||= { pid: p, n: nombre(q.v), g: 0, q: 0, n2: 0 }); x.q += q.q || 0; x.n2++; });
+  const L = Object.values(J).filter((x) => x.g >= 0.01 || x.n2).sort((x, y) => (y.q - y.g) - (x.q - x.g)), ver = L.length > 14 ? [...L.slice(0, 8), ...L.slice(-6)] : L;
+  const mj = Math.max(1, ...L.map((x) => Math.max(x.q, x.g)));
+  el.innerHTML = `<h2>¿La pauta se paga? <span class="${si ? '' : 'rojo'}" ${si ? 'style="color:var(--pa)"' : ''}>${si ? 'Sí' : 'No'}</span></h2><p class="sub">${r} · ${g.total ? `gastamos ${S(g.total)} y se vendieron ${S(vendio)}${g.total ? `: S/${(vendio / g.total).toFixed(1)} por cada sol` : ''}` : 'sin gasto cargado'}</p>` +
+    filaB('Dejan las ventas en pauta', plu(vp.length, 'venta'), barra(Math.abs(dejan) / mm * W, dejan ? 100 : 0, dejan < 0 ? 'var(--pi)' : 'var(--pa)', 'transparent'), `<b>${S(dejan)}</b>`) +
+    filaB('Menos lo gastado', '', barra(g.total / mm * W, 100, 'var(--pi)', 'transparent'), `<b>−${S(g.total)}</b>`) +
+    filaB(si ? '= La pauta nos dejó' : '= La pauta nos hizo perder', '', barra(Math.abs(neto) / mm * W, 100, si ? 'var(--fin)' : 'var(--pi)', 'transparent'), `<b class="${si ? '' : 'rojo'}">${S(si ? neto : -neto)}</b>`, 'total') +
+    `<div class="linea"></div><div class="ley"><span><i style="background:var(--pa)"></i>Lo que dejaron sus ventas</span><span><i style="background:var(--pi)"></i>Lo que gastó</span></div>` +
+    ver.map((x) => { const n = x.q - x.g; return `<div class="fila"><div class="n"><b>${esc(x.n)}</b><small>${x.n2 ? plu(x.n2, 'venta') : 'aún no vende'} · <span class="${n < 0 ? 'rojo' : ''}" style="font-weight:700${n < 0 ? '' : ';color:var(--pa)'}">${n < 0 ? `va perdiendo ${S(-n)}` : `deja ${S(n)}`}</span></small></div><div class="doble">${x.n2 ? `<div class="pista">${barra(Math.abs(x.q) / mj * 72, 100, x.q < 0 ? 'var(--pi)' : 'var(--pa)', 'transparent')}<span class="val">${S(x.q)}</span></div>` : ''}<div class="pista">${barra(x.g / mj * 72, 100, 'var(--pi)', 'transparent')}<span class="val">${S(x.g)}</span></div></div></div>`; }).join('') +
+    (L.length > ver.length ? `<p class="nota">Se ven los 8 que más dejan y los 6 que más pierden, de ${L.length}.</p>` : '') +
+    g.suelto.map((x) => `<p class="nota">${esc(x.n)}: ${S(x.g)} sin detalle por juguete.</p>`).join('') +
+    `<p class="nota">Una venta cuenta para la pauta si el producto está dentro de una campaña prendida ese día.${hastaPauta && b > hastaPauta && (!F || F === 'cw') ? ` El gasto llega hasta el ${fecha(hastaPauta)}, el último reporte que subiste.` : ''}</p>`;
+}
+
+/* 4. Qué hacer (siempre con lo de hoy, no depende de las fechas) */
+function bloque4() {
+  const act = Object.values(CAMP).filter((c) => c.filas.some((r) => r.sigue) && incl(c.filas[0].m)), ini = act.flatMap((c) => c.filas.map((r) => r.desde)).sort()[0];
+  let apagar = [];
+  if (act.length) {
+    act.forEach((c) => { const u = c.filas.find((r) => r.sigue), otra = act.find((o) => o !== c && o.filas.find((r) => r.sigue).atribuida > 0 && [...o.pids].filter((p) => c.pids.has(p)).length >= 3);
+      if (!u.atribuida && otra) apagar.push({ n: 'Campaña ' + u.c, est: 'Apagar', c: 'var(--pi)', o: 9, t: `Gastó ${S(u.gasto)} del ${fecha(u.desde)} al ${fecha(u.hasta)} sin ninguna venta, con los mismos juguetes que la otra campaña.` }); });
+    const g = {}; act.forEach((c) => c.filas.forEach((r) => r.prod.forEach((p) => { (g[p.pid] ||= { n: p.n, g: 0 }).g += p.g; })));
+    const viva = new Set(act.flatMap((c) => c.filas.filter((r) => r.sigue).flatMap((r) => r.prod.map((p) => p.pid))));
+    const vend = new Set(D.ventas.filter((v) => VALIDO(v) && v.f >= ini && enPauta(v)).map((v) => pidDe(v.k)));
+    Object.entries(g).forEach(([pid, x]) => {
+      if (!viva.has(pid) || vend.has(pid) || x.g < 0.5) return;
+      const k = Object.keys(D.fichas).find((q) => D.fichas[q].pid === pid), f = D.fichas[k], m = f && cuenta({ k, b: f.b, p: f.pr, f: HOY }); if (!m || m.queda <= 0) return;
+      const pct = x.g / m.queda * 100, e = pct >= 100 ? ['Apagar', 'var(--pi)'] : pct >= 50 ? ['Ojo', '#b7791f'] : ['Sigue', 'var(--sp)'];
+      apagar.push({ n: x.n, est: e[0], c: e[1], o: pct / 100, pct, t: `Gastó ${S(x.g)} sin vender. Aguanta hasta ${S(m.queda)}, lo que deja una venta.` });
+    });
+    apagar.sort((x, y) => y.o - x.o);
+  }
+  // Se vende y se acaba: vendido en 60 días y con 2 o menos (o menos de lo que se vendió en ese tiempo)
+  const d60 = suma(HOY, -59), u = {};
+  D.ventas.filter((v) => VALIDO(v) && incl(v.b) && v.f >= d60).forEach((v) => { (u[v.k] ||= { k: v.k, v, n: 0, p: 0 }).n++; u[v.k].p += v.p; });
+  const stock = Object.values(u).map((x) => ({ ...x, f: D.fichas[x.k] })).filter((x) => x.f && x.f.act && x.f.s <= Math.max(2, x.n)).sort((x, y) => (x.f.s > 0) - (y.f.s > 0) || y.n - x.n || y.p - x.p);
+  const it = (n, tag, c, t, pct) => `<div class="item"><b>${esc(n)}</b><span class="tag" style="background:${c}">${tag}</span>${pct != null ? `<div class="tope"><i style="width:${Math.min(100, Math.max(2, pct)).toFixed(1)}%;background:${c}"></i></div>` : ''}<p>${esc(t)}</p></div>`;
+  $('b4').innerHTML = `<h2>Qué hacer</h2><p class="sub">Con los datos de hoy</p><div class="dos"><div><h3>Gasta sin vender</h3><p class="sub" style="margin:0 0 10px">${act.length ? `Pauta desde el ${fecha(ini)}. Si la barra se llena, se apaga.` : ''}</p>${apagar.length ? apagar.map((x) => it(x.n, x.est, x.c, x.t, x.pct)).join('') : `<p class="nota">${act.length ? 'Nada por apagar: todo lo que está en pauta vendió.' : 'No hay pauta prendida' + (F ? ' para ' + NOM[F] : '') + '.'}</p>`}</div>` +
+    `<div><h3>Se vende y se acaba</h3><p class="sub" style="margin:0 0 10px">Vendió en los últimos 60 días y queda poco en Falabella.</p>${stock.length ? stock.slice(0, 10).map((x) => it(nombre(x.v) + (grupo(x.f.b) === 'ang' ? ' · ' + talla(x.k) : ''), x.f.s ? plu(x.f.s, 'unidad', 'unidades') : 'Agotado', x.f.s ? '#b7791f' : 'var(--pi)', `Vendió ${plu(x.n, 'unidad', 'unidades')} en 60 días por ${S(x.p)}.`)).join('') + (stock.length > 10 ? `<p class="nota">Y ${stock.length - 10} más.</p>` : '') : '<p class="nota">Nada por reponer.</p>'}</div></div>`;
+}
 Razones.pintar('razones', ['falabella']);
-})();
 </script>
 </body></html>

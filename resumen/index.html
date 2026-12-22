@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Resumen · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/saga_cargos.js"></script><script src="/assets/margen.js"></script><style>
+<title>Resumen · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/saga_cargos.js"></script><script src="/assets/falabella_media.js"></script><script src="/assets/margen.js"></script><style>
 @keyframes mxdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .wrap>*{animation:mxdIn .35s ease both}
 </style><style>
@@ -52,7 +52,7 @@ td.pos{color:var(--acc);font-weight:600} td.neg{color:var(--bad);font-weight:600
     <h2>Queda para MXD por canal y semana</h2>
     <table id="t-heat"></table>
     <ul class="notas">
-      <li>Saga cuenta los ítems no cancelados ni devueltos (incluye los que están por enviarse). Delivery = cofinanciamiento real por SKU del reporte de Seller Center; si un SKU no salió en el reporte: S/ 3.90 en Angeltex y 7.1% en Classic World.</li>
+      <li>Saga cuenta los ítems no cancelados ni devueltos (incluye los que están por enviarse). Classic World: Falabella se lleva 23.3% del precio (15% comisión y 8.3% delivery y promo). Samsara y Cocoon: 25% más S/ 5.90 de delivery por venta (S/ 3.90 antes del 9-nov).</li>
       <li>Mismo cálculo que cada tablero: Classic World y la web descuentan IGV; Angeltex se mide como en su pestaña (sin descontar IGV).</li>
       <li>Web: costo por SKU (Classic World FOB + importación; Cocoon y Samsara precio mayorista). Si un producto no tiene costo cargado se estima en 50% de la venta sin IGV. Mercado Pago 2%; envío gratis desde S/ 150 cuesta ~S/ 10.</li>
       <li>Publicidad: Meta en vivo cuando esté conectado; Falabella Media desde el reporte de campaña de cada lunes (<span id="media-n"></span>).</li>
@@ -103,7 +103,7 @@ Promise.allSettled([get('/api/meta?' + Q), get('/api/saga?m=cw&' + Q), get('/api
   meta?.pedidos.filter((o) => o.f >= desde).forEach((o) => add(canalWeb(o.canal), o.f, MARGEN.web(o)));
   // Publicidad: Meta por día (en vivo) y Falabella Media repartida en los días de cada campaña
   meta?.meta?.dias.forEach((d) => d.gasto && add('webMeta', d.f, { pauta: d.gasto, queda: -d.gasto }));
-  const media = window.SAGA_CARGOS?.media || [];
+  const media = window.FAL_MEDIA || [];
   media.forEach((c) => {
     const n = Math.round((Date.parse(c.hasta) - Date.parse(c.desde)) / DIA) + 1, g = c.gasto / n;
     for (let i = 0; i < n; i++) add(c.m === 'cw' ? 'sagaCW' : 'sagaAng', suma(c.desde, i), { pauta: g, queda: -g });

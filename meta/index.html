@@ -113,7 +113,7 @@ th{font-size:12.5px}
 .ord{font-size:14px;gap:12px 18px}
 .ord select,.bar-f input,.bar-f select{padding:7px 10px}
 code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px;word-break:break-all}
-</style></head>
+</style><link rel="stylesheet" href="/assets/anuncio_bueno.css"><script src="/assets/anuncio_bueno.js"></script></head>
 <body>
 <nav class="mxd-nav"><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen">Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex">Saga Angeltex</a><a href="/saga-pauta">Saga pauta y orgánico</a><a href="/web">Web y Google</a><a href="/organico">Posicionamiento orgánico</a><a href="/meta" aria-current=page>Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st"></span><button type="button" class="nav-btn" onclick="cargar(true)" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav><script src="/assets/nav.js"></script>
 <div class="wrap">
@@ -144,6 +144,8 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
     <div class="grupo">Meta: cómo se mueven los anuncios</div>
     <div class="kp" id="k2"></div>
   </section>
+
+  <section class="panel" id="ab" hidden></section>
 
   <section class="dos">
     <div class="panel"><h2>Inversión por campaña</h2><p class="sub" style="margin:-4px 0 10px">Top 10 por gasto. La raya verde marca lo vendido en Shopify por esa campaña.</p><div class="hb" id="g-camp"></div></div>
@@ -349,6 +351,9 @@ function pintar() {
     kpi('#1877f2', 'Frecuencia', T.alcance ? (T.impresiones / T.alcance).toFixed(2) : '—', 'impresiones ÷ alcance', 'Cuántas veces vio cada persona el anuncio. Más de 4 en ventas suele cansar.'),
     kpi('#1877f2', 'Conversión', T.clics ? P(pedidos / T.clics) : '—', 'pedidos Shopify ÷ clics', 'De cada 100 clics, cuántos terminan en pedido real.'),
   ].join('');
+
+  // ¿Qué anuncio es bueno? (assets/anuncio_bueno.js; Sebastian lo aprobó el 22-dic)
+  window.AnuncioBueno?.pintar($('ab'), { datos: d, ads, marca, filtroMarca: fM, estTag, fecha, S, esc });
 
   // Inversión por campaña + objetivo
   const top = [...camps].sort((a, b) => b.gasto - a.gasto).slice(0, 10), mx = Math.max(1, ...top.map((c) => Math.max(c.gasto, sum(c.ped, 'venta'))));

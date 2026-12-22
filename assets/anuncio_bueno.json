@@ -1,0 +1,322 @@
+{
+ "enVivoDesde": null,
+ "nota": "Fotos y nombres de los anuncios (creativos.json del hilo Planear anuncios) y visitas grabadas por Clarity antes de que la tienda contara toques. Reglas en assets/anuncio_bueno.js.",
+ "clarity": {
+  "desde": "2026-12-16",
+  "hasta": "2026-12-22",
+  "anuncios": {
+   "imagen-pasillo-regalo-regalo-sen": {
+    "n": 46,
+    "interes": 25,
+    "toco": 11,
+    "seg": 14,
+    "gasto": 47.01
+   },
+   "imagen-pasillo-beverly-escalera-sen": {
+    "n": 1,
+    "interes": 1,
+    "toco": 1,
+    "seg": null,
+    "gasto": 0.75
+   },
+   "imagen-pasillo-leda-escalera-sen": {
+    "n": 1,
+    "interes": 1,
+    "toco": 0,
+    "seg": null,
+    "gasto": 3.33
+   },
+   "cw_navidad_bodegon_dscto20": {
+    "n": 84,
+    "interes": 61,
+    "toco": 41,
+    "seg": 41,
+    "gasto": 46.32
+   },
+   "imagen-pasillo-fiore-escalera-sen": {
+    "n": 1,
+    "interes": 1,
+    "toco": 0,
+    "seg": null,
+    "gasto": 5.62
+   },
+   "imagen-pasillo-diaria-coleccion-sen": {
+    "n": 22,
+    "interes": 13,
+    "toco": 4,
+    "seg": 6,
+    "gasto": 36.85
+   },
+   "imagen-pasillo-cena-objecion-c3c": {
+    "n": 10,
+    "interes": 5,
+    "toco": 1,
+    "seg": 2,
+    "gasto": 9.86
+   },
+   "imagen-pasillo-diaria-tiempo-sen": {
+    "n": 3,
+    "interes": 2,
+    "toco": 0,
+    "seg": null,
+    "gasto": 2.1
+   },
+   "imagen-pasillo-regalo-nochebuena-sen": {
+    "n": 12,
+    "interes": 8,
+    "toco": 2,
+    "seg": 102,
+    "gasto": 9.5
+   },
+   "cw_navidad_cambialecasa_dscto20_colab": {
+    "n": 8,
+    "interes": 8,
+    "toco": 6,
+    "seg": 53,
+    "gasto": 7.37
+   },
+   "imagen-pasillo-primertrabajo-facilidad-sen": {
+    "n": 43,
+    "interes": 25,
+    "toco": 11,
+    "seg": 19,
+    "gasto": 60.1
+   },
+   "cw_navidad_bodegonprecios_dscto20_colab": {
+    "n": 14,
+    "interes": 13,
+    "toco": 6,
+    "seg": 33,
+    "gasto": 11.21
+   },
+   "cw_navidad_quieretucelular_dscto20": {
+    "n": 7,
+    "interes": 5,
+    "toco": 2,
+    "seg": 14,
+    "gasto": 23.59
+   },
+   "imagen-pasillo-regalo-facilidad-sen": {
+    "n": 50,
+    "interes": 32,
+    "toco": 14,
+    "seg": 14,
+    "gasto": 41.86
+   },
+   "imagen-pasillo-primertrabajo-ahorro-c3c": {
+    "n": 3,
+    "interes": 0,
+    "toco": 0,
+    "seg": null,
+    "gasto": 3.75
+   },
+   "imagen-pasillo-regalo-marca-sen": {
+    "n": 17,
+    "interes": 6,
+    "toco": 2,
+    "seg": 17,
+    "gasto": 22.31
+   },
+   "cw_navidad_cambialetablet_dscto20": {
+    "n": 8,
+    "interes": 5,
+    "toco": 3,
+    "seg": 38,
+    "gasto": 12.63
+   },
+   "cw_navidad_tucocinas_dscto20": {
+    "n": 2,
+    "interes": 1,
+    "toco": 0,
+    "seg": null,
+    "gasto": 15.05
+   },
+   "imagen-pasillo-primertrabajo-etapa-sen": {
+    "n": 1,
+    "interes": 0,
+    "toco": 0,
+    "seg": null,
+    "gasto": 0.62
+   },
+   "imagen-pasillo-primertrabajo-etapa-c3c": {
+    "n": 1,
+    "interes": 1,
+    "toco": 0,
+    "seg": null,
+    "gasto": 0.72
+   },
+   "cw_navidad_iris_dscto20": {
+    "n": 1,
+    "interes": 1,
+    "toco": 0,
+    "seg": null,
+    "gasto": 1.55
+   },
+   "cw_navidad_tostadora_dscto20": {
+    "n": 1,
+    "interes": 1,
+    "toco": 0,
+    "seg": null,
+    "gasto": 0
+   },
+   "cw_navidad_cohete_dscto20": {
+    "n": 1,
+    "interes": 1,
+    "toco": 0,
+    "seg": null,
+    "gasto": 0
+   },
+   "imagen-pasillo-primertrabajo-ahorro-sen": {
+    "n": 15,
+    "interes": 9,
+    "toco": 0,
+    "seg": 2,
+    "gasto": 31.35
+   }
+  }
+ },
+ "fichas": {
+  "cw_navidad_bodegonprecios_dscto20_colab": {
+   "codigo": "C8",
+   "nombre": "Bodegón con precios"
+  },
+  "cw_navidad_cambialecasa_dscto20_colab": {
+   "codigo": "C9",
+   "nombre": "Cámbiale (otra casa)"
+  },
+  "cw_navidad_bodegon_dscto20": {
+   "codigo": "C2",
+   "nombre": "Bodegón"
+  },
+  "cw_navidad_iris_dscto20": {
+   "codigo": "C1",
+   "nombre": "Iris (banda)"
+  },
+  "cw_navidad_cambialetablet_dscto20": {
+   "codigo": "C3",
+   "nombre": "Cámbiale la tablet"
+  },
+  "cw_video_lista7_colab": {
+   "codigo": "C10",
+   "nombre": "Video 7 juguetes"
+  },
+  "imagen-pasillo-primertrabajo-etapa-c3c": {
+   "codigo": "O1",
+   "nombre": "Primer trabajo etapa (C3c)"
+  },
+  "imagen-pasillo-diaria-tiempo-sen": {
+   "codigo": "O3",
+   "nombre": "Diaria tiempo"
+  },
+  "imagen-pasillo-primertrabajo-etapa-sen": {
+   "codigo": "O2",
+   "nombre": "Primer trabajo etapa"
+  },
+  "imagen-pasillo-primertrabajo-ahorro-c3c": {
+   "codigo": "O5",
+   "nombre": "Primer trabajo ahorro (C3c)"
+  },
+  "imagen-pasillo-primertrabajo-facilidad-sen": {
+   "codigo": "O8",
+   "nombre": "Primer trabajo facilidad"
+  },
+  "imagen-pasillo-diaria-coleccion-sen": {
+   "codigo": "O7",
+   "nombre": "Diaria colección"
+  },
+  "imagen-pasillo-cena-objecion-c3c": {
+   "codigo": "K1",
+   "nombre": "Cena objeción (C3c)"
+  },
+  "imagen-pasillo-regalo-marca-sen": {
+   "codigo": "K6",
+   "nombre": "Regalo marca"
+  },
+  "imagen-pasillo-fiestas-ahorro-sen": {
+   "codigo": "K5",
+   "nombre": "Fiestas ahorro"
+  },
+  "imagen-pasillo-regalo-facilidad-sen": {
+   "codigo": "K4",
+   "nombre": "Regalo facilidad"
+  },
+  "imagen-pasillo-regalo-nochebuena-sen": {
+   "codigo": "K7",
+   "nombre": "Regalo nochebuena"
+  },
+  "imagen-pasillo-regalo-regalo-sen": {
+   "codigo": "K8",
+   "nombre": "Regalo que sí va a usar"
+  },
+  "imagen-pasillo-publico-objecion-sen": {
+   "codigo": "O4",
+   "nombre": "Público objeción"
+  },
+  "imagen-pasillo-primertrabajo-ahorro-sen": {
+   "codigo": "O6",
+   "nombre": "Primer trabajo ahorro"
+  },
+  "imagen-pasillo-fiestas-coleccion-sen": {
+   "codigo": "K3",
+   "nombre": "Fiestas colección"
+  },
+  "imagen-pasillo-cena-objecion-sen": {
+   "codigo": "K2",
+   "nombre": "Cena objeción"
+  },
+  "cw_navidad_quieretucelular_dscto20": {
+   "codigo": "C4",
+   "nombre": "Quiere tu celular"
+  },
+  "cw_navidad_tucocinas_dscto20": {
+   "codigo": "C5",
+   "nombre": "Tú cocinas"
+  },
+  "cw_navidad_cambialecasa_dscto20": {
+   "codigo": "C7",
+   "nombre": "Cámbiale (otra casa)"
+  },
+  "cw_navidad_bodegonprecios_dscto20": {
+   "codigo": "C6",
+   "nombre": "Bodegón con precios"
+  },
+  "imagen-pasillo-primertrabajo-facilidadv2-sen": {
+   "codigo": "O9",
+   "nombre": "Primer trabajo facilidad v2 (precio grande + envío gratis)"
+  },
+  "imagen-pasillo-fiestas-preciopack-sen": {
+   "codigo": "K13",
+   "nombre": "3 prendas por S/169.90 (ganchos)"
+  },
+  "imagen-pasillo-regalo-rojomodelo-sen": {
+   "codigo": "K14",
+   "nombre": "Tu regalo de fin de año (modelo en rojo)"
+  },
+  "imagen-pasillo-beverly-escalera-sen": {
+   "codigo": "P1",
+   "nombre": "Escalera Beverly x3 (fondo rojo)"
+  },
+  "imagen-pasillo-fiore-escalera-sen": {
+   "codigo": "P2",
+   "nombre": "Escalera Fiore x3 (fondo crema)"
+  },
+  "imagen-pasillo-leda-escalera-sen": {
+   "codigo": "P3",
+   "nombre": "Escalera Leda x3 (fondo verde azulado)"
+  },
+  "imagen-pasillo-diaria-estira-sen": {
+   "codigo": "O12",
+   "nombre": "Te estiras y no se sale (modelo)"
+  },
+  "imagen-pasillo-primertrabajo-regalo-sen": {
+   "codigo": "O13",
+   "nombre": "Regálale su primer look de oficina (Navidad)"
+  },
+  "cw_navidad_tostadora_dscto20": {
+   "nombre": "Tostadora"
+  },
+  "cw_navidad_cohete_dscto20": {
+   "nombre": "Cohete"
+  }
+ }
+}

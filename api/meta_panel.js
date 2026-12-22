@@ -88,14 +88,14 @@ function rehacerCompras(m) {
 }
 
 // Embudo de la web (Google Analytics) solo del tráfico de Meta: visitas, vio producto, carrito e inicio de pago, por día, campaña y anuncio (utm_content)
-const EVENTOS = { view_item: 'producto', add_to_cart: 'carrito', begin_checkout: 'pago', purchase: 'comprasGA' };
+const EVENTOS = { view_item: 'producto', add_to_cart: 'carrito', begin_checkout: 'pago', purchase: 'comprasGA', pas_interes: 'interes', pas_toco: 'toco' }; // pas_* los manda la tienda (snippets/pas-clarity.liquid) una vez por visita
 const esMeta = (s, m) => /facebook|instagram|^fb$|^ig$|^msg$|^an$/i.test(s) || /paid_social|paid-social/i.test(m);
 async function webMeta(desde, hasta) {
   const rep = await ga4Cliente();
   const dims = ['date', 'sessionSource', 'sessionMedium', 'sessionCampaignName', 'sessionManualAdContent'];
   const [ses, ev] = await Promise.all([rep(dims, desde, hasta, ['sessions', 'userEngagementDuration', 'engagedSessions']), rep([...dims, 'eventName'], desde, hasta, ['eventCount'])]);
   // Retención (pedido de Sebastian 16-dic): segundos de interacción por visita, sin Audience Network (source "an", apagado el 15-dic)
-  const vacio = () => ({ visitas: 0, producto: 0, carrito: 0, pago: 0, comprasGA: 0, visRet: 0, seg: 0, interac: 0 });
+  const vacio = () => ({ visitas: 0, producto: 0, carrito: 0, pago: 0, comprasGA: 0, visRet: 0, seg: 0, interac: 0, interes: 0, toco: 0 });
   const out = { total: vacio(), dias: {}, campanas: {}, anuncios: {}, campDias: {} };
   const sumar = (d, k, v) => {
     const f = `${d[0].slice(0, 4)}-${d[0].slice(4, 6)}-${d[0].slice(6)}`, c = d[3].toLowerCase();
@@ -105,7 +105,7 @@ async function webMeta(desde, hasta) {
     sumar(d, 'visitas', m[0]);
     if (!/^an$/i.test(d[1])) { sumar(d, 'visRet', m[0]); sumar(d, 'seg', m[1]); sumar(d, 'interac', m[2]); }
   }
-  for (const { d, m } of ev) if (EVENTOS[d[5]] && esMeta(d[1], d[2])) sumar(d, EVENTOS[d[5]], m[0]);
+  for (const { d, m } of ev) if (EVENTOS[d[5]] && esMeta(d[1], d[2]) && !(/^pas_/.test(d[5]) && /^an$/i.test(d[1]))) sumar(d, EVENTOS[d[5]], m[0]);
   return out;
 }
 

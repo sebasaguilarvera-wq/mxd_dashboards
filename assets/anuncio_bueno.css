@@ -1,0 +1,39 @@
+/* Bloque "¿Qué anuncio es bueno?" de /meta */
+#ab{--fue:#d3d8de;--miro:#9cc3f5;--toco:#1c5cab;--compro:#0b7a3b}
+#ab h2{margin-bottom:2px}
+#ab .ab-per{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+#ab .ab-per button{font:inherit;font-size:14px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:99px;padding:6px 14px;cursor:pointer}
+#ab .ab-per button[aria-pressed=true]{background:#1877f2;border-color:#1877f2;color:#fff;font-weight:600}
+#ab .ab-k{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#ab .ab-k>div{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;background:color-mix(in srgb,var(--line) 32%,transparent);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.3;color:var(--muted)}
+#ab .ab-k b{display:block;font-size:16px;color:var(--fg)}
+#ab .p{width:24px;height:32px;flex:none;display:block}
+#ab .ab-m{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;margin:26px 0 4px}
+#ab .ab-m h3{font-size:19px;margin:0}
+#ab .ab-r{display:grid;grid-template-columns:50px minmax(170px,1.3fr) 320px 104px 104px 120px 140px;gap:16px;align-items:center;border-top:1px solid var(--line);padding:9px 0}
+#ab .ab-h{border:0;padding:4px 0 6px;font-size:12.5px;line-height:1.25;color:var(--muted)}
+#ab .ab-f{width:50px;height:50px;border-radius:8px;background:var(--acc-soft) center/cover no-repeat}
+#ab .ab-n{font-size:15px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+#ab .ab-n .est{font-size:12.5px}
+#ab .ab-10{display:flex;justify-content:space-between}
+#ab .ab-d{font-size:15px;white-space:nowrap}
+#ab .ab-d b{font-size:18px}
+#ab .ab-d span{display:none}
+#ab .ab-v{justify-self:start;border-radius:99px;padding:5px 13px;font-size:14px;font-weight:700;white-space:nowrap}
+#ab .bueno{background:#d9f2e3;color:#0b6b34}#ab .regular{background:#fdeebf;color:#6f5200}#ab .flojo{background:#fbdcd8;color:#9b2416}
+#ab .poca{background:color-mix(in srgb,var(--line) 55%,transparent);color:var(--muted);font-weight:400}
+#ab .ab-r.pg .ab-10{opacity:.5}
+#ab .ab-x{font-size:13.5px;color:var(--muted);margin:8px 0 0;max-width:110ch}
+#ab .ab-x b{color:var(--fg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #ab{--fue:#454d56;--miro:#a9cbf5;--toco:#2f7de0;--compro:#35b070}}
+@media (max-width:1180px){
+  #ab .ab-k{grid-template-columns:1fr 1fr}
+  #ab .ab-h{display:none}
+  #ab .ab-r{grid-template-columns:50px 1fr auto;gap:10px 12px;padding:14px 0}
+  #ab .ab-n{grid-row:1;grid-column:2}#ab .ab-v{grid-row:1;grid-column:3;align-self:start}
+  #ab .ab-10{grid-column:1/-1;max-width:360px;justify-content:flex-start;gap:9px}
+  #ab .ab-ds{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 22px}
+  #ab .ab-d span{display:inline;font-size:12.5px;color:var(--muted)}
+}
+@media (min-width:1181px){#ab .ab-ds{display:contents}}
+@media (max-width:480px){#ab .ab-k{gap:8px}#ab .ab-k>div{grid-template-columns:24px 1fr;gap:9px;padding:10px;font-size:12.5px}#ab .ab-k b{font-size:14.5px}#ab .ab-10{gap:0;justify-content:space-between}}

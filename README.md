@@ -10,6 +10,7 @@ Tableros de MXD en un solo sitio, desplegado en Vercel.
 | `/web` | SEO web · Ventas de la web (Shopify + GA4), con el mismo filtro de marca | En vivo vía `/api/web` (caché 15 min); ventas por canal según el recorrido del pedido en Shopify (`api/_pedidos.js`) |
 | `/pauta` | Pauta en prueba (semáforo por campaña) | `/api/saga?m=angeltex` + `/api/pauta` (Shopify con origen, visitas de Meta en GA4, gasto de Meta si hay token); fechas y presupuestos en `assets/pauta_config.js` |
 | `/meta` | Meta Ads para ventas: KPIs, ¿Qué anuncio es bueno?, inversión por campaña, embudo píxel → Shopify, anuncios del período, evolución diaria y mensual | `/api/meta_panel?desde=&hasta=` (Graph API si hay token + Shopify + GA4); reglas en `assets/pauta_config.js`; textos y fotos por anuncio en `assets/anuncio_bueno.json` |
+| `/anuncios` | Anuncios · los dos bloques de anuncios de `/meta` en su propia sección, uno por pestaña: Anuncios del período y Análisis de sesiones (`?ver=sesiones`). Es la misma página `meta/index.html` (rewrite en `vercel.json`), así que un cambio vale para las dos | Los mismos de `/meta` |
 
 ## Variables de entorno en Vercel
 

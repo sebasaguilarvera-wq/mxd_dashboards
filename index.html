@@ -107,17 +107,18 @@ const INFO = {
   fal: { d: 'Ventas, lo que cobra Falabella, margen y Falabella Media.', ks: 'netos este mes', mk: ['Classic World', 'Samsara y Cocoon'], tip: 'Este mes|Ventas netas de comisión en Falabella (Classic World + Samsara y Cocoon) en lo que va del mes.' },
   seo: { d: 'Google gratis, Shopping, las IA y las ventas de pasillo.pe.', ks: 'sesiones este mes', mk: ['Classic World', 'Samsara y Cocoon', 'Cuktech', 'ALLPOWERS', 'Arrurrú', 'Sun Pro', 'y 2 más'], tip: 'Este mes|Visitas a la web en lo que va del mes, según Shopify.' },
   meta: { d: 'Gasto, costo por venta y estado real de cada anuncio.', ks: 'ventas web por Meta, 28 días', mk: ['Samsara y Cocoon', 'Classic World'], tip: 'Ventas por Meta|Ventas de la web en los últimos 28 días que llegaron desde Facebook o Instagram, según Shopify.' },
+  anun: { d: 'La tabla de cada anuncio y qué hace la gente que entra.', ks: 'anuncios encendidos ahora', tip: 'Anuncios encendidos|Anuncios que están saliendo en Meta en este momento, contados en vivo.' },
 };
 const KPI = {};
 ['resumen'].forEach((id) => { KPI[id] = { v: INFO[id].k, s: INFO[id].ks }; });
-['fal', 'seo', 'meta'].forEach((id) => { KPI[id] = { v: '…', s: INFO[id].ks }; });
+['fal', 'seo', 'meta', 'anun'].forEach((id) => { KPI[id] = { v: '…', s: INFO[id].ks }; });
 
 const LAYOUT = {
   d: { W: 1280, H: 740, C: [640, 300],
-       P: { resumen: [640, 110, 'r'], fal: [318, 474, 'l'], seo: [640, 570, 'b'], meta: [962, 474, 'r'] },
+       P: { resumen: [640, 100, 'r'], fal: [310, 262, 'l'], seo: [440, 540, 'l'], meta: [970, 262, 'r'], anun: [840, 540, 'r'] },
        hub: [260, 100, 210], orb: [[330, 190], [420, 270]], grp: {} },
   m: { W: 360, H: 400, C: [180, 200], R: 136,
-       A: { resumen: [-90, 't'], fal: [150, 'b'], seo: [90, 'b'], meta: [30, 'b'] },
+       A: { resumen: [-90, 't'], fal: [208, 't'], seo: [130, 'b'], meta: [-28, 't'], anun: [50, 'b'] },
        hub: [152, 50, 116], orb: [[136, 136], [172, 172]] },
 };
 if (LAYOUT.m.A) {
@@ -318,6 +319,7 @@ const pon = (id, v, s) => {
 };
 Promise.allSettled([fetch('/api/saga?m=cw').then((r) => r.json()), fetch('/api/saga?m=angeltex').then((r) => r.json())]).then(([a, b]) => { const ok = [a, b].filter((x) => x.status === 'fulfilled' && x.value.data); if (!ok.length) return pon('fal', '—', 'no cargó'); pon('fal', S((a.value?.data ? neto(a.value, 0.15) : 0) + (b.value?.data ? neto(b.value, 0.25) : 0)), ok.length < 2 ? 'netos este mes (falta una marca)' : null); });
 fetch('/api/meta').then((r) => r.json()).then((j) => pon('meta', S(j.pedidos.filter((o) => o.canal === 'Meta' && o.f >= j.desde28).reduce((t, o) => t + o.venta, 0)), j.conToken ? null : 'ventas por Meta, 28 días · falta conectar el gasto')).catch(() => pon('meta', '—', 'no cargó'));
+fetch('/api/meta_estado').then((r) => r.json()).then((j) => pon('anun', j.error ? '—' : Object.values(j.anuncios).filter((e) => e === 'ACTIVE').length, j.error ? 'no cargó' : null)).catch(() => pon('anun', '—', 'no cargó'));
 fetch('/api/web').then((r) => r.json()).then((j) => pon('seo', j.dias.filter((x) => x.dia >= j.desde).reduce((t, x) => t + (x.sesionesShop ?? x.sesionesGA), 0).toLocaleString('es-PE'))).catch(() => pon('seo', '—', 'no cargó'));
 </script>
 </body></html>

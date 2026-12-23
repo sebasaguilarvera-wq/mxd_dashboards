@@ -113,14 +113,25 @@ th{font-size:12.5px}
 .ord{font-size:14px;gap:12px 18px}
 .ord select,.bar-f input,.bar-f select{padding:7px 10px}
 code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px;word-break:break-all}
-</style><link rel="stylesheet" href="/assets/anuncio_bueno.css"><script src="/assets/anuncio_bueno.js"></script></head>
+/* /anuncios es esta misma página (vercel.json) mostrando solo sus dos bloques de anuncios, uno por pestaña */
+.sub-tabs{display:flex;flex-wrap:wrap;gap:8px;max-width:min(1560px,100%);margin:0 auto;padding:18px clamp(16px,3vw,40px) 0;box-sizing:border-box;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.sub-tabs a{padding:8px 16px;border-radius:99px;border:1px solid var(--line);color:var(--fg);background:var(--panel);text-decoration:none;transition:border-color .15s}
+.sub-tabs a:hover{border-color:#1877f2}
+.sub-tabs a[aria-current]{background:#1877f2;border-color:#1877f2;color:#fff;font-weight:600}
+html:not(.anun) :is(.sub-tabs,.v-anun),html.anun .v-meta,html.anun .wrap>section:not(.bar-f,#ab,#s-ads),html.anun:not(.ses) #ab,html.anun.ses :is(#s-ads,#l-obj){display:none}
+</style><script>
+const ANUN = /^\/anuncios\/?$/.test(location.pathname);
+const verTab = () => document.documentElement.classList.toggle('ses', ANUN && new URLSearchParams(location.search).get('ver') === 'sesiones');
+if (ANUN) { document.documentElement.classList.add('anun'); document.title = 'Anuncios · MXD'; verTab(); }
+</script><link rel="stylesheet" href="/assets/anuncio_bueno.css"><script src="/assets/anuncio_bueno.js"></script></head>
 <body>
 <nav class="mxd-nav"><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen">Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex">Saga Angeltex</a><a href="/saga-pauta">Saga pauta y orgánico</a><a href="/web">Web y Google</a><a href="/organico">Posicionamiento orgánico</a><a href="/meta" aria-current=page>Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st"></span><button type="button" class="nav-btn" onclick="cargar(true)" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav><script src="/assets/nav.js"></script>
+<nav class="sub-tabs" aria-label="Anuncios"><a href="/anuncios">Anuncios del período</a><a href="/anuncios?ver=sesiones">Análisis de sesiones</a></nav>
 <div class="wrap">
   <header>
     <div class="eyebrow">Meta Ads · Ventas en Pasillo</div>
-    <h1>Meta</h1>
-    <p class="lede">Qué pasa con las campañas de venta: lo que dice Meta y lo que de verdad se vendió en Shopify, anuncio por anuncio. <span id="gen" class="muted"></span></p>
+    <h1><span class="v-meta">Meta</span><span class="v-anun">Anuncios</span></h1>
+    <p class="lede"><span class="v-meta">Qué pasa con las campañas de venta: lo que dice Meta y lo que de verdad se vendió en Shopify, anuncio por anuncio.</span><span class="v-anun">Cómo va cada anuncio de Meta y qué hace la gente cuando entra a la tienda.</span> <span id="gen" class="muted"></span></p>
     <p id="err" class="err"></p>
   </header>
 
@@ -128,7 +139,7 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
     <label>Desde<input type="date" id="f-desde"></label>
     <label>Hasta<input type="date" id="f-hasta"></label>
     <label>Marca<select id="f-marca"><option value="">Todas</option></select></label>
-    <label>Objetivo<select id="f-obj"><option value="">Todos</option></select></label>
+    <label id="l-obj">Objetivo<select id="f-obj"><option value="">Todos</option></select></label>
     <button type="button" onclick="cargar()">Consultar</button>
     <span class="rango" id="rango"></span>
   </section>
@@ -166,7 +177,7 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
     <p class="sub" style="margin:8px 0 0">Toca ▸ para ver los anuncios de cada campaña. Toca un título para ordenar. <b>Ventas</b> = pedidos reales de Shopify con el UTM del anuncio; debajo, en gris, lo que dice Meta.</p>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="s-ads">
     <h2>Anuncios del período</h2>
     <p class="sub" style="margin:-4px 0 10px">Todos los anuncios, ordenados por el KPI que elijas. La barrita azul compara los anuncios en ese KPI.</p>
     <div class="ord">
@@ -512,6 +523,12 @@ function pintar() {
     (enFiltro.length ? enFiltro.map((o) => `<tr><td>${esc(o.n)}</td><td>${fecha(o.f)}</td><td>${esc(o.campana || '—')}</td><td>${esc(o.anuncio || '—')}</td><td>${esc(o.lineas.map((l) => `${l.q}× ${l.t}`).join(' · '))}</td><td class="n">${S(o.venta)}</td><td class="n">${S(o.m.queda)}</td></tr>`).join('') : '<tr><td colspan="7" class="muted">Todavía no hay ventas que lleguen por Meta en el rango</td></tr>');
 }
 addEventListener('resize', () => D && pintar());
+// Pestañas de /anuncios: cambian sin recargar, así se conservan las fechas y la marca
+const tabs = [...document.querySelectorAll('.sub-tabs a')];
+const marcaTab = () => { verTab(); const ses = document.documentElement.classList.contains('ses'); tabs.forEach((a, i) => (i === Number(ses) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); };
+tabs.forEach((a) => a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (a.href !== location.href) history.pushState(null, '', a.href); marcaTab(); }));
+addEventListener('popstate', marcaTab);
+marcaTab();
 cargar(new URLSearchParams(location.search).has('t'));
 </script>
 </body></html>

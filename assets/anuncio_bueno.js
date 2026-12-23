@@ -1,4 +1,4 @@
-// Bloque "¿Qué anuncio es bueno?" de /meta: 10 personitas por anuncio según lo que hizo la gente en la tienda.
+// Bloque "¿Qué anuncio es bueno?" de /meta y /anuncios?ver=sesiones: 10 personitas por anuncio según lo que hizo la gente en la tienda.
 // En vivo: eventos pas_interes (10 s mirando, o tocó) y pas_toco (tocó algo) que la tienda manda a Google Analytics (snippets/pas-clarity.liquid).
 // Antes de eso: foto fija de Clarity (assets/anuncio_bueno.json). Resultado: se lee de las personitas pintadas; menos de MIN visitas no alcanza para decidir.
 window.AnuncioBueno = (() => {

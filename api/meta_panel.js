@@ -93,7 +93,7 @@ const esMeta = (s, m) => /facebook|instagram|^fb$|^ig$|^msg$|^an$/i.test(s) || /
 async function webMeta(desde, hasta) {
   const rep = await ga4Cliente();
   const dims = ['date', 'sessionSource', 'sessionMedium', 'sessionCampaignName', 'sessionManualAdContent'];
-  const [ses, ev] = await Promise.all([rep(dims, desde, hasta, ['sessions', 'userEngagementDuration', 'engagedSessions']), rep([...dims, 'eventName'], desde, hasta, ['eventCount'])]);
+  const [ses, ev] = await Promise.all([rep(dims, desde, hasta, ['sessions', 'userEngagementDuration', 'engagedSessions']), rep([...dims, 'eventName'], desde, hasta, ['eventCount', 'sessions'])]);
   // Retención (pedido de Sebastian 16-dic): segundos de interacción por visita, sin Audience Network (source "an", apagado el 15-dic)
   const vacio = () => ({ visitas: 0, producto: 0, carrito: 0, pago: 0, comprasGA: 0, visRet: 0, seg: 0, interac: 0, interes: 0, toco: 0 });
   const out = { total: vacio(), dias: {}, campanas: {}, anuncios: {}, campDias: {} };
@@ -105,7 +105,7 @@ async function webMeta(desde, hasta) {
     sumar(d, 'visitas', m[0]);
     if (!/^an$/i.test(d[1])) { sumar(d, 'visRet', m[0]); sumar(d, 'seg', m[1]); sumar(d, 'interac', m[2]); }
   }
-  for (const { d, m } of ev) if (EVENTOS[d[5]] && esMeta(d[1], d[2]) && !(/^pas_/.test(d[5]) && /^an$/i.test(d[1]))) sumar(d, EVENTOS[d[5]], m[0]);
+  for (const { d, m } of ev) if (EVENTOS[d[5]] && esMeta(d[1], d[2]) && !(/^pas_/.test(d[5]) && /^an$/i.test(d[1]))) sumar(d, EVENTOS[d[5]], /^pas_/.test(d[5]) ? m[1] : m[0]); // pas_*: visitas con el evento, no veces (quien reabre el anuncio en Instagram lo manda otra vez)
   return out;
 }
 

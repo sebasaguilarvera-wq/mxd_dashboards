@@ -1,5 +1,5 @@
 // Bloque "¿Qué anuncio es bueno?" de /meta y /anuncios?ver=sesiones: 10 personitas por anuncio según lo que hizo la gente en la tienda.
-// En vivo: eventos pas_interes (10 s mirando, o tocó) y pas_toco (tocó algo; desde el 23-dic 16:50 sin contar el aviso del correo) que la tienda manda a Google Analytics (snippets/pas-clarity.liquid).
+// En vivo: eventos pas_interes (10 s mirando, o tocó) y pas_toco (tocó algo; desde el 23-dic 16:30 sin contar el aviso del correo) que la tienda manda a Google Analytics (snippets/pas-clarity.liquid).
 // Antes de eso: foto fija de Clarity (assets/anuncio_bueno.json). Resultado: se lee de las personitas pintadas; menos de MIN visitas no alcanza para decidir.
 window.AnuncioBueno = (() => {
   const MIN = 20, VER = 5, BUENO = 4, REGULAR = 2;
@@ -74,7 +74,7 @@ window.AnuncioBueno = (() => {
     el.innerHTML = `<h2>¿Qué anuncio es bueno? El que tiene más azul oscuro</h2><p class="sub">${periodo}</p>` +
       (hayVivo ? `<div class="ab-per"><button type="button" data-m="vivo" aria-pressed="${m === 'vivo'}">En vivo, desde el ${fecha(ini)}</button><button type="button" data-m="clarity" aria-pressed="${m === 'clarity'}">Del ${fecha(cl.desde)} al ${fecha(cl.hasta)}</button></div>` : '<div style="height:12px"></div>') +
       `<div class="ab-k"><div>${per('fue')}<span><b>Se fue rápido</b>La página abrió; salió antes de 10 segundos sin tocar</span></div><div>${per('miro')}<span><b>Se quedó mirando</b>10 segundos o más, sin tocar</span></div><div>${per('toco')}<span><b>Tocó algo</b>Una foto, una talla o un botón, sin importar los segundos</span></div><div>${per('compro')}<span><b>Compró</b>Pedido en la tienda que llegó por ese anuncio</span></div></div>${cuerpo}` +
-      `<p class="ab-x" style="margin-top:18px"><b>Bueno:</b> ${BUENO} o más de cada 10 tocan algo o compran. <b>Regular:</b> 2 o 3. <b>Flojo:</b> menos de 2. <b>Aún poca gente:</b> menos de ${MIN} visitas, no alcanza para decidir.</p><p class="ab-x">Compara cada anuncio con los de su marca: los de Classic World llevan a una lista de juguetes, donde hay que tocar para ver uno, y los de Samsara y Cocoon llevan directo al producto.</p><p class="ab-x"><b>Ojo:</b> hasta el 23 de diciembre a las 4:50 p. m., cerrar el aviso del correo también contaba como tocar, así que los toques de antes salen de más, sobre todo en Classic World.</p>`;
+      `<p class="ab-x" style="margin-top:18px"><b>Bueno:</b> ${BUENO} o más de cada 10 tocan algo o compran. <b>Regular:</b> 2 o 3. <b>Flojo:</b> menos de 2. <b>Aún poca gente:</b> menos de ${MIN} visitas, no alcanza para decidir.</p><p class="ab-x">Compara cada anuncio con los de su marca: los de Classic World llevan a una lista de juguetes, donde hay que tocar para ver uno, y los de Samsara y Cocoon llevan directo al producto.</p><p class="ab-x"><b>Ojo:</b> hasta el 23 de diciembre a las 4:30 p. m., cerrar el aviso del correo también contaba como tocar, así que los toques de antes salen de más, sobre todo en Classic World.</p>`;
     el.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { modo = b.dataset.m; pintar(...ult); }; });
   }
   return { pintar, diez, resultado };

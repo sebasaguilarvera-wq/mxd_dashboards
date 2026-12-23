@@ -5,11 +5,11 @@ Tableros de MXD en un solo sitio, desplegado en Vercel.
 | Ruta | Tablero | Datos |
 |---|---|---|
 | `/resumen` | Ganancia por canal y semana (Saga CW, Saga Samsara/Cocoon, web por Meta, Google y otros) | `/api/meta` + `/api/saga`; costos en `assets/costos_cw.js` y `assets/costos_angeltex.js`, delivery y Falabella Media en `assets/saga_cargos.js`, reglas en `assets/margen.js` |
-| `/saga-cw` | Saga Falabella · Classic World | En vivo vía `/api/saga?m=cw` (caché 15 min); costos fijos en la página |
-| `/saga-angeltex` | Saga Falabella · Angeltex | En vivo vía `/api/saga?m=angeltex`; costos y campaña fijos en la página |
-| `/web` | Web y Google (Shopify + GA4) | En vivo vía `/api/web` (caché 15 min); ventas por canal según el recorrido del pedido en Shopify (`api/_pedidos.js`) |
+| `/falabella` | Falabella (Classic World, Samsara y Cocoon) con marca arriba: cuánto nos dejó, venta por venta, pauta y qué hacer. `/saga-cw`, `/saga-angeltex` y `/saga-pauta` redirigen aquí | `/api/falabella` y `/api/saga`; reglas de margen en `assets/margen.js` |
+| `/organico` | SEO web · Google gratis y Shopping, con filtro de marca (`?marca=`) | `/api/organico` (Search Console + GA4) y `/api/shopping` (Merchant Center); marca de cada página en `api/_marcas.js` |
+| `/web` | SEO web · Ventas de la web (Shopify + GA4), con el mismo filtro de marca | En vivo vía `/api/web` (caché 15 min); ventas por canal según el recorrido del pedido en Shopify (`api/_pedidos.js`) |
 | `/pauta` | Pauta en prueba (semáforo por campaña) | `/api/saga?m=angeltex` + `/api/pauta` (Shopify con origen, visitas de Meta en GA4, gasto de Meta si hay token); fechas y presupuestos en `assets/pauta_config.js` |
-| `/meta` | Meta Ads para ventas (orden del tablero de leads): KPIs de plata y de Meta, inversión por campaña y objetivo, embudo píxel → Shopify, campañas con anuncios, evolución diaria, top anuncios, evolutivo mensual | `/api/meta_panel?desde=| `/meta` | Meta Ads: gasto, ventas web por anuncio (UTM), costo por venta y semáforo | `/api/meta` (Graph API si hay token + Shopify + GA4); reglas en `assets/pauta_config.js` |hasta=` (Graph API si hay token + Shopify + GA4); reglas en `assets/pauta_config.js` |
+| `/meta` | Meta Ads para ventas: KPIs, ¿Qué anuncio es bueno?, inversión por campaña, embudo píxel → Shopify, anuncios del período, evolución diaria y mensual | `/api/meta_panel?desde=&hasta=` (Graph API si hay token + Shopify + GA4); reglas en `assets/pauta_config.js`; textos y fotos por anuncio en `assets/anuncio_bueno.json` |
 
 ## Variables de entorno en Vercel
 

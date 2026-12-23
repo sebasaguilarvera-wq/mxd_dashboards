@@ -32,7 +32,7 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
   } catch (e) {
     out.error = e.message;
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', 's-maxage=120'); // si Meta frena por límite de consultas, no insistir en cada visita
   }
   res.status(200).json(out);
 }

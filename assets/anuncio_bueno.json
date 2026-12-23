@@ -200,6 +200,14 @@
    "codigo": "C10",
    "nombre": "Video 7 juguetes"
   },
+  "cw_video_caja_dscto20_colab": {
+   "codigo": "C11",
+   "nombre": "Video caja registradora"
+  },
+  "cw_video_frutas_dscto20_colab": {
+   "codigo": "C12",
+   "nombre": "Video frutas para cortar"
+  },
   "imagen-pasillo-primertrabajo-etapa-c3c": {
    "codigo": "O1",
    "nombre": "Primer trabajo etapa (C3c)"

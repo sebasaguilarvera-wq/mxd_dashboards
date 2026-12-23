@@ -66,6 +66,7 @@
 .ord select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 8px}
 .obj{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;color:#fff}
 .meta-vs{font-size:11px;color:var(--muted)}
+.meta-vs.nt{color:#c98a1e;white-space:normal;width:92px;margin-left:auto;line-height:1.25}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .ad-c{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);display:grid}
 .ad-c .img{aspect-ratio:1.6;background:var(--acc-soft) center/cover no-repeat;position:relative}
@@ -436,7 +437,7 @@ function pintar() {
     const celda = (r, k) => {
       const v = r[k], on = ao.k === k;
       const nt = k === 'q' && r.a.nombre ? (window.NOTAS_META || []).find((x) => norm(x.anuncio) === norm(r.a.nombre)) : null;
-      let t = k === 'q' ? `${r.q}<div class="meta-vs">Meta: ${N(r.a.compras)}</div>${nt && r.a.compras ? `<div class="meta-vs" style="color:#c98a1e" title="${esc(nt.detalle)}">${nt.compras ? Math.min(nt.compras, r.a.compras) + ' ' : ''}${esc(nt.nota)}</div>` : ''}` : v == null || !isFinite(v) ? '—' : F[k](v);
+      let t = k === 'q' ? `${r.q}<div class="meta-vs">Meta: ${N(r.a.compras)}</div>${nt && r.a.compras ? `<div class="meta-vs nt" title="${esc(nt.detalle)}">${nt.compras ? Math.min(nt.compras, r.a.compras) + ' ' : ''}${esc(nt.nota)}</div>` : ''}` : v == null || !isFinite(v) ? '—' : F[k](v);
       if (k === 'mg') t = `<span style="color:${v < 0 ? 'var(--bad)' : 'var(--acc)'}">${t}</span>`;
       const bar = on && typeof v === 'number' && isFinite(v) && k !== 'nombre' ? `<span class="bar"><i style="width:${Math.abs(v) / mx * 100}%"></i></span>` : '';
       return `<td class="n${on ? ' on' : ''}">${t}${bar}</td>`;

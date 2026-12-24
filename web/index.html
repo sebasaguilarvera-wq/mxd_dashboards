@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ventas de la web · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/seo_web.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/margen.js"></script><style>
+<title>Ventas de la web · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/seo_web.js"></script><script src="/assets/razones.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/margen.js"></script><style>
 @keyframes mxdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .wrap>*{animation:mxdIn .35s ease both}
 </style><style>
@@ -195,6 +195,7 @@ function pintar() {
     dias.forEach((x, i) => { const t = new Date(x.dia + 'T12:00:00Z').toLocaleDateString('es-PE', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }) + '|' + ['Sesiones (Shopify)\t' + (x.sesionesShop ?? '—'), 'Sesiones (Google Analytics)\t' + x.sesionesGA, 'Pedidos\t' + (vd[x.dia]?.n || 0), 'Venta\t' + S(vd[x.dia]?.v || 0)].join('\n');
       svg += `<rect class="mxd-hit" x="${P.l + i * bw}" y="${P.t - 14}" width="${bw}" height="${alto + 14}" data-tip="${esc(t)}"/>`; });
     el.innerHTML = svg + '</svg>';
+    Razones.rayar('chart', ['web', 'organico'], dias.map((x) => x.dia), (i) => P.l + i * bw, P.t, base);
   })();
 
   // Canales y campañas (Google Analytics) con definiciones

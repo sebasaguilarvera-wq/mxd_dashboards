@@ -449,6 +449,19 @@
    "titulo": "Ficha de packs: fotos por color y compra sin bajar la página (24-dic, 9:30)",
    "detalle": "El Kit y el Pack Oficina muestran arriba el pack en cada color, y en celular el botón rojo abre tallas y pago ahí mismo (también en las prendas sueltas). Antes, en 7 días, solo 43 de 166 visitas del Kit bajaban hasta cerca de \"Comprar ahora\" y nadie tocó comprar. Comparar toques en comprar y carritos antes y después de esta fecha.",
    "fuente": "Hilo del dashboard, Clarity 17 al 23-dic"
+  },
+  {
+   "id": "org-textos-google-24dic",
+   "fecha": "2026-12-24",
+   "arreglo": "2026-12-24",
+   "areas": [
+    "organico",
+    "web"
+   ],
+   "estado": "hito",
+   "titulo": "Textos nuevos para Google en ALLPOWERS, Samsara, Cocoon, Intibon Niñas y 5 listas",
+   "detalle": "7 fichas ALLPOWERS y la lista Energía portátil (10:00); 9 fichas de Samsara y Cocoon y el jabón Intibon Niñas (10:05); 5 listas con preguntas y enlaces al pie (10:10). Comparar clics y puesto antes y después de esta fecha.",
+   "fuente": "Hilo del plan orgánico"
   }
  ]
 }

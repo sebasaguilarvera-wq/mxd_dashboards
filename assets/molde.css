@@ -7,7 +7,7 @@
 .piso-t::before{content:attr(data-n);flex:none;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font:700 14px/26px var(--sans,system-ui);text-align:center}
 .resp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:center}
 .resp-v{font:700 clamp(44px,7vw,68px)/1 var(--sans,system-ui);letter-spacing:-.03em;color:var(--muted)}
-.resp-v.ok{color:var(--ok)}.resp-v.bad{color:var(--bad)}
+.resp-v.ok{color:var(--ok,#2c8a63)}.resp-v.bad{color:var(--bad)}
 .resp h2{margin:0 0 4px}.resp-f{font-size:clamp(16px,2.1vw,20px);line-height:1.35;margin:0;font-weight:500;text-wrap:balance}
 .resp .sub2{margin:6px 0 0;font-size:14px;color:var(--muted)}
 @media(max-width:560px){.resp{grid-template-columns:1fr}}
@@ -34,3 +34,6 @@
 .det-in{display:grid;gap:16px;padding:16px}
 .mas{font:inherit;font-size:13px;font-weight:600;margin-top:10px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:99px;padding:6px 14px;cursor:pointer}
 .mas:hover{border-color:var(--acc)}
+/* Páginas de fondo claro (Meta): la raya de cambios va oscura */
+.claro{--raya:#4a3fa8;--raya-t:#fff}
+.piso-kp .kp{margin:0}

@@ -120,12 +120,16 @@ code{font-size:12px;background:var(--acc-soft);padding:2px 5px;border-radius:4px
 .sub-tabs a:hover{border-color:#1877f2}
 .sub-tabs a[aria-current]{background:#1877f2;border-color:#1877f2;color:#fff;font-weight:600}
 html:not(.anun) :is(.sub-tabs,.v-anun),html.anun .v-meta,html.anun .wrap>section:not(.bar-f,#ab,#s-ads),html.anun:not(.ses) #ab,html.anun.ses :is(#s-ads,#l-obj){display:none}
+html.anun .det,html.anun .piso>h2::before,html.anun #ads-mas{display:none}
+html:not(.anun) #s-ads:not(.todo) #t-ads tr:nth-child(n+10):not(.tot){display:none}
+.det-in>section{margin:0}
+.bar-f .rap{display:flex;gap:6px;flex-wrap:wrap}.bar-f .rap button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:99px;padding:5px 11px;cursor:pointer;font-weight:500}
 </style><script>
 const ANUN = /^\/anuncios\/?$/.test(location.pathname);
 const verTab = () => document.documentElement.classList.toggle('ses', ANUN && new URLSearchParams(location.search).get('ver') === 'sesiones');
 if (ANUN) { document.documentElement.classList.add('anun'); document.title = 'Anuncios · MXD'; verTab(); }
-</script><link rel="stylesheet" href="/assets/anuncio_bueno.css"><script src="/assets/anuncio_bueno.js"></script></head>
-<body>
+</script><link rel="stylesheet" href="/assets/molde.css"><script src="/assets/razones.js"></script><link rel="stylesheet" href="/assets/anuncio_bueno.css"><script src="/assets/anuncio_bueno.js"></script></head>
+<body class="claro">
 <nav class="mxd-nav"><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen">Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex">Saga Angeltex</a><a href="/saga-pauta">Saga pauta y orgánico</a><a href="/web">Web y Google</a><a href="/organico">Posicionamiento orgánico</a><a href="/meta" aria-current=page>Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st"></span><button type="button" class="nav-btn" onclick="cargar(true)" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav><script src="/assets/nav.js"></script>
 <nav class="sub-tabs" aria-label="Anuncios"><a href="/anuncios">Anuncios del período</a><a href="/anuncios?ver=sesiones">Análisis de sesiones</a></nav>
 <div class="wrap">
@@ -142,6 +146,7 @@ if (ANUN) { document.documentElement.classList.add('anun'); document.title = 'An
     <label>Marca<select id="f-marca"><option value="">Todas</option></select></label>
     <label id="l-obj">Objetivo<select id="f-obj"><option value="">Todos</option></select></label>
     <button type="button" onclick="cargar()">Consultar</button>
+    <span class="rap"><button type="button" data-r="7">Últimos 7 días</button><button type="button" data-r="28">Últimos 28 días</button><button type="button" data-r="mes">Este mes</button></span>
     <span class="rango" id="rango"></span>
   </section>
 
@@ -150,36 +155,23 @@ if (ANUN) { document.documentElement.classList.add('anun'); document.title = 'An
     Las ventas que llegan por Meta ya se ven. El gasto, el embudo y los anuncios aparecen cuando estén en Vercel <code>META_ACCESS_TOKEN</code> (token de usuario del sistema con <code>ads_read</code>) y <code>META_AD_ACCOUNT_ID</code> = <code>1411544431156016</code>.
   </section>
 
-  <section>
-    <div class="grupo">Plata: lo que entra y lo que sale</div>
-    <div class="kp" id="k1"></div>
-    <div class="grupo">Meta: cómo se mueven los anuncios</div>
-    <div class="kp" id="k2"></div>
+  <section class="panel resp" id="resp" aria-live="polite"></section>
+  <section class="piso-kp"><h2 class="piso-t" data-n="2">Los 4 números</h2><div class="kp" id="kp4"></div></section>
+  <section class="panel piso">
+    <h2 data-n="3">¿Qué pasó en el tiempo?</h2>
+    <p class="sub" style="margin:-4px 0 8px">Día por día, con una raya numerada cuando cambiamos algo. Elige qué ver: las cantidades van en el eje de la izquierda y la inversión (S/) en el de la derecha.</p>
+    <div class="chips" id="chips"></div>
+    <div id="g-dia"></div>
   </section>
-
-  <section class="panel" id="ab" hidden></section>
-
-  <section class="dos">
-    <div class="panel"><h2>Inversión por campaña</h2><p class="sub" style="margin:-4px 0 10px">Top 10 por gasto. La raya verde marca lo vendido en Shopify por esa campaña.</p><div class="hb" id="g-camp"></div></div>
-    <div class="panel"><h2>Distribución por objetivo</h2><p class="sub" style="margin:-4px 0 10px">% de la inversión por tipo de campaña</p><div id="g-obj"></div></div>
-  </section>
-
-  <section class="panel">
-    <h2>Embudo: del anuncio a la venta</h2>
-    <p class="sub" style="margin:-4px 0 6px">Embudo mixto: cada paso sale de quien lo mide mejor. Con el % que pasa al siguiente.</p>
+  <section class="panel piso">
+    <h2 data-n="4">¿Dónde se pierde la gente?</h2>
+    <p class="sub" style="margin:-4px 0 6px">Del anuncio a la venta. Cada paso sale de quien lo mide mejor. Con el % que pasa al siguiente.</p>
     <div class="leg-w"><span><i style="background:#1877f2"></i>Meta (impresiones y clics)</span><span><i style="background:#c98a1e"></i>Web: Google Analytics con el UTM de Meta</span><span><i style="background:var(--acc)"></i>Shopify (venta real)</span></div>
     <div class="fun" id="g-fun"></div>
   </section>
-
-  <section class="panel">
-    <h2>Campañas del período</h2>
-    <div class="reglas" id="reglas"></div>
-    <table id="t-camp"></table>
-    <p class="sub" style="margin:8px 0 0">Toca ▸ para ver los anuncios de cada campaña. Toca un título para ordenar. <b>Ventas</b> = pedidos reales de Shopify con el UTM del anuncio; debajo, en gris, lo que dice Meta.</p>
-  </section>
-
+  <section class="panel piso" id="ab" hidden></section>
   <section class="panel" id="s-ads">
-    <h2>Anuncios del período</h2>
+    <h2>Todos los números de cada anuncio</h2>
     <p class="sub" style="margin:-4px 0 10px">Todos los anuncios, ordenados por el KPI que elijas. La barrita azul compara los anuncios en ese KPI.</p>
     <div class="ord">
       <label>Ordenar por<select id="a-ord"></select></label>
@@ -189,30 +181,42 @@ if (ANUN) { document.documentElement.classList.add('anun'); document.title = 'An
       <span class="est-at" id="est-at"></span>
     </div>
     <div class="tw"><table id="t-ads"></table></div>
+    <button type="button" class="mas" id="ads-mas" onclick="this.textContent = $('s-ads').classList.toggle('todo') ? 'Ver solo los primeros' : 'Ver todos los anuncios'">Ver todos los anuncios</button>
     <p class="sub" style="margin:8px 0 0">También puedes tocar un título para ordenar. <b>Clics</b> y <b>CTR</b> son de Meta; <b>Visitas</b> y <b>Carrito</b> son de la web (Google Analytics con el UTM del anuncio); <b>Días activo</b> = días y horas desde que se creó el anuncio (si está pausado, hasta que se pausó); cada anuncio junta su conjunto viejo y el nuevo <i>_CLIENTES</i> del mismo pack; en los <i>_CLIENTES</i>, “Meta” cuenta solo compras de clientes (sin trabajadores); <b>Retención</b> = segundos promedio que la visita interactúa con la web (sin Audience Network; “—” si hay menos de 5 visitas); <b>Ventas</b> son pedidos reales de Shopify, debajo en gris lo que dice Meta.</p>
   </section>
-
-  <section class="panel">
-    <h2>Evolución diaria</h2>
-    <p class="sub" style="margin:-4px 0 8px">Elige qué ver. Las cantidades van en el eje de la izquierda y la inversión (S/) en el de la derecha.</p>
-    <div class="chips" id="chips"></div>
-    <div id="g-dia"></div>
+  <section class="panel piso">
+    <h2 data-n="6">¿Qué hacer?</h2>
+    <ul class="hacer" id="hacer"></ul>
   </section>
-
+  <details class="det"><summary>Detalle <small>Todos los números, campañas, mejores anuncios, meses y pedidos</small></summary><div class="det-in">
+  <section id="s-kpis">
+    <div class="grupo">Plata: lo que entra y lo que sale</div>
+    <div class="kp" id="k1"></div>
+    <div class="grupo">Meta: cómo se mueven los anuncios</div>
+    <div class="kp" id="k2"></div>
+  </section>
+  <section class="dos">
+    <div class="panel"><h2>Inversión por campaña</h2><p class="sub" style="margin:-4px 0 10px">Top 10 por gasto. La raya verde marca lo vendido en Shopify por esa campaña.</p><div class="hb" id="g-camp"></div></div>
+    <div class="panel"><h2>Distribución por objetivo</h2><p class="sub" style="margin:-4px 0 10px">% de la inversión por tipo de campaña</p><div id="g-obj"></div></div>
+  </section>
+  <section class="panel">
+    <h2>Campañas del período</h2>
+    <div class="reglas" id="reglas"></div>
+    <table id="t-camp"></table>
+    <p class="sub" style="margin:8px 0 0">Toca ▸ para ver los anuncios de cada campaña. Toca un título para ordenar. <b>Ventas</b> = pedidos reales de Shopify con el UTM del anuncio; debajo, en gris, lo que dice Meta.</p>
+  </section>
   <section class="panel">
     <h2>Top anuncios por ventas</h2>
     <p class="sub" style="margin:-4px 0 12px">Para decidir qué creativo replicar y cuál pausar.</p>
     <div class="con"><h3 id="h-con">Anuncios con ventas</h3><div class="cards" id="c-con"></div></div>
     <div class="sin" style="margin-top:18px"><h3 id="h-sin">Anuncios sin ventas · candidatos a pausar o reemplazar</h3><div class="cards" id="c-sin"></div></div>
   </section>
-
   <section class="panel">
     <h2>Evolutivo mensual</h2>
     <p class="sub" style="margin:-4px 0 12px">Últimos 6 meses, sin importar las fechas del filtro (sí respeta Marca y Objetivo).</p>
     <div class="minis" id="g-mes"></div>
     <table id="t-mes"></table>
   </section>
-
   <section class="panel">
     <h2>Pedidos que llegaron por Meta</h2>
     <table id="t-ped"></table>
@@ -222,6 +226,7 @@ if (ANUN) { document.documentElement.classList.add('anun'); document.title = 'An
       <li>Margen de contribución = venta sin IGV − costo del producto − Mercado Pago 2% − envío gratis (S/ 10 desde S/ 150) − inversión en Meta.</li>
     </ul>
   </section>
+  </div></details>
 </div>
 <script>
 const S = (n, d = 0) => (n < 0 ? '−S/ ' : 'S/ ') + Math.abs(n).toLocaleString('es-PE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -270,6 +275,7 @@ function semaforo(g, v, estado) {
 const hoyLima = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10);
 $('f-hasta').value = hoyLima; $('f-desde').value = new Date(Date.parse(hoyLima) - 27 * 864e5).toISOString().slice(0, 10);
 let D = null;
+document.querySelectorAll('.bar-f .rap button').forEach((b) => b.onclick = () => { $('f-hasta').value = hoyLima; $('f-desde').value = b.dataset.r === 'mes' ? hoyLima.slice(0, 8) + '01' : new Date(Date.parse(hoyLima) - (b.dataset.r - 1) * 864e5).toISOString().slice(0, 10); cargar(); });
 // Notas por anuncio que mandan los hilos (assets/razones.json, entradas con "anuncio"): ej. compra que Meta se atribuye pero es de un trabajador
 fetch('/assets/razones.json?v=' + Math.floor(Date.now() / 6e5)).then((r) => r.json()).then((j) => { window.NOTAS_META = (j.razones || []).filter((x) => x.anuncio && x.nota); D && pintar(); }).catch(() => {});
 
@@ -316,7 +322,7 @@ function pintar() {
   horaEstado();
 
   // Pedidos del rango con su margen y cruce con anuncios / campañas (por UTM: nombre o id)
-  const ped = d.pedidos.filter((o) => o.f >= d.desde && o.f <= d.hasta).map((o) => ({ ...o, m: MARGEN.web(o) }));
+  const ped = d.pedidos.filter((o) => o.f >= d.desde && o.f <= d.hasta && !o.trab).map((o) => ({ ...o, m: MARGEN.web(o) }));
   const camps = (m?.campanas || []).filter(pasa).map((c) => ({ ...c, estado: EST?.campanas?.[c.id], ped: [], ads: [] }));
   // 17-dic: cada anuncio vive en el conjunto viejo y en el nuevo *_CLIENTES del mismo pack (mismo nombre y UTM) → se juntan en una fila por pack
   const pack = (c) => String(c || '').replace(/_CLIENTES$/i, '');
@@ -366,6 +372,7 @@ function pintar() {
 
   // ¿Qué anuncio es bueno? (assets/anuncio_bueno.js; Sebastian lo aprobó el 22-dic)
   window.AnuncioBueno?.pintar($('ab'), { datos: d, ads, marca, filtroMarca: fM, estTag, fecha, S, esc });
+  $('ab').querySelector('h2')?.setAttribute('data-n', '5');
 
   // Inversión por campaña + objetivo
   const top = [...camps].sort((a, b) => b.gasto - a.gasto).slice(0, 10), mx = Math.max(1, ...top.map((c) => Math.max(c.gasto, sum(c.ped, 'venta'))));
@@ -387,6 +394,31 @@ function pintar() {
   const mf = Math.max(1, ...pasos.map((x) => x[1]));
   $('g-fun').innerHTML = pasos.map(([n, v, c], i) => `<div class="st"><span>${n}</span><div class="b" style="width:${Math.max(4, Math.sqrt(v / mf) * 100)}%;background:${c}">${N(v)}</div><span class="p">${i ? (pasos[i - 1][1] ? P(v / pasos[i - 1][1], 1) + ' del paso anterior' : '—') : ''}</span></div>`).join('') +
     (T ? `<p class="sub" style="margin:6px 0 0">Meta dice ${N(T.compras)} compras; Shopify registra ${pedidos}. Usamos Shopify.</p>` : '');
+
+  // ── Molde de 6 pisos (plan del 24-dic): la respuesta, los 4 números y qué hacer ──
+  (function () {
+    const si = gasto != null && pedidos > 0 && margen >= 0, cls = gasto == null ? '' : si ? 'ok' : 'bad';
+    const frase = gasto == null ? 'Falta conectar la cuenta de Meta para saber cuánto se invirtió.' :
+      `Invertimos ${S(gasto, 2)} en Meta y ${pedidos ? `${pedidos === 1 ? 'llegó 1 venta' : 'llegaron ' + pedidos + ' ventas'} a clientes por ${S(venta)}` : 'todavía no llegó ninguna venta a clientes'}. ${margen < 0 ? 'Perdemos' : 'Nos quedan'} ${S(Math.abs(margen))} después de costos y pauta.`;
+    $('resp').innerHTML = `<div class="resp-v ${cls}">${gasto == null ? '—' : si ? 'Sí' : 'No'}</div><div><h2 class="piso-t" data-n="1">¿La pauta de Meta se paga?</h2><p class="resp-f">${frase}</p><p class="sub2">Del ${fecha(d.desde)} al ${fecha(d.hasta).replace(/\.$/, '')}${fM ? ' · ' + esc(fM) : ''}. Ventas reales de Shopify que llegaron por un anuncio; las compras de trabajadores no cuentan.</p></div>`;
+    $('kp4').innerHTML = [
+      kpi('#1877f2', 'Invertimos', gasto == null ? '—' : S(gasto, 2), T ? `${camps.length} ${camps.length === 1 ? 'campaña' : 'campañas'}` : 'falta conectar Meta', 'Lo gastado en Meta en estas fechas.'),
+      kpi('#c98a1e', 'Visitas a la tienda', N(webF.visitas), T ? `de ${N(T.clics)} clics en el anuncio` : '', 'Visitas que llegaron a pasillo.pe desde un anuncio (Google Analytics con el UTM de Meta).'),
+      kpi('#c98a1e', 'Carritos', N(webF.carrito), webF.visitas ? `${P(webF.carrito / webF.visitas, 1)} de las visitas` : '', 'Visitas de anuncios que pusieron algo en el carrito.'),
+      kpi(pedidos ? 'var(--acc)' : 'var(--bad)', 'Ventas a clientes', N(pedidos), pedidos && gasto != null ? `cada venta costó ${S(gasto / pedidos)}` : gasto ? `${S(gasto, 2)} invertidos sin venta` : '', 'Pedidos reales de Shopify cuya visita vino de un anuncio de Meta. Sin compras de trabajadores.'),
+    ].join('');
+    const dia0 = (iso) => iso ? 'Reportado el ' + new Date(iso + 'T12:00:00Z').toLocaleDateString('es-PE', { timeZone: 'UTC', day: 'numeric', month: 'short' }).replace(/\.$/, '') + '. ' : '';
+    const nom = (t) => esc(String(t || '').replace(/^(IMAGEN|VIDEO)-PASILLO-/i, ''));
+    const TX = { apagar: ['#c4523f', 'Apagar', (a) => a.ped.length ? `Cada venta cuesta ${S(a.gasto / a.ped.length)}, más de ${S(R.cambiar)}.` : `Gastó ${S(a.gasto, 2)} sin ninguna venta (el límite es ${S(R.sinVenta)}).`], mantener: ['#c98a1e', 'Cambiar el anuncio', (a) => `Cada venta cuesta ${S(a.gasto / a.ped.length)}: vende, pero caro.`], subir: ['#2c8a63', 'Subirle 20%', (a) => `Cada venta cuesta ${S(a.gasto / a.ped.length)}, dentro de la meta de ${S(R.subir)}.`] };
+    const ORD = ['apagar', 'mantener', 'subir'];
+    const it = camps.flatMap((c) => c.ads).filter((a) => a.estado === 'ACTIVE').map((a) => [a, semaforo(a.gasto, a.ped.length, a.estado)]).filter(([, k]) => TX[k])
+      .sort((x, y) => ORD.indexOf(x[1]) - ORD.indexOf(y[1]) || y[0].gasto - x[0].gasto).slice(0, 6)
+      .map(([a, k]) => [TX[k][0], `${TX[k][1]}: ${nom(a.nombre)}`, TX[k][2](a) + ' Conjunto ' + esc(a.conjunto || '—') + '.']);
+    const pone = (rz) => { $('hacer').innerHTML = [...it, ...rz].map(([c, t, x]) => `<li style="--c:${c}"><i></i><b>${t}</b><small>${x}</small></li>`).join('') || '<li style="--c:#2c8a63"><i></i><b>Nada urgente en estas fechas</b><small>Ningún anuncio activo pasó los límites de gasto.</small></li>'; };
+    pone([]);
+    const yo = pintar.vez = (pintar.vez || 0) + 1;
+    Razones.lista().then((l) => { if (yo !== pintar.vez) return; pone(l.filter((r) => (r.areas || []).includes('meta') && !r.anuncio && (r.estado === 'frena' || r.estado === 'vigilar')).sort((a, b) => (a.estado === 'frena' ? 0 : 1) - (b.estado === 'frena' ? 0 : 1)).map((r) => [r.estado === 'frena' ? '#c4523f' : '#c98a1e', esc(r.titulo), dia0(r.fecha) + esc(r.detalle || '')])); });
+  })();
 
   // Tabla de campañas (expandible y ordenable)
   $('reglas').innerHTML = [['subir', `costo por venta hasta ${S(R.subir)}`], ['mantener', `${S(R.subir)} a ${S(R.cambiar)}`], ['apagar', `más de ${S(R.cambiar)} o ${S(R.sinVenta)} sin venta`], ['aprende', `menos de ${S(R.sinVenta)} y sin venta`]].map(([k, t]) => `<span>${pill(k)} ${t}</span>`).join('');
@@ -468,9 +500,9 @@ function pintar() {
   const wd = !filtro || !d.web?.campDias ? d.web?.dias || {} : camps.reduce((o, c) => { for (const [f, x] of Object.entries(d.web.campDias[norm(c.nombre)] || {})) { const t = (o[f] ||= {}); ['visitas', 'producto', 'carrito', 'pago'].forEach((k) => (t[k] = (t[k] || 0) + (x[k] || 0))); } return o; }, {});
   enFiltro.forEach((o) => { vd[o.f] = (vd[o.f] || 0) + 1; });
   const SER = [
-    ['producto', 'Product page', '#8a5cd6', (f) => wd[f]?.producto || 0, 'Vio la página de un producto (web, tráfico de Meta)'],
-    ['carrito', 'ATC', '#c98a1e', (f) => wd[f]?.carrito || 0, 'Agregó al carrito'],
-    ['pago', 'Start checkout', '#d6336c', (f) => wd[f]?.pago || 0, 'Inició el pago'],
+    ['producto', 'Vio un producto', '#8a5cd6', (f) => wd[f]?.producto || 0, 'Vio la página de un producto (web, tráfico de Meta)'],
+    ['carrito', 'Carrito', '#c98a1e', (f) => wd[f]?.carrito || 0, 'Agregó al carrito'],
+    ['pago', 'Inició el pago', '#d6336c', (f) => wd[f]?.pago || 0, 'Inició el pago'],
     ['venta', 'Venta', '#0f6b55', (f) => vd[f] || 0, 'Pedidos reales de Shopify por Meta'],
     ['gasto', 'Inversión', '#1877f2', (f) => gd[f]?.gasto || 0, 'Inversión en Meta (S/)'],
   ];
@@ -493,6 +525,7 @@ function pintar() {
     dias.forEach((f, i) => { const lin = SER.map(([k, n, , fn]) => n + '\t' + (k === 'gasto' ? (m ? S(fn(f), 2) : 'sin conectar') : fn(f))); const v = vd[f] || 0, g = gd[f]?.gasto || 0; if (v && m) lin.push('Costo por venta\t' + S(g / v));
       s += `<rect class="mxd-hit" x="${Pd.l + i * bw}" y="${Pd.t}" width="${bw}" height="${alto}" data-tip="${esc(new Date(f + 'T12:00:00Z').toLocaleDateString('es-PE', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }) + '|' + lin.join('\n'))}"/>`; });
     el.innerHTML = s + '</svg>';
+    Razones.rayar('g-dia', ['meta'], dias, (i) => Pd.l + i * bw, Pd.t, base);
   })();
 
   // Top anuncios

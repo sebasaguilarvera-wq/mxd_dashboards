@@ -16,7 +16,7 @@
 .rz-ray{margin-top:12px}.rz-ray h3{font-size:13px;margin:0 0 6px;color:var(--muted);font-weight:600}
 .rz-ray ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px;line-height:1.4}
 .rz-ray li{display:grid;grid-template-columns:20px 1fr;gap:8px}
-.rz-ray i{font-style:normal;font-size:11px;font-weight:700;line-height:18px;width:18px;height:18px;border-radius:50%;text-align:center;background:#e9e6ff;color:#111}
+.rz-ray i{font-style:normal;font-size:11px;font-weight:700;line-height:18px;width:18px;height:18px;border-radius:50%;text-align:center;background:var(--raya,#e9e6ff);color:var(--raya-t,#111)}
 .rz-ray small{color:var(--muted);font-size:12px}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const COL = { frena: '#c4523f', vigilar: '#c98a1e', arreglado: '#2c8a63', hito: '#5d82b0' };
@@ -55,7 +55,7 @@
     // Lo que se cambió hace nada y el gráfico aún no alcanza a mostrar
     const falta = atraso ? fs.filter((f) => f > ult && f <= hoy && Date.parse(hoy) - Date.parse(ult) <= (atraso + 1) * 864e5) : [];
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('pointer-events', 'none');
-    g.innerHTML = dentro.map((f, n) => { const v = x(dias.indexOf(f)); return `<line x1="${v}" x2="${v}" y1="${y1}" y2="${y2}" stroke="#e9e6ff" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${v}" cy="${y1}" r="8" fill="#e9e6ff"/><text x="${v}" y="${y1 + 4}" text-anchor="middle" font-size="11" font-weight="700" style="fill:#111">${n + 1}</text>`; }).join('');
+    g.innerHTML = dentro.map((f, n) => { const v = x(dias.indexOf(f)); return `<line x1="${v}" x2="${v}" y1="${y1}" y2="${y2}" stroke="var(--raya,#e9e6ff)" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${v}" cy="${y1}" r="8" fill="var(--raya,#e9e6ff)"/><text x="${v}" y="${y1 + 4}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--raya-t,#111)">${n + 1}</text>`; }).join('');
     svg.appendChild(g);
     const fila = (f, n) => `<li><i>${n}</i><span><b>${dia(f)}</b> ${porDia[f].map(esc).join(' · ')}${n === '…' ? ` <small>La raya sale cuando Google publique ese día (${atraso} días de atraso).</small>` : ''}</span></li>`;
     let ul = el.querySelector('.rz-ray'); if (ul) ul.remove();

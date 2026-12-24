@@ -244,6 +244,7 @@ function pintarEmbudo() {
     return `<div class="emb-f"><div>${l}${sub ? `<small>${sub}</small>` : ''}</div><div class="emb-b"><i style="width:${w}%;${i === 0 ? 'background:#4a4a55' : i === 5 ? 'background:var(--ok)' : ''}"></i><b>${n == null ? '…' : N(n)}</b>${pct != null ? `<span>${pct && pct < 10 ? pct.toFixed(1) : Math.round(pct)}% del paso anterior</span>` : ''}</div></div>`;
   }).join('') + '<p class="muted" style="font-size:12px;margin:6px 0 0">Apariciones según Google (llegan con 2 días de atraso); lo demás, lo que pasó dentro de la tienda (Google Analytics y Shopify).</p>';
 }
+const dia0 = (iso) => iso ? 'Reportado el ' + new Date(iso + 'T12:00:00Z').toLocaleDateString('es-PE', { timeZone: 'UTC', day: 'numeric', month: 'short' }).replace(/\.$/, '') + '. ' : '';
 async function pintarHacer() {
   const it = [], q = (t) => '«' + esc(t) + '»';
   const cerca = (D.zona || []).filter((x) => x.puesto > 10 && x.puesto <= 20).slice(0, 3);
@@ -253,7 +254,7 @@ async function pintarHacer() {
   const e = D.embudo, v = V && !V.fallo ? ventasGoogle(D.desde, D.hasta) : null;
   if (e && v && e.carrito > 0 && !v.n) it.unshift(['#ff6b6b', `${N(e.carrito)} ${e.carrito === 1 ? 'visita de Google puso' : 'visitas de Google pusieron'} algo en el carrito y nadie compró`, 'Revisar precio contra la competencia, costo de envío y stock de esos productos.']);
   const rz = (await Razones.lista()).filter((r) => (r.areas || []).includes('organico') && (r.estado === 'frena' || r.estado === 'vigilar'));
-  rz.sort((a, b) => (a.estado === 'frena' ? 0 : 1) - (b.estado === 'frena' ? 0 : 1)).forEach((r) => it.push([r.estado === 'frena' ? '#ff6b6b' : '#f5c84c', esc(r.titulo), esc(r.detalle || '')]));
+  rz.sort((a, b) => (a.estado === 'frena' ? 0 : 1) - (b.estado === 'frena' ? 0 : 1)).forEach((r) => it.push([r.estado === 'frena' ? '#ff6b6b' : '#f5c84c', esc(r.titulo), dia0(r.fecha) + esc(r.detalle || '')]));
   $('hacer').innerHTML = it.length ? it.map(([c, t, d]) => `<li style="--c:${c}"><i></i><b>${t}</b><small>${d}</small></li>`).join('') : '<li style="--c:#3ccf7a"><i></i><b>Nada urgente en estas fechas</b></li>';
 }
 

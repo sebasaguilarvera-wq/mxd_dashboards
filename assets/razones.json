@@ -372,15 +372,15 @@
   },
   {
    "id": "fal-atribucion",
-   "fecha": "2026-12-15",
+   "fecha": "2026-12-24",
    "areas": [
     "falabella",
     "pauta"
    ],
    "estado": "hito",
-   "titulo": "Regla nueva: toda venta de un juguete en pauta cuenta para la campaña",
-   "detalle": "Aunque Falabella Media no la atribuya (la Guitarra del 14-dic no la atribuyó). Con eso el ROAS del 9 al 15-dic es 11.5.",
-   "fuente": "ULTIMATE SEO FALABELLA"
+   "titulo": "Regla nueva: solo es venta de la pauta la que atribuye Falabella",
+   "detalle": "Decisión de Sebastian del 24-dic. Reemplaza la regla del 15-dic, que contaba toda venta de un juguete en pauta.",
+   "fuente": "Hilo del plan orgánico"
   },
   {
    "id": "web-ficha-nueva-packs",

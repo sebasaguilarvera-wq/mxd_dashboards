@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Falabella · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/saga_cargos.js"></script><script src="/assets/falabella_media.js"></script><script src="/assets/margen.js"></script><script src="/assets/razones.js"></script>
+<title>Falabella · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><link rel="stylesheet" href="/assets/molde.css"><script src="/assets/tip.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/saga_cargos.js"></script><script src="/assets/falabella_media.js"></script><script src="/assets/margen.js"></script><script src="/assets/razones.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap"><link rel="stylesheet" href="/assets/tema_saga.css"><style>
 /* Barra clara = venta · oscura = lo que nos queda. Verde en pauta, gris sin pauta, rojo pierde, amarillo la cuenta final (estilo elegido por Sebastian el 22-dic). */
 :root{--pa:#1f6f4a;--pa2:#b7dcc8;--sp:#4f5b69;--sp2:#d5dae0;--pi:#c0392b;--pi2:#f2c4bd;--fc:#e0e1dc;--fin:#d4a017}
@@ -79,7 +79,7 @@ details.panel[open] summary{margin-bottom:14px}
   .fechas label{flex:1 1 40%}.fechas input{flex:1;min-width:0}
 }
 </style></head>
-<body>
+<body class="claro">
 <nav class="mxd-nav"><span class="nav-brand"><b>✳</b>MXD</span><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen">Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex" aria-current=page>Saga Angeltex</a><a href="/saga-pauta">Saga pauta y orgánico</a><a href="/web">Web y Google</a><a href="/organico">Posicionamiento orgánico</a><a href="/meta">Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st" id="nav-st">Cargando…</span><button type="button" class="nav-btn" onclick="location.search='?t='+Date.now()" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav><script src="/assets/nav.js"></script>
 <div class="wrap">
   <div class="marcas" id="marcas" role="group" aria-label="Marca"></div>
@@ -94,10 +94,16 @@ details.panel[open] summary{margin-bottom:14px}
   </div>
   <div id="carg" class="carg">Cargando las ventas de Falabella…</div>
   <div id="cuerpo" hidden style="display:grid;gap:20px">
-    <section class="panel" id="b1"></section>
-    <section class="panel" id="b2"></section>
-    <section class="panel" id="b3"></section>
-    <section class="panel" id="b4"></section>
+    <section class="panel piso" id="b1"></section>
+    <section class="piso-kp"><h2 class="piso-t" data-n="2">Los 4 números</h2><div class="kpis" id="bk"></div></section>
+    <section class="panel piso" id="bd">
+      <h2 data-n="3">¿Qué pasó en el tiempo? <span class="seg" role="group" aria-label="Cómo ver el gráfico"><button type="button" data-modo="dia" aria-pressed="true">Por día</button><button type="button" data-modo="acum" aria-pressed="false">Acumulado</button></span></h2>
+      <p class="sub" id="bd-nota"></p>
+      <div id="g-fd"></div>
+    </section>
+    <section class="panel piso" id="b3"></section>
+    <section class="panel piso" id="b2"></section>
+    <section class="panel piso" id="b4"></section>
     <details class="panel"><summary>¿Por qué puede estar pasando?</summary><div id="razones"></div></details>
     <div class="masdet"><span>Más detalle:</span><a href="/saga-angeltex/diario">Ventas diarias de Samsara y Cocoon</a><a href="/saga-cw/anterior">Ficha por ficha de Classic World</a><a href="/saga-angeltex/anterior">Modelo por modelo de Samsara y Cocoon</a></div>
   </div>
@@ -207,7 +213,51 @@ function pintar() {
   const rng = (x, y) => (x === y ? fecha(x) : x.slice(0, 7) === y.slice(0, 7) ? `${+x.slice(8)} al ${fecha(y)}` : `${fecha(x)} al ${fecha(y)}`);
   const quien = F ? NOM[F] : 'Falabella';
   bloque1(X, P, rng(a, b), rng(pa, pb) + otro(pb), quien); bloque2(X, rng(a, b)); bloque3(X, rng(a, b), b); bloque4();
+  [['b1', 1], ['b3', 4], ['b2', 5], ['b4', 6]].forEach(([id, n]) => $(id).querySelector('h2')?.setAttribute('data-n', n));
+  ULT = { X, P, a, b, pa, pb, rp: rng(pa, pb) + otro(pb) }; numeros(); bloqueDias();
 }
+
+/* Molde de 6 pisos (plan del 24-dic): 2 los 4 números y 3 qué pasó en el tiempo */
+let ULT = null, MODO = 'dia';
+function numeros() {
+  const { X, P, rp } = ULT;
+  const cmp = (x, y, f) => (y ? `${x >= y ? '▲' : '▼'} ${rp}: ${f(y)}` : `${rp}: nada`);
+  const k = (l, v, d, tip, c = '') => `<div class="kpi"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v ${c}">${v}</div><div class="d">${d}</div></div>`;
+  $('bk').innerHTML = [
+    k(X.neto >= 0 ? 'Nos dejó' : 'Perdimos', S(Math.abs(X.neto)), cmp(X.neto, P.neto, (n) => (n >= 0 ? 'nos dejó ' : 'perdimos ') + S(Math.abs(n))), 'Lo que queda para MXD después de lo que cobra Falabella, el costo del producto y la pauta.', X.neto < 0 ? 'rojo' : ''),
+    k('Vendimos', S(X.venta), cmp(X.venta, P.venta, (n) => S(n)), 'Precio de venta de todos los pedidos válidos (sin cancelados ni devueltos).'),
+    k('Ventas', X.vs.length, cmp(X.vs.length, P.vs.length, (n) => n), 'Cantidad de productos vendidos en pedidos válidos.'),
+    k('Gastamos en pauta', S(X.g.total), cmp(X.g.total, P.g.total, (n) => S(n)), 'Lo invertido en Falabella Media en estas fechas, según los reportes cargados.'),
+  ].join('');
+}
+function bloqueDias() {
+  const { X, P, a, b, pa, pb, rp } = ULT, n = dias(a, b), np = dias(pa, pb);
+  document.querySelectorAll('#bd .seg button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.modo === MODO));
+  const por = (Rr, ini, len) => { const o = Array.from({ length: len }, () => ({ v: 0, q: 0, n: 0 })); Rr.vs.forEach((r) => { const i = dias(ini, r.v.f) - 1; if (o[i]) { o[i].v += r.v.p; o[i].q += r.q || 0; o[i].n++; } }); return o; };
+  const cur = por(X, a, n), prev = por(P, pa, np), ds = cur.map((_, i) => suma(a, i));
+  const W = 900, H = 230, Pd = { l: 46, r: 14, t: 18, b: 26 }, alto = H - Pd.t - Pd.b, base = Pd.t + alto, bw = (W - Pd.l - Pd.r) / n, paso = Math.ceil(n / 12);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ventas de Falabella en el tiempo">`;
+  const eje = (max) => { for (let g = 0; g <= 2; g++) { const v = max * g / 2, y = base - alto * g / 2; s += `<line x1="${Pd.l}" x2="${W - Pd.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${Pd.l - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${S(v, 0)}</text>`; } };
+  const fechas = () => ds.forEach((f, i) => { if (i % paso === 0) s += `<text x="${Pd.l + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${fecha(f)}</text>`; });
+  if (MODO === 'dia') {
+    $('bd-nota').textContent = 'Cada día: barra clara, lo que se vendió; barra oscura, lo que nos queda. La raya con número marca algo que cambiamos.';
+    const max = Math.max(1, ...cur.map((d) => d.v)); eje(max); fechas();
+    cur.forEach((d, i) => { const x = Pd.l + i * bw + Math.min(3, bw * 0.15), w = Math.max(1.5, bw - 2 * Math.min(3, bw * 0.15)), h = d.v / max * alto, hq = Math.abs(d.q) / max * alto;
+      if (d.v) s += `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" rx="3" fill="var(--pa2)"/><rect x="${x}" y="${base - Math.min(h, hq)}" width="${w}" height="${Math.min(h, hq)}" rx="3" fill="${d.q < 0 ? 'var(--pi)' : 'var(--pa)'}"/>`;
+      s += `<rect class="mxd-hit" x="${Pd.l + i * bw}" y="${Pd.t}" width="${bw}" height="${alto}" data-tip="${esc(fecha(ds[i]) + '|Ventas\t' + d.n + '\nSe vendió\t' + S(d.v) + '\n' + (d.q < 0 ? 'Perdemos\t' : 'Nos queda\t') + S(Math.abs(d.q)))}"/>`; });
+  } else {
+    $('bd-nota').textContent = `Lo que nos va quedando, sumado día a día (antes de la pauta). Línea verde: estas fechas. Línea gris: ${rp}.`;
+    const ac = (l) => { let t = 0; return l.map((d) => (t += d.q)); }, sc = ac(cur.filter((_, i) => ds[i] <= HOY)), sp = ac(prev);
+    const max = Math.max(1, ...sc, ...sp), min = Math.min(0, ...sc, ...sp), y = (v) => base - (v - min) / (max - min) * alto, x = (i) => Pd.l + i * bw + bw / 2; eje(max); fechas();
+    const linea = (l, col, w) => (l.length ? `<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" points="${l.slice(0, n).map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>` : '');
+    s += linea(sp, '#9aa39d', 2.5) + linea(sc, 'var(--acc)', 3.5);
+    if (sc.length) s += `<circle cx="${x(sc.length - 1)}" cy="${y(sc[sc.length - 1])}" r="5" fill="var(--acc)"/><text x="${Math.min(x(sc.length - 1) + 9, W - 90)}" y="${y(sc[sc.length - 1]) - 8}" font-size="13" font-weight="700" fill="var(--fg)">${S(sc[sc.length - 1])}</text>`;
+    cur.forEach((_, i) => { s += `<rect class="mxd-hit" x="${Pd.l + i * bw}" y="${Pd.t}" width="${bw}" height="${alto}" data-tip="${esc('Día ' + (i + 1) + ' · ' + fecha(ds[i]) + '|Nos va quedando\t' + (i < sc.length ? S(sc[i]) : 'aún no llega') + '\nAntes, al mismo día\t' + (sp[i] != null ? S(sp[i]) : '—'))}"/>`; });
+  }
+  $('g-fd').innerHTML = s + '</svg>';
+  Razones.rayar('g-fd', ['falabella'], ds, (i) => Pd.l + i * bw + (MODO === 'acum' ? bw / 2 : 0), Pd.t, base);
+}
+document.querySelectorAll('#bd .seg button').forEach((x) => x.onclick = () => { MODO = x.dataset.modo; if (ULT) bloqueDias(); });
 
 /* 1. ¿Cuánto nos dejó Falabella? */
 function bloque1(X, P, r, rp, quien) {

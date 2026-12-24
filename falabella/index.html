@@ -262,12 +262,14 @@ function bloque3(X, r, b) {
 
 /* 4. Qué hacer (siempre con lo de hoy, no depende de las fechas) */
 function bloque4() {
-  const act = Object.values(CAMP).filter((c) => c.filas.some((r) => r.sigue) && incl(c.filas[0].m)), ini = act.flatMap((c) => c.filas.map((r) => r.desde)).sort()[0];
+  const act = Object.values(CAMP).filter((c) => c.filas.some((r) => r.sigue) && incl(c.filas[0].m));
+  // Lo que un juguete gastó sin vender se suma en todas las campañas de su marca, no solo en la que está prendida hoy
+  const fam = Object.values(CAMP).filter((c) => act.some((o) => o.filas[0].m === c.filas[0].m)), ini = fam.flatMap((c) => c.filas.map((r) => r.desde)).sort()[0];
   let apagar = [];
   if (act.length) {
     act.forEach((c) => { const u = c.filas.find((r) => r.sigue), otra = act.find((o) => o !== c && o.filas.find((r) => r.sigue).atribuida > 0 && [...o.pids].filter((p) => c.pids.has(p)).length >= 3);
       if (!u.atribuida && otra) apagar.push({ n: 'Campaña ' + u.c, est: 'Apagar', c: 'var(--pi)', o: 9, t: `Gastó ${S(u.gasto)} del ${fecha(u.desde)} al ${fecha(u.hasta)} sin ninguna venta, con los mismos juguetes que la otra campaña.` }); });
-    const g = {}; act.forEach((c) => c.filas.forEach((r) => r.prod.forEach((p) => { (g[p.pid] ||= { n: p.n, g: 0 }).g += p.g; })));
+    const g = {}; fam.forEach((c) => c.filas.forEach((r) => r.prod.forEach((p) => { (g[p.pid] ||= { n: p.n, g: 0 }).g += p.g; })));
     const viva = new Set(act.flatMap((c) => c.filas.filter((r) => r.sigue).flatMap((r) => r.prod.map((p) => p.pid))));
     const vend = new Set(D.ventas.filter((v) => VALIDO(v) && v.f >= ini && enPauta(v)).map((v) => pidDe(v.k)));
     Object.entries(g).forEach(([pid, x]) => {
@@ -283,7 +285,7 @@ function bloque4() {
   D.ventas.filter((v) => VALIDO(v) && incl(v.b) && v.f >= d60).forEach((v) => { (u[v.k] ||= { k: v.k, v, n: 0, p: 0 }).n++; u[v.k].p += v.p; });
   const stock = Object.values(u).map((x) => ({ ...x, f: D.fichas[x.k] })).filter((x) => x.f && x.f.act && x.f.s <= Math.max(2, x.n)).sort((x, y) => (x.f.s > 0) - (y.f.s > 0) || y.n - x.n || y.p - x.p);
   const it = (n, tag, c, t, pct) => `<div class="item"><b>${esc(n)}</b><span class="tag" style="background:${c}">${tag}</span>${pct != null ? `<div class="tope"><i style="width:${Math.min(100, Math.max(2, pct)).toFixed(1)}%;background:${c}"></i></div>` : ''}<p>${esc(t)}</p></div>`;
-  $('b4').innerHTML = `<h2>Qué hacer</h2><p class="sub">Con los datos de hoy</p><div class="dos"><div><h3>Gasta sin vender</h3><p class="sub" style="margin:0 0 10px">${act.length ? `Pauta desde el ${fecha(ini)}. Si la barra se llena, se apaga.` : ''}</p>${apagar.length ? apagar.map((x) => it(x.n, x.est, x.c, x.t, x.pct)).join('') : `<p class="nota">${act.length ? 'Nada por apagar: todo lo que está en pauta vendió.' : 'No hay pauta prendida' + (F ? ' para ' + NOM[F] : '') + '.'}</p>`}</div>` +
+  $('b4').innerHTML = `<h2>Qué hacer</h2><p class="sub">Con los datos de hoy</p><div class="dos"><div><h3>Gasta sin vender</h3><p class="sub" style="margin:0 0 10px">${act.length ? `Suma toda la pauta desde el ${fecha(ini)}. Si la barra se llena, se apaga.` : ''}</p>${apagar.length ? apagar.map((x) => it(x.n, x.est, x.c, x.t, x.pct)).join('') : `<p class="nota">${act.length ? 'Nada por apagar: todo lo que está en pauta vendió.' : 'No hay pauta prendida' + (F ? ' para ' + NOM[F] : '') + '.'}</p>`}</div>` +
     `<div><h3>Se vende y se acaba</h3><p class="sub" style="margin:0 0 10px">Vendió en los últimos 60 días y queda poco en Falabella.</p>${stock.length ? stock.slice(0, 10).map((x) => it(nombre(x.v) + (grupo(x.f.b) === 'ang' ? ' · ' + talla(x.k) : ''), x.f.s ? plu(x.f.s, 'unidad', 'unidades') : 'Agotado', x.f.s ? '#b7791f' : 'var(--pi)', `Vendió ${plu(x.n, 'unidad', 'unidades')} en 60 días por ${S(x.p)}.`)).join('') + (stock.length > 10 ? `<p class="nota">Y ${stock.length - 10} más.</p>` : '') : '<p class="nota">Nada por reponer.</p>'}</div></div>`;
 }
 Razones.pintar('razones', ['falabella']);

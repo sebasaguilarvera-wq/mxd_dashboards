@@ -43,6 +43,12 @@ export function canalDe(cjs) {
   return { canal: 'Directo y otros', origen: 'directo', campana: '', anuncio: '', conjunto: '', entrada: (ult?.landingPage || '').replace(/^https?:\/\/[^/]+/, '').split('?')[0] };
 }
 
+// Compra de trabajador (no cuenta como venta a cliente): cliente con etiqueta trabajador o planilla, correo de la empresa o pago por planilla
+export function esTrabajador(o) {
+  const tags = (o.customer?.tags || []).map((t) => String(t).toLowerCase());
+  return tags.includes('trabajador') || tags.includes('planilla') || /@(tukuy|mxd)\.pe$/i.test(o.email || '') || (o.paymentGatewayNames || []).some((g) => /planilla/i.test(g));
+}
+
 // Pedidos válidos desde una fecha (AAAA-MM-DD): sin cancelados ni pruebas, con canal y líneas
 export async function pedidosWeb(desde) {
   const gql = await shopifyGql();
@@ -50,7 +56,7 @@ export async function pedidosWeb(desde) {
   const crudos = [];
   for (let cur = null; ; ) {
     const d = (await gql(`query($c:String,$q:String){orders(first:100,after:$c,query:$q){pageInfo{hasNextPage endCursor}
-      nodes{name createdAt cancelledAt test currentSubtotalPriceSet{shopMoney{amount}} totalShippingPriceSet{shopMoney{amount}}
+      nodes{name createdAt cancelledAt test email paymentGatewayNames customer{tags} currentSubtotalPriceSet{shopMoney{amount}} totalShippingPriceSet{shopMoney{amount}}
       customerJourneySummary{firstVisit{${visita}} lastVisit{${visita}}}
       lineItems(first:50){nodes{sku title vendor currentQuantity discountedTotalSet{shopMoney{amount}}}}}}}`,
       { c: cur, q: `created_at:>=${desde}` })).orders;
@@ -66,6 +72,7 @@ export async function pedidosWeb(desde) {
       venta: Number(o.currentSubtotalPriceSet.shopMoney.amount),
       envio: Number(o.totalShippingPriceSet?.shopMoney?.amount || 0),
       ...canalDe(o.customerJourneySummary),
+      trab: esTrabajador(o),
       lineas: o.lineItems.nodes.filter((li) => li.currentQuantity > 0).map((li) => ({
         sku: li.sku || '', t: li.title, marca: li.vendor || '', q: li.currentQuantity, v: Number(li.discountedTotalSet.shopMoney.amount),
       })),

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Posicionamiento orgánico · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/seo_web.js"></script><script src="/assets/razones.js"></script><style>
+<title>SEO web · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><link rel="stylesheet" href="/assets/molde.css"><script src="/assets/seo_web.js"></script><script src="/assets/razones.js"></script><style>
 @keyframes mxdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .wrap>*{animation:mxdIn .35s ease both}
 </style><style>
@@ -25,12 +25,12 @@
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap"><link rel="stylesheet" href="/assets/tema_web.css"></head>
 <body>
 <nav class="mxd-nav"><span class="nav-brand"><b>◼</b>MXD</span><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen">Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex">Saga Angeltex</a><a href="/saga-pauta">Saga pauta y orgánico</a><a href="/web">Web y Google</a><a href="/organico" aria-current=page>Posicionamiento orgánico</a><a href="/meta">Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st"></span><button type="button" class="nav-btn" onclick="cargar(true);cargarShopping(true)" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav><script src="/assets/nav.js"></script>
-<div class="sub-tabs"><a data-sub href="/organico" aria-current=page>Google gratis y Shopping</a><a data-sub href="/web">Ventas de la web</a></div>
+<div class="sub-tabs"><a data-sub href="/organico" aria-current=page>Google gratis</a><a data-sub href="/web">Ventas de la web</a></div>
 <div class="wrap">
   <header>
     <div class="eyebrow">SEO web · Google gratis</div>
-    <h1>Posicionamiento orgánico</h1>
-    <p class="lede">Cómo nos encuentra la gente en Google sin pagar, comparado con el periodo anterior del mismo largo. Google entrega estos datos con 2 días de atraso. <span id="gen" class="muted"></span></p>
+    <h1>SEO web</h1>
+    <p class="lede">Cuánta gente nos encuentra en Google sin pagar y qué hace al entrar a la tienda. <span id="gen" class="muted"></span></p>
     <p class="nota-mk" id="nota-mk" hidden></p>
     <p id="err" class="err"></p>
   </header>
@@ -39,23 +39,35 @@
     <label>Hasta<input type="date" id="f-hasta"></label>
     <label>Marca<select id="f-marca"></select></label>
     <button type="button" class="ir" onclick="cargar()">Consultar</button>
-    <div class="rap"><button type="button" data-r="7">Última semana</button><button type="button" data-r="28">Últimos 28 días</button><button type="button" data-r="90">Últimos 3 meses</button></div>
+    <div class="rap"><button type="button" data-r="7">Últimos 7 días</button><button type="button" data-r="28">Últimos 28 días</button><button type="button" data-r="mes">Este mes</button><button type="button" data-r="90">Últimos 3 meses</button></div>
+    <p class="cmp" id="cmp"></p>
   </section>
-  <section><div class="kp" id="kp"></div></section>
-  <section class="panel">
-    <h2>¿Qué escribió la gente y en qué página de Google salimos?</h2>
-    <p class="muted" style="margin:0 0 8px;font-size:13px">Todas las búsquedas que Google deja ver (las muy raras las esconde por privacidad). Página 1 = puestos 1 a 10. <span id="vis-tot"></span></p>
+  <section class="panel resp" id="resp" aria-live="polite"></section>
+  <section class="piso-kp"><h2 class="piso-t" data-n="2">Los 4 números</h2><div class="kp" id="kp"></div></section>
+  <section class="panel piso">
+    <h2 data-n="3">¿Qué pasó en el tiempo? <span class="seg" role="group" aria-label="Cómo ver el gráfico"><button type="button" data-modo="dia" aria-pressed="true">Por día</button><button type="button" data-modo="acum" aria-pressed="false">Acumulado</button></span></h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px" id="dias-nota"></p>
+    <div class="leg-w"><span><i style="background:#2f6bff"></i>Periodo elegido</span><span><i style="background:#6a6a76"></i>Periodo anterior</span><span><i style="background:#e9e6ff;border-radius:50%"></i>Algo que cambiamos</span></div>
+    <div id="chart"></div>
+  </section>
+  <section class="panel piso">
+    <h2 data-n="4">¿Dónde se pierde la gente?</h2>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">De aparecer en Google a comprar, solo con visitas que llegaron sin anuncio. El porcentaje dice cuántos pasan del paso anterior.</p>
+    <div id="emb" class="emb"></div>
+  </section>
+  <section class="panel piso">
+    <h2 data-n="5">¿Qué búsquedas traen gente?</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Lo que la gente escribió en Google cuando aparecimos, ordenado por clics. Página 1 = puestos 1 a 10. Google esconde las búsquedas muy raras. <span id="vis-tot"></span></p>
     <div id="chart-vis"></div>
     <div class="rap" id="vis-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px"></div>
     <table id="t-vis"></table>
+    <button type="button" id="vis-mas" class="mas" hidden onclick="visTodo = !visTodo; pintarVisibles()"></button>
   </section>
-  <section class="panel">
-    <h2>¿Dónde nos ven: link normal o ficha con foto?</h2>
-    <p class="muted" style="margin:0 0 8px;font-size:13px"><b>Link normal</b> = el resultado azul de Google que lleva a pasillo.pe (Search Console). <b>Ficha con foto</b> = el producto con foto y precio en Shopping, Imágenes o el carrusel (Merchant Center). Las dos cuentan apariciones en cualquier página, no solo la 1. Desde el 10-dic, que es desde cuando Google entrega las dos. El link normal llega con 2 días de atraso: los últimos días salen vacíos hasta que Google los publica.</p>
-    <div class="kp" id="kp-dos"></div>
-    <div class="leg-w" style="margin-top:12px"><span><i style="background:#2f6bff"></i>Link normal</span><span><i style="background:#f5c84c"></i>Ficha con foto</span></div>
-    <div id="chart-dos"></div>
+  <section class="panel piso">
+    <h2 data-n="6">¿Qué hacer?</h2>
+    <ul class="hacer" id="hacer"></ul>
   </section>
+  <details class="det"><summary>Detalle <small>Página 1 de Google, link normal o ficha con foto, Shopping, IA y por dónde llegan las visitas</small></summary><div class="det-in">
   <section class="panel">
     <h2>¿Qué búsquedas llegaron a la página 1 de Google?</h2>
     <p class="muted" style="margin:0 0 8px;font-size:13px">Todas las búsquedas que esta semana salieron en la página 1 (puestos 1 a 10). Arriba, las que ya salían: cada fila es una búsqueda, el círculo gris es su puesto la semana anterior y el de color su puesto ahora (se avanza hacia la derecha, hacia la página 1). En verde negrita, las que saltaron desde la página 2 o más abajo. Abajo, las nuevas. El número es el PUESTO; entre paréntesis, cuántas veces aparecimos.</p>
@@ -63,10 +75,11 @@
     <div id="chart-esc"></div>
   </section>
   <section class="panel">
-    <h2>Clics desde Google por día</h2>
-    <div class="leg-w"><span><i style="background:#2f6bff"></i>Periodo elegido</span><span><i style="background:#4a4a55"></i>Periodo anterior</span></div>
-    <div id="chart"></div>
-    <p class="muted" style="font-size:12px;margin:6px 0 0">Pasa el mouse por un día para ver clics, veces que aparecimos y puesto promedio.</p>
+    <h2>¿Dónde nos ven: link normal o ficha con foto?</h2>
+    <p class="muted" style="margin:0 0 8px;font-size:13px"><b>Link normal</b> = el resultado azul de Google que lleva a pasillo.pe (Search Console). <b>Ficha con foto</b> = el producto con foto y precio en Shopping, Imágenes o el carrusel (Merchant Center). Las dos cuentan apariciones en cualquier página, no solo la 1. Desde el 10-dic, que es desde cuando Google entrega las dos. El link normal llega con 2 días de atraso: los últimos días salen vacíos hasta que Google los publica.</p>
+    <div class="kp" id="kp-dos"></div>
+    <div class="leg-w" style="margin-top:12px"><span><i style="background:#2f6bff"></i>Link normal</span><span><i style="background:#f5c84c"></i>Ficha con foto</span></div>
+    <div id="chart-dos"></div>
   </section>
   <section class="panel">
     <h2>Google Shopping: ¿cuántos productos muestra Google gratis?</h2>
@@ -93,6 +106,7 @@
     <div id="chart-orig"></div>
     <table id="t-orig" style="margin-top:12px"></table>
   </section>
+  </div></details>
 </div>
 <script>
 const N = (n) => (n || 0).toLocaleString('es-PE', { maximumFractionDigits: 0 });
@@ -102,7 +116,7 @@ const fecha = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-PE', 
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 let HOY = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), D = null;
 const ULT = () => suma(HOY, -2);
-function rango(r) { return [suma(ULT(), -(Number(r) - 1)), ULT()]; }
+function rango(r) { return r === 'mes' ? [ULT().slice(0, 8) + '01', ULT()] : [suma(ULT(), -(Number(r) - 1)), ULT()]; }
 document.querySelectorAll('.rap button').forEach((b) => b.onclick = () => { [$('f-desde').value, $('f-hasta').value] = rango(b.dataset.r); cargar(); });
 [$('f-desde').value, $('f-hasta').value] = rango(7);
 const MK = SEOWEB.init($('f-marca'), () => { cargar(); if (SH) pintarShopping(SH); });
@@ -120,6 +134,8 @@ function cargar(fresco) {
   const yo = ++pide;
   const q = new URLSearchParams({ desde: $('f-desde').value, hasta: $('f-hasta').value }); if (fresco) q.set('t', Date.now()); if (MK()) q.set('marca', MK());
   $('gen').textContent = 'Cargando…'; $('err').textContent = '';
+  V = null;
+  fetch('/api/web?' + q).then((r) => r.json()).then((d) => { if (yo !== pide) return; V = d; if (D) { pintarResp(); pintarKp(); pintarEmbudo(); pintarHacer(); } }).catch(() => { if (yo !== pide) return; V = { pedidos: [], fallo: true }; if (D) { pintarResp(); pintarKp(); pintarEmbudo(); } });
   fetch('/api/organico?' + q).then((r) => r.json()).then((d) => { if (yo !== pide) return; if (d.error) throw new Error(d.error); D = d; HOY = d.hoy; pintar(); })
     .catch((e) => { $('err').textContent = 'No se pudieron cargar los datos: ' + e.message; $('gen').textContent = ''; });
 }
@@ -132,35 +148,122 @@ function cambio(a, b, menos, dec = 0) {
   return `<b style="color:${col}">${dif === 0 ? 'igual' : txt}</b> · antes ${dec ? b.toFixed(dec) : N(b)}`;
 }
 
-function pintar() {
+// ── Molde de 6 pisos (plan del 24-dic) ──
+let V = null, MODO = 'dia'; // V = /api/web (pedidos de Shopify con su canal); llega después que Search Console
+const S2 = (n) => 'S/ ' + (n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const largo = () => Math.round((Date.parse(D.hasta) - Date.parse(D.desde)) / DIA) + 1;
+// Ventas a clientes que llegaron por Google gratis (sin compras de trabajadores), con la marca elegida
+function ventasGoogle(desde, hasta) {
+  const mk = MK();
+  const ped = (V?.pedidos || []).filter((o) => o.f >= desde && o.f <= hasta && o.canal === 'Google orgánico' && !o.trab)
+    .map((o) => (mk ? { ...o, venta: o.lineas.filter((l) => SEOWEB.grupo(l.marca) === mk).reduce((t, l) => t + l.v, 0), ok: o.lineas.some((l) => SEOWEB.grupo(l.marca) === mk) } : { ...o, ok: true })).filter((o) => o.ok);
+  return { n: ped.length, v: ped.reduce((t, o) => t + o.venta, 0), ped };
+}
+function pintarResp() {
+  const a = D.ahora, b = D.antes, dif = a.clics - b.clics, n = largo();
+  const cls = dif > 0 ? 'ok' : dif < 0 ? 'bad' : '', pal = dif > 0 ? 'Sí' : dif < 0 ? 'No' : 'Igual';
+  const cmp = !b.clics ? (a.clics ? 'antes no había ninguno' : 'igual que antes') : dif === 0 ? `igual que en los ${n} días anteriores` : `${N(Math.abs(dif))} ${dif > 0 ? 'más' : 'menos'} que en los ${n} días anteriores (${N(b.clics)})`;
+  const v = V && !V.fallo ? ventasGoogle(D.desde, D.hasta) : null;
+  const venta = !V ? 'Buscando las ventas en Shopify…' : V.fallo ? 'No se pudieron leer las ventas de Shopify.' :
+    v.n ? `<b style="color:var(--ok)">${N(v.n)} ${v.n === 1 ? 'venta' : 'ventas'} a clientes</b> llegaron de Google gratis (${S2(v.v)}).` : 'Todavía ninguna venta a clientes llegó de Google gratis en estas fechas.';
+  $('resp').innerHTML = `<div class="resp-v ${cls}">${pal}</div><div><h2 class="piso-t" data-n="1">¿Nos encuentran más en Google?</h2>
+    <p class="resp-f">${N(a.clics)} ${a.clics === 1 ? 'clic' : 'clics'} desde Google sin pagar, ${cmp}.</p><p class="sub2">${venta} Las compras de trabajadores no cuentan.</p></div>`;
+}
+function pintarKp() {
   const a = D.ahora, b = D.antes;
-  $('gen').textContent = `${fecha(D.desde)} – ${fecha(D.hasta)} vs ${fecha(D.pDesde)} – ${fecha(D.pHasta)}` + (D.marca ? ` · solo ${D.marca}` : '');
+  const kpi = (l, v, sub, tip) => `<div class="kpi" style="--c:#2f6bff"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${v}</div><div class="d">${sub}</div></div>`;
+  const v = V && !V.fallo ? ventasGoogle(D.desde, D.hasta) : null, vp = v ? ventasGoogle(D.pDesde, D.pHasta) : null;
+  $('kp').innerHTML = [
+    kpi('Clics', N(a.clics), cambio(a.clics, b.clics), 'Veces que alguien entró a pasillo.pe desde Google sin que paguemos anuncio.'),
+    kpi('Veces que aparecimos', N(a.impresiones), cambio(a.impresiones, b.impresiones), 'Veces que pasillo.pe salió en los resultados de Google, aunque no hicieran clic.'),
+    kpi('Búsquedas en página 1', N(a.pag1), cambio(a.pag1, b.pag1), 'Cuántas búsquedas distintas nos muestran entre los 10 primeros resultados. Puesto promedio de todas: ' + (a.puesto ? a.puesto.toFixed(1) : '—') + '.'),
+    kpi('Ventas a clientes', v ? N(v.n) : '…', v ? `${S2(v.v)} · antes ${N(vp.n)}` : V?.fallo ? 'Shopify no respondió' : 'cargando', 'Pedidos de Shopify cuya visita llegó por Google gratis. No cuentan las compras de trabajadores.'),
+  ].join('');
+}
+// Todos los días del periodo anterior y del elegido, con 0 donde Google no trae dato
+function diasLlenos() {
+  const m = Object.fromEntries(D.dias.map((d) => [d.dia, d])), out = [];
+  for (let f = D.pDesde; f <= D.hasta; f = suma(f, 1)) out.push(m[f] || { dia: f, clics: 0, impresiones: 0, puesto: 0, vacio: true });
+  return out;
+}
+function pintarDias() {
+  const dias = diasLlenos(), n = largo(), W = 900, H = 240, P = { l: 34, r: 12, t: 18, b: 26 }, alto = H - P.t - P.b;
+  const ult = D.dias.length ? D.dias[D.dias.length - 1].dia : D.hasta; // último día que Google ya publicó
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.modo === MODO));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Clics desde Google">`;
+  const eje = (max, y) => { for (let g = 0; g <= 4; g++) { const v = Math.round(max * g / 4); svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`; } };
+  if (MODO === 'dia') {
+    $('dias-nota').textContent = `Clics desde Google cada día: primero los ${n} días anteriores (gris) y luego los que elegiste (azul). Pasa el mouse por un día para ver el detalle.`;
+    const max = Math.max(1, ...dias.map((d) => d.clics)), bw = (W - P.l - P.r) / dias.length, y = (v) => P.t + alto - v / max * alto;
+    eje(max, y);
+    const paso = Math.ceil(dias.length / 14);
+    dias.forEach((d, i) => {
+      const ant = d.dia < D.desde, x = P.l + i * bw + 2, w = Math.max(2, bw - 4), h = Math.max(d.clics ? 4 : 0, d.clics / max * alto);
+      if (h) svg += `<rect x="${x}" y="${P.t + alto - h}" width="${w}" height="${h}" rx="4" fill="${ant ? '#4a4a55' : '#2f6bff'}"/>`;
+      if (i % paso === 0) svg += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${fecha(d.dia)}</text>`;
+      svg += `<rect class="mxd-hit" x="${P.l + i * bw}" y="${P.t}" width="${bw}" height="${alto}" data-tip="${esc(fecha(d.dia) + (ant ? ' (periodo anterior)' : '') + '|' + (d.dia > ult ? 'Google aún no publica este día' : 'Clics\t' + N(d.clics) + '\nVeces que aparecimos\t' + N(d.impresiones) + '\nPuesto promedio\t' + (d.puesto ? d.puesto.toFixed(1) : '—')))}"/>`;
+    });
+    $('chart').innerHTML = svg + '</svg>';
+    Razones.rayar('chart', ['organico'], dias.map((d) => d.dia), (i) => P.l + i * bw, P.t, P.t + alto, 2);
+  } else {
+    $('dias-nota').textContent = `Clics que se van sumando día a día. Si la línea azul va por encima de la gris, vas mejor que en los ${n} días anteriores.`;
+    const ac = (l) => { let t = 0; return l.map((d) => (t += d.clics)); };
+    const prev = dias.slice(0, n), cur = dias.slice(n).filter((d) => d.dia <= ult), sp = ac(prev), sc = ac(cur);
+    const max = Math.max(1, ...sp, ...sc), bw = (W - P.l - P.r) / n, x = (i) => P.l + i * bw + bw / 2, y = (v) => P.t + alto - v / max * alto;
+    eje(max, y);
+    const paso = Math.ceil(n / 14);
+    const linea = (s, col, w) => s.length ? `<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" points="${s.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>` : '';
+    svg += linea(sp, '#6a6a76', 2.5) + linea(sc, '#2f6bff', 3.5);
+    if (sc.length) svg += `<circle cx="${x(sc.length - 1)}" cy="${y(sc[sc.length - 1])}" r="5" fill="#2f6bff"/><text x="${Math.min(x(sc.length - 1) + 9, W - P.r - 30)}" y="${y(sc[sc.length - 1]) - 8}" font-size="13" font-weight="700" fill="var(--fg)">${N(sc[sc.length - 1])}</text>`;
+    if (sp.length) svg += `<text x="${W - P.r}" y="${y(sp[n - 1]) + 16}" text-anchor="end" font-size="12" fill="var(--muted)">antes ${N(sp[n - 1])}</text>`;
+    for (let i = 0; i < n; i++) {
+      if (i % paso === 0) svg += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${fecha(dias[n + i].dia)}</text>`;
+      svg += `<rect class="mxd-hit" x="${P.l + i * bw}" y="${P.t}" width="${bw}" height="${alto}" data-tip="${esc('Día ' + (i + 1) + ' · ' + fecha(dias[n + i].dia) + '|Llevamos\t' + (i < sc.length ? N(sc[i]) + ' clics' : 'Google aún no publica') + '\nAntes, al mismo día\t' + N(sp[i]) + ' clics (' + fecha(prev[i].dia) + ')')}"/>`;
+    }
+    $('chart').innerHTML = svg + '</svg>';
+    Razones.rayar('chart', ['organico'], dias.slice(n).map((d) => d.dia), (i) => x(i), P.t, P.t + alto, 2);
+  }
+}
+document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { MODO = b.dataset.modo; if (D) pintarDias(); });
+function pintarEmbudo() {
+  const a = D.ahora, og = (Array.isArray(D.origenes) ? D.origenes : []).find((x) => x.origen === 'Google gratis'), e = D.embudo;
+  const v = V && !V.fallo ? ventasGoogle(D.desde, D.hasta) : null;
+  const pasos = [
+    ['Aparecimos en Google', a.impresiones, 'Veces que salimos en los resultados'],
+    ['Entraron a la tienda', og ? og.sesiones : null, 'Visitas que llegaron de Google sin anuncio'],
+    ['Vieron un producto', e ? e.vio : null, 'Abrieron la página de algún producto'],
+    ['Pusieron algo en el carrito', e ? e.carrito : null, ''],
+    ['Empezaron a pagar', e ? e.pago : null, ''],
+    ['Compraron', v ? v.n : null, 'Clientes, sin trabajadores'],
+  ];
+  // La primera barra es de otra escala (miles de apariciones): las demás se miden contra las visitas
+  const base = Math.max(1, ...pasos.slice(1).map((p) => p[1] || 0));
+  $('emb').innerHTML = pasos.map(([l, n, sub], i) => {
+    const ant = i ? pasos[i - 1][1] : null, pct = n != null && ant ? (n / ant * 100) : null;
+    const w = n == null ? 0 : i === 0 ? 100 : Math.max(n ? 1.5 : 0, n / base * 62);
+    return `<div class="emb-f"><div>${l}${sub ? `<small>${sub}</small>` : ''}</div><div class="emb-b"><i style="width:${w}%;${i === 0 ? 'background:#4a4a55' : i === 5 ? 'background:var(--ok)' : ''}"></i><b>${n == null ? '…' : N(n)}</b>${pct != null ? `<span>${pct && pct < 10 ? pct.toFixed(1) : Math.round(pct)}% del paso anterior</span>` : ''}</div></div>`;
+  }).join('') + '<p class="muted" style="font-size:12px;margin:6px 0 0">Apariciones según Google (llegan con 2 días de atraso); lo demás, lo que pasó dentro de la tienda (Google Analytics y Shopify).</p>';
+}
+async function pintarHacer() {
+  const it = [], q = (t) => '«' + esc(t) + '»';
+  const cerca = (D.zona || []).filter((x) => x.puesto > 10 && x.puesto <= 20).slice(0, 3);
+  cerca.forEach((x) => it.push(['#f5c84c', `${q(x.busqueda)} está en el puesto ${x.puesto.toFixed(1)}, a un paso de la página 1`, `Apareció ${N(x.impresiones)} veces. Reforzar el texto de la ficha o lista que sale para esa búsqueda.`]));
+  const sinClic = (D.visibles || []).filter((x) => x.puesto <= 10 && !x.clics && x.impresiones >= 10).sort((a, b) => b.impresiones - a.impresiones).slice(0, 2);
+  sinClic.forEach((x) => it.push(['#f5c84c', `${q(x.busqueda)} ya sale en la página 1 y nadie entra`, `Puesto ${x.puesto.toFixed(1)}, ${N(x.impresiones)} apariciones y 0 clics. Mejorar el título y la descripción que se ven en Google.`]));
+  const e = D.embudo, v = V && !V.fallo ? ventasGoogle(D.desde, D.hasta) : null;
+  if (e && v && e.carrito > 0 && !v.n) it.unshift(['#ff6b6b', `${N(e.carrito)} ${e.carrito === 1 ? 'visita de Google puso' : 'visitas de Google pusieron'} algo en el carrito y nadie compró`, 'Revisar precio contra la competencia, costo de envío y stock de esos productos.']);
+  const rz = (await Razones.lista()).filter((r) => (r.areas || []).includes('organico') && (r.estado === 'frena' || r.estado === 'vigilar'));
+  rz.sort((a, b) => (a.estado === 'frena' ? 0 : 1) - (b.estado === 'frena' ? 0 : 1)).forEach((r) => it.push([r.estado === 'frena' ? '#ff6b6b' : '#f5c84c', esc(r.titulo), esc(r.detalle || '')]));
+  $('hacer').innerHTML = it.length ? it.map(([c, t, d]) => `<li style="--c:${c}"><i></i><b>${t}</b><small>${d}</small></li>`).join('') : '<li style="--c:#3ccf7a"><i></i><b>Nada urgente en estas fechas</b></li>';
+}
+
+function pintar() {
+  const n = largo();
+  $('gen').textContent = `${fecha(D.desde)} – ${fecha(D.hasta)}` + (D.marca ? ` · solo ${D.marca}` : '');
+  $('cmp').innerHTML = `Comparas <b>${fecha(D.desde)} – ${fecha(D.hasta)}</b> (${n} ${n === 1 ? 'día' : 'días'}) con los ${n} días anteriores, <b>${fecha(D.pDesde)} – ${fecha(D.pHasta)}</b> · Google publica con 2 días de atraso, por eso lo último que se ve es del ${fecha(ULT()).replace(/\.$/, '')}.`;
   $('nota-mk').hidden = !D.marca;
   $('nota-mk').textContent = D.marca ? `Solo ${D.marca}: cuenta la página de pasillo.pe donde salimos en Google (sus fichas o su colección). Lo que cae en el inicio o el blog no tiene marca y no entra. Las visitas son las que entraron por una página de la marca.` : '';
-  const kpi = (l, v, sub, tip) => `<div class="kpi" style="--c:#2f6bff"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${v}</div><div class="d">${sub}</div></div>`;
-  $('kp').innerHTML = [
-    kpi('Clics', N(a.clics), cambio(a.clics, b.clics), 'Veces que alguien hizo clic en pasillo.pe desde Google (búsqueda gratis, sin anuncios).'),
-    kpi('Veces que aparecimos', N(a.impresiones), cambio(a.impresiones, b.impresiones), 'Impresiones: veces que pasillo.pe salió en resultados de Google, aunque no hicieran clic.'),
-    kpi('Puesto promedio', a.puesto ? a.puesto.toFixed(1) : '—', cambio(a.puesto, b.puesto, true, 1), 'Posición media en Google. 1 a 10 = página 1. Más bajo es mejor.'),
-    kpi('Búsquedas en puesto 4–20', N(a.zona), cambio(a.zona, b.zona), 'Búsquedas donde estamos cerca de la página 1. Son las oportunidades más rápidas.'),
-  ].join('');
-
-  // Barras: periodo anterior (gris) y elegido (azul), una barra por día.
-  const dias = D.dias, W = 900, H = 220, P = { l: 34, r: 8, t: 12, b: 26 }, alto = H - P.t - P.b;
-  const max = Math.max(1, ...dias.map((d) => d.clics)), bw = (W - P.l - P.r) / Math.max(1, dias.length);
-  const y = (v) => P.t + alto - v / max * alto;
-  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Clics por día">`;
-  for (let g = 0; g <= 4; g++) { const v = Math.round(max * g / 4); svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`; }
-  const paso = Math.ceil(dias.length / 14);
-  dias.forEach((d, i) => {
-    const ant = d.dia < D.desde, x = P.l + i * bw + 2, w = Math.max(2, bw - 4), h = Math.max(d.clics ? 4 : 0, d.clics / max * alto);
-    if (h) svg += `<rect x="${x}" y="${P.t + alto - h}" width="${w}" height="${h}" rx="4" fill="${ant ? '#4a4a55' : '#2f6bff'}"/>`;
-    if (i % paso === 0) svg += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${fecha(d.dia)}</text>`;
-    svg += `<rect class="mxd-hit" x="${P.l + i * bw}" y="${P.t}" width="${bw}" height="${alto}" data-tip="${esc(fecha(d.dia) + (ant ? ' (periodo anterior)' : '') + '|Clics\t' + N(d.clics) + '\nVeces que aparecimos\t' + N(d.impresiones) + '\nPuesto promedio\t' + d.puesto.toFixed(1))}"/>`;
-  });
-  $('chart').innerHTML = svg + '</svg>';
-  Razones.rayar('chart', ['organico'], dias.map((d) => d.dia), (i) => P.l + i * bw, P.t, P.t + alto, 2);
-
+  pintarResp(); pintarKp(); pintarDias(); pintarEmbudo(); pintarHacer();
   pintarVisibles();
   pintarEscalera();
   pintarDos();
@@ -332,17 +435,18 @@ function pintarEscalera() {
 }
 
 const PAG = [['Página 1', 1, 10, '#3ccf7a'], ['Página 2', 10.0001, 20, '#2f6bff'], ['Página 3 o más', 20.0001, 1e9, '#8e8e96']];
-let visPag = 0;
+let visPag = 0, visTodo = false;
 function pintarVisibles() {
   const v = D.visibles || [], tot = v.reduce((a, x) => a + x.impresiones, 0);
   const g = PAG.map(([l, a, b, c]) => { const r = v.filter((x) => x.puesto >= a && x.puesto <= b); return { l, c, r, imp: r.reduce((s, x) => s + x.impresiones, 0), cl: r.reduce((s, x) => s + x.clics, 0) }; });
-  $('vis-tot').textContent = `Esta semana: ${N(v.length)} búsquedas distintas, ${N(tot)} veces que aparecimos.`;
+  $('vis-tot').textContent = `En estas fechas: ${N(v.length)} búsquedas distintas.`;
   const W = 900; let x = 0, svg = `<svg viewBox="0 0 ${W} 30" width="100%" role="img" aria-label="Apariciones por página de Google">`;
   g.forEach((p) => { const w = tot ? p.imp / tot * W : 0; if (w) svg += `<rect x="${x}" y="0" width="${Math.max(0, w - 2)}" height="30" rx="5" fill="${p.c}"/><rect class="mxd-hit" x="${x}" y="0" width="${w}" height="30" data-tip="${esc(p.l + '|Veces que aparecimos\t' + N(p.imp))}"/>`; x += w; });
   $('chart-vis').innerHTML = svg + '</svg><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px">' + g.map((p) => `<div style="border-left:4px solid ${p.c};padding:4px 10px"><div style="font-weight:700">${p.l}: ${tot ? Math.round(p.imp / tot * 100) : 0}%</div><div class="muted" style="font-size:12px">${N(p.imp)} veces · ${N(p.r.length)} búsquedas · ${N(p.cl)} clics</div></div>`).join('') + '</div>';
   $('vis-tabs').innerHTML = g.map((p, i) => `<button type="button" data-i="${i}" style="font:inherit;font-size:12px;border:1px solid ${i === visPag ? p.c : 'var(--line)'};background:${i === visPag ? p.c : 'var(--panel)'};color:${i === visPag ? '#111' : 'var(--fg)'};border-radius:99px;padding:4px 12px;cursor:pointer;font-weight:600">${p.l} (${p.r.length})</button>`).join('');
-  $('vis-tabs').querySelectorAll('button').forEach((b) => b.onclick = () => { visPag = +b.dataset.i; pintarVisibles(); });
-  const filas = [...g[visPag].r].sort((a, b) => b.impresiones - a.impresiones);
+  $('vis-tabs').querySelectorAll('button').forEach((b) => b.onclick = () => { visPag = +b.dataset.i; visTodo = false; pintarVisibles(); });
+  const todas = [...g[visPag].r].sort((a, b) => b.clics - a.clics || b.impresiones - a.impresiones), filas = visTodo ? todas : todas.slice(0, 10);
+  $('vis-mas').hidden = todas.length <= 10; $('vis-mas').textContent = visTodo ? 'Ver solo las 10 primeras' : `Ver las ${N(todas.length)} búsquedas`;
   const t = $('t-vis'); t.textContent = '';
   const hr = t.insertRow(); ['Lo que escribió la gente', 'Veces que aparecimos', 'Clics', 'Puesto ahora', 'Antes'].forEach((h, i) => { const th = document.createElement('th'); th.textContent = h; if (i) th.className = 'n'; hr.appendChild(th); });
   if (!filas.length) { const c = t.insertRow().insertCell(); c.colSpan = 5; c.className = 'muted'; c.textContent = 'Ninguna búsqueda en esta página'; return; }

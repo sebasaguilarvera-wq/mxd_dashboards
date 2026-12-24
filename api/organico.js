@@ -37,7 +37,13 @@ async function origenes(desde, hasta, pDesde, pHasta, marca, mapa) {
   const ini = new Date(Date.parse(hasta) - 89 * DIA).toISOString().slice(0, 10);
   const ia = deMarca(await rep(marca ? ['date', 'sessionSource', 'landingPage'] : ['date', 'sessionSource'], ini, hasta), 2).filter((r) => IA.test(r.d[1].toLowerCase()))
     .map((r) => ({ dia: r.d[0].replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3'), fuente: r.d[1], sesiones: r.m[0], ventas: r.m[2] }));
-  return { lista: Object.values(g).sort((x, y) => y.sesiones - x.sesiones), ia, iaDesde: ini };
+  // Embudo de las visitas de Google gratis: sesiones que vieron un producto, pusieron algo en el carrito o empezaron el pago
+  const PASO = { view_item: 'vio', add_to_cart: 'carrito', begin_checkout: 'pago' }, embudo = { vio: 0, carrito: 0, pago: 0 };
+  try {
+    const ev = deMarca(await rep(marca ? ['sessionSource', 'sessionMedium', 'landingPage', 'eventName'] : ['sessionSource', 'sessionMedium', 'eventName'], desde, hasta, ['sessions']), 2);
+    ev.forEach((r) => { const k = PASO[r.d[r.d.length - 1]]; if (k && origen(r.d[0], r.d[1]) === 'Google gratis') embudo[k] += r.m[0]; });
+  } catch { /* sin embudo */ }
+  return { lista: Object.values(g).sort((x, y) => y.sesiones - x.sesiones), ia, iaDesde: ini, embudo };
 }
 
 async function gsc(tok, desde, hasta, dims, filas = 1000) {
@@ -89,7 +95,7 @@ export default async function handler(req, res) {
       orig = o;
     }
     const resumen = (t, c) => ({ clics: t[0]?.clics || 0, impresiones: t[0]?.impresiones || 0, ctr: t[0]?.ctr || 0, puesto: t[0]?.puesto || null,
-      busquedas: c.length, zona: c.filter((x) => x.puesto >= 4 && x.puesto <= 20).length });
+      busquedas: c.length, pag1: c.filter((x) => x.puesto <= 10).length, zona: c.filter((x) => x.puesto >= 4 && x.puesto <= 20).length });
     const d = {
       generado: new Date().toISOString(), hoy, desde, hasta, pDesde, pHasta, marca,
       ahora: resumen(tot, cons), antes: resumen(totP, consP),
@@ -106,7 +112,7 @@ export default async function handler(req, res) {
           .map((x) => ({ busqueda: x.k[0], antes: ant[x.k[0]].puesto, ahora: x.puesto, impresiones: x.impresiones, clics: x.clics }))
           .sort((a, b) => b.impresiones - a.impresiones).slice(0, 16);
       })(),
-      origenes: orig.lista || orig, ia: orig.ia || [], iaDesde: orig.iaDesde,
+      origenes: orig.lista || orig, ia: orig.ia || [], iaDesde: orig.iaDesde, embudo: orig.embudo || null,
       zona: cons.filter((x) => x.puesto >= 4 && x.puesto <= 20).sort((a, b) => b.impresiones - a.impresiones)
         .map((x) => ({ busqueda: x.k[0], impresiones: x.impresiones, puesto: x.puesto, clics: x.clics, antes: consP.find((y) => y.k[0] === x.k[0])?.puesto ?? null })),
     };

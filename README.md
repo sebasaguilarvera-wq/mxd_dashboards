@@ -1,5 +1,7 @@
 # MXD Dashboards
 
+Orden común de los tableros (aprobado por Sebastian el 24-dic-2026, estilos en `assets/molde.css`): 1 la respuesta · 2 los 4 números · 3 qué pasó en el tiempo, con rayas de lo que cambiamos (`Razones.rayar`) · 4 dónde se pierde la gente · 5 qué deja más · 6 qué hacer · detalle cerrado al fondo. Las ventas son de clientes: `trab: true` en `api/_pedidos.js` marca las compras de trabajadores. Copia de antes del cambio: rama `respaldo/2026-12-24-antes-del-orden-nuevo`.
+
 Tableros de MXD en un solo sitio, desplegado en Vercel.
 
 | Ruta | Tablero | Datos |

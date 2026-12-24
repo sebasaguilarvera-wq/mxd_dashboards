@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Resumen · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><script src="/assets/tip.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/saga_cargos.js"></script><script src="/assets/falabella_media.js"></script><script src="/assets/margen.js"></script><style>
+<title>Resumen · MXD</title><link rel="stylesheet" href="/assets/mxd.css"><link rel="stylesheet" href="/assets/nav.css"><link rel="stylesheet" href="/assets/molde.css"><script src="/assets/razones.js"></script><script src="/assets/tip.js"></script><script src="/assets/costos_cw.js"></script><script src="/assets/costos_angeltex.js"></script><script src="/assets/saga_cargos.js"></script><script src="/assets/falabella_media.js"></script><script src="/assets/margen.js"></script><style>
 @keyframes mxdIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .wrap>*{animation:mxdIn .35s ease both}
 </style><style>
@@ -14,8 +14,13 @@ td.pos{color:var(--acc);font-weight:600} td.neg{color:var(--bad);font-weight:600
 .sub{font-size:12px;color:var(--muted)}
 .notas{font-size:13px;color:var(--muted);margin:8px 0 0;padding-left:18px}
 .tot td{font-weight:700;border-top:2px solid var(--line)}
+.prod{display:grid;gap:9px}.prod-f{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
+.prod-f b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prod-f small{color:var(--muted);font-size:12px}
+.prod-b{height:16px;border-radius:4px;background:var(--line);overflow:hidden}.prod-b div{height:100%;border-radius:4px}
+.prod-v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:620px){.prod-f{grid-template-columns:minmax(0,1fr) auto}.prod-b{grid-column:1/-1;order:3}}
 </style></head>
-<body>
+<body class="claro">
 <nav class="mxd-nav"><div class="nav-tabs"><a href="/">Inicio</a><a href="/resumen" aria-current=page>Resumen</a><a href="/saga-cw">Saga CW</a><a href="/saga-angeltex">Saga Angeltex</a><a href="/saga-pauta">Saga pauta y orgánico</a><a href="/web">Web y Google</a><a href="/organico">Posicionamiento orgánico</a><a href="/meta">Meta</a><a href="/pauta">Pauta en prueba</a></div><span class="nav-st"></span><button type="button" class="nav-btn" onclick="location.search='?t='+Date.now()" data-tip="Actualizar|Trae los datos al momento, sin esperar la caché de 15 minutos.">↻ Actualizar</button></nav><script src="/assets/nav.js"></script>
 <div class="wrap">
   <header>
@@ -25,8 +30,10 @@ td.pos{color:var(--acc);font-weight:600} td.neg{color:var(--bad);font-weight:600
     <p id="err" class="err"></p>
   </header>
 
-  <section>
-    <h2 id="t-sem">Última semana cerrada</h2>
+  <section class="panel piso"><div class="resp"><div class="resp-v" id="r-v">…</div><div><h2 class="piso-t" data-n="1">¿Ganamos la última semana?</h2><p class="resp-f" id="r-f"></p><p class="sub2" id="r-s"></p></div></div></section>
+
+  <section class="piso-kp">
+    <h2 class="piso-t" data-n="2" id="t-sem">Los 4 números</h2>
     <div class="kpis">
       <div class="kpi"><div class="l" data-tip="Venta|Todo lo vendido en Saga y en la web, con IGV y sin envío.">Venta</div><div class="v" id="k-venta">—</div><div class="d" id="d-venta"></div></div>
       <div class="kpi"><div class="l" data-tip="Publicidad|Meta Ads + Falabella Media.">Publicidad</div><div class="v" id="k-pauta">—</div><div class="d" id="d-pauta"></div></div>
@@ -35,19 +42,33 @@ td.pos{color:var(--acc);font-weight:600} td.neg{color:var(--bad);font-weight:600
     </div>
   </section>
 
-  <section class="panel">
-    <h2>Lo que queda para MXD, por semana</h2>
+  <section class="panel piso">
+    <h2 data-n="3">¿Qué pasó en el tiempo?</h2>
     <div class="leg-w" id="leg"></div>
     <div id="chart"></div>
-    <p class="sub" style="margin:6px 0 0">Barras apiladas por canal. Lo que queda bajo la línea es pérdida (la publicidad costó más de lo que dejaron sus ventas). Pasa el mouse por una semana para ver el detalle.</p>
+    <p class="sub" style="margin:6px 0 0">Barras apiladas por canal. Lo que queda bajo la línea es pérdida (la publicidad costó más de lo que dejaron sus ventas). Pasa el mouse por una semana para ver el detalle. La raya con número marca una semana en la que cambiamos algo.</p>
+    <div id="cambios"></div>
   </section>
 
-  <section class="panel">
-    <h2>Cada canal en los últimos 28 días</h2>
+  <section class="panel piso">
+    <h2 data-n="4">¿Qué canal deja más?</h2>
+    <p class="sub" style="margin:0 0 8px">Últimos 28 días, del que más deja al que menos.</p>
     <div class="leg-w"><span><i style="background:#8a5cd6"></i>Costo del producto</span><span><i style="background:#d9a43b"></i>Comisión o pasarela</span><span><i style="background:#9a958c"></i>Delivery o envío</span><span><i style="background:#c7c2b8"></i>IGV</span><span><i style="background:#1877f2"></i>Publicidad</span><span><i style="background:var(--acc)"></i>Queda MXD</span></div>
     <table id="t-can"></table>
   </section>
 
+  <section class="panel piso">
+    <h2 data-n="5">¿Qué producto deja más?</h2>
+    <p class="sub" style="margin:0 0 12px">Últimos 28 días, todos los canales juntos, antes de la publicidad.</p>
+    <div class="prod" id="prod"></div>
+  </section>
+
+  <section class="panel piso">
+    <h2 data-n="6">¿Qué hacer?</h2>
+    <ul class="hacer" id="hacer"></ul>
+  </section>
+
+  <details class="det"><summary>Detalle <small>cada canal semana a semana y cómo se hace la cuenta</small></summary><div class="det-in">
   <section class="panel heat">
     <h2>Queda para MXD por canal y semana</h2>
     <table id="t-heat"></table>
@@ -56,8 +77,10 @@ td.pos{color:var(--acc);font-weight:600} td.neg{color:var(--bad);font-weight:600
       <li>Mismo cálculo que cada tablero: Classic World y la web descuentan IGV; Angeltex se mide como en su pestaña (sin descontar IGV).</li>
       <li>Web: costo por SKU (Classic World FOB + importación; Cocoon y Samsara precio mayorista). Si un producto no tiene costo cargado se estima en 50% de la venta sin IGV. Mercado Pago 2%; envío gratis desde S/ 150 cuesta ~S/ 10.</li>
       <li>Publicidad: Meta en vivo cuando esté conectado; Falabella Media desde el reporte de campaña de cada lunes (<span id="media-n"></span>).</li>
+      <li>Las ventas de la web son solo de clientes: no se cuentan las compras de trabajadores.</li>
     </ul>
   </section>
+  </div></details>
 </div>
 <script>
 const S = (n, d = 0) => (n < 0 ? '−S/ ' : 'S/ ') + Math.abs(n).toLocaleString('es-PE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -65,7 +88,7 @@ const $ = (id) => document.getElementById(id);
 const DIA = 864e5;
 const suma = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * DIA).toISOString().slice(0, 10);
 const lunesDe = (iso) => suma(iso, -((new Date(iso + 'T00:00:00Z').getUTCDay() + 6) % 7));
-const fecha = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-PE', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+const fecha = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-PE', { timeZone: 'UTC', day: 'numeric', month: 'short' }).replace('.', '');
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const CAN = [
   ['sagaCW', 'Saga · Classic World', '#eb6834'], ['sagaAng', 'Saga · Samsara y Cocoon', '#d6336c'],
@@ -100,7 +123,12 @@ Promise.allSettled([get('/api/meta?' + Q), get('/api/saga?m=cw&' + Q), get('/api
   sCW?.data.ventas.filter((v) => v.f >= desde && VALIDO(v.e)).forEach((v) => add('sagaCW', v.f, MARGEN.sagaCW(v)));
   sAn?.data.ventas.filter((v) => v.f >= desde && VALIDO(v.e)).forEach((v) => add('sagaAng', v.f, MARGEN.sagaAng(v)));
   const canalWeb = (c) => (c === 'Meta' ? 'webMeta' : /Google/.test(c) ? 'webGoogle' : 'webOtros');
-  meta?.pedidos.filter((o) => o.f >= desde).forEach((o) => add(canalWeb(o.canal), o.f, MARGEN.web(o)));
+  const PR = {}, prod = (n, canal, col, venta, queda) => { const p = (PR[n + '|' + canal] ||= { n, canal, col, u: 0, venta: 0, queda: 0 }); p.u++; p.venta += venta; p.queda += queda; };
+  sCW?.data.ventas.filter((v) => v.f >= hace28 && v.f <= hoy && VALIDO(v.e)).forEach((v) => prod(v.n, 'Saga', '#eb6834', v.p, MARGEN.sagaCW(v).queda));
+  sAn?.data.ventas.filter((v) => v.f >= hace28 && v.f <= hoy && VALIDO(v.e)).forEach((v) => prod(v.n, 'Saga', '#d6336c', v.p, MARGEN.sagaAng(v).queda));
+  const clientes = (meta?.pedidos || []).filter((o) => !o.trab);
+  clientes.filter((o) => o.f >= desde).forEach((o) => add(canalWeb(o.canal), o.f, MARGEN.web(o)));
+  clientes.filter((o) => o.f >= hace28 && o.f <= hoy).forEach((o) => { const q = MARGEN.web(o).queda, tv = (o.lineas || []).reduce((t, l) => t + l.v, 0) || 1; (o.lineas || []).forEach((l) => prod(l.t, 'Web', '#2f9e57', l.v, q * l.v / tv)); });
   // Publicidad: Meta por día (en vivo) y Falabella Media repartida en los días de cada campaña
   meta?.meta?.dias.forEach((d) => d.gasto && add('webMeta', d.f, { pauta: d.gasto, queda: -d.gasto }));
   const media = window.FAL_MEDIA || [];
@@ -113,7 +141,10 @@ Promise.allSettled([get('/api/meta?' + Q), get('/api/saga?m=cw&' + Q), get('/api
   // KPIs de la última semana cerrada vs la anterior
   const tot = (s) => CAN.reduce((t, [k]) => { const b = sem[s][k]; t.venta += b.venta; t.pauta += b.pauta; t.queda += b.queda; return t; }, { venta: 0, pauta: 0, queda: 0 });
   const u = semanas[7], a = semanas[6], tu = tot(u), ta = tot(a);
-  $('t-sem').textContent = `Última semana cerrada · ${fecha(u)} al ${fecha(suma(u, 6))}`;
+  $('t-sem').textContent = `Los 4 números · semana del ${fecha(u)} al ${fecha(suma(u, 6))}`;
+  const gano = tu.queda > 0, rv = $('r-v'); rv.textContent = !tu.venta && !tu.pauta ? '—' : gano ? 'Sí' : 'No'; rv.className = 'resp-v ' + (gano ? 'ok' : 'bad');
+  $('r-f').textContent = !tu.venta && !tu.pauta ? 'No hubo ventas ni publicidad esa semana.' : `Vendimos ${S(tu.venta)} y, después del costo, las comisiones, el envío y ${S(tu.pauta)} de publicidad, ${gano ? 'quedaron ' + S(tu.queda) : 'perdimos ' + S(Math.abs(tu.queda))}`;
+  $('r-s').textContent = `Semana del ${fecha(u)} al ${fecha(suma(u, 6))}, la última completa. La anterior ${ta.queda >= 0 ? 'dejó ' + S(ta.queda) : 'perdió ' + S(Math.abs(ta.queda))}`;
   const dl = (x, y) => (y ? (x >= y ? '+' : '−') + S(Math.abs(x - y)) + ' vs semana anterior' : 'semana anterior sin datos');
   $('k-venta').textContent = S(tu.venta); $('d-venta').textContent = dl(tu.venta, ta.venta);
   $('k-pauta').textContent = S(tu.pauta); $('d-pauta').textContent = meta?.conToken ? dl(tu.pauta, ta.pauta) : 'Meta aún sin conectar';
@@ -143,14 +174,33 @@ Promise.allSettled([get('/api/meta?' + Q), get('/api/saga?m=cw&' + Q), get('/api
       svg += `<rect class="mxd-hit" x="${P.l + i * bw}" y="${P.t}" width="${bw}" height="${alto}" data-tip="${esc('Semana del ' + fecha(s) + ' al ' + fecha(suma(s, 6)) + (i === 8 ? ' (en curso)' : '') + '|' + lin.join('\n'))}"/>`;
     });
     svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--fg)" stroke-opacity=".4"/>`;
+    // Rayas: semanas en las que se cambió algo (todas las áreas)
+    const semM = semanas.map((s) => MARCAS.filter((m) => lunesDe(m.f) === s)); let nn = 0;
+    semM.forEach((ms, i) => { if (!ms.length) return; nn++; const x = P.l + i * bw + bw / 2 + Math.min(54, bw * 0.62) / 2 + 5; svg += `<g pointer-events="none"><line x1="${x}" x2="${x}" y1="${P.t + 8}" y2="${H - P.b}" stroke="var(--raya)" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${x}" cy="${P.t + 8}" r="8" fill="var(--raya)"/><text x="${x}" y="${P.t + 12}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--raya-t)">${nn}</text></g>`; });
     el.innerHTML = svg + '</svg>';
+    let k = 0; const filas = semM.map((ms, i) => { if (!ms.length) return ''; k++; const ts = ms.sort((a, b) => b.f.localeCompare(a.f)).map((m) => (m.e === 'arreglado' ? 'Arreglado: ' : '') + m.t); return `<li><i>${k}</i><span><b>Semana del ${fecha(semanas[i])}</b> ${ts.slice(0, 3).map(esc).join(' · ')}${ts.length > 3 ? ` <small>y ${ts.length - 3} cambios más</small>` : ''}</span></li>`; }).join('');
+    $('cambios').innerHTML = filas ? `<div class="rz-ray"><h3>Qué cambió y cuándo</h3><ul>${filas}</ul></div>` : '';
   }
-  grafico(); addEventListener('resize', grafico);
+  let MARCAS = []; grafico(); addEventListener('resize', grafico);
+  Razones.marcas(['meta', 'web', 'organico', 'falabella', 'pauta', 'resumen']).then((m) => { MARCAS = m.filter((x) => x.f); grafico(); });
+
+  // 5. Productos que más dejan (28 días)
+  const ps = Object.values(PR).sort((a, b) => b.queda - a.queda), pmx = Math.max(1, ...ps.map((p) => Math.abs(p.queda)));
+  const filaP = (p) => `<div class="prod-f"><div><b title="${esc(p.n)}">${esc(p.n)}</b><small>${p.canal} · ${p.u} ${p.u === 1 ? 'venta' : 'ventas'} · vendió ${S(p.venta)}</small></div><div class="prod-b"><div style="width:${Math.abs(p.queda) / pmx * 100}%;background:${p.queda < 0 ? 'var(--bad)' : p.col}"></div></div><div class="prod-v" style="${p.queda < 0 ? 'color:var(--bad)' : ''}">${S(p.queda)}</div></div>`;
+  const pintaP = (todo) => { $('prod').innerHTML = ps.length ? ps.slice(0, todo ? ps.length : 8).map(filaP).join('') + (!todo && ps.length > 8 ? `<button class="mas" id="prod-mas" type="button">Ver los ${ps.length} productos</button>` : '') : '<p class="sub">Sin ventas en estos 28 días.</p>'; const m = $('prod-mas'); if (m) m.onclick = () => pintaP(true); };
+  pintaP(false);
+
+  // 6. Qué hacer: canales que pierden y lo que los hilos reportaron que frena
+  const hz = [];
+  CAN.forEach(([k, n]) => { const b = u28[k]; if (b.queda < -0.5) hz.push(['var(--bad)', `${n} pierde ${S(Math.abs(b.queda))} en 28 días`, b.venta ? `Sus ventas dejaron menos que los ${S(b.pauta)} de publicidad.` : `Gastó ${S(b.pauta)} en publicidad y no tuvo ventas a clientes.`]); });
+  const pintaH = () => { $('hacer').innerHTML = hz.length ? hz.slice(0, 4).map(([c, t, d]) => `<li style="--c:${c}"><i></i><span><b>${esc(t)}</b></span><small>${esc(d)}</small></li>`).join('') : '<li style="--c:var(--acc)"><i></i><span>Ningún canal pierde y no hay alertas abiertas.</span></li>'; };
+  pintaH();
+  Razones.lista().then((rs) => { rs.filter((r) => r.estado === 'frena' && (r.areas || []).includes('resumen')).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).forEach((r) => hz.push(['#c98a1e', r.titulo, (r.detalle || '') + (r.fecha ? ' Reportado el ' + fecha(r.fecha) + '.' : '')])); pintaH(); });
 
   // Tabla de canales (28 días) con barra de en qué se va cada sol
   const t = $('t-can'); t.innerHTML = '<tr><th>Canal</th><th class="n">Ventas</th><th class="n">Venta</th><th>En qué se va cada sol</th><th class="n">Publicidad</th><th class="n">Queda MXD</th><th class="n">Margen</th></tr>';
   const T28 = vacio();
-  CAN.forEach(([k, n, c]) => {
+  [...CAN].sort((x, y) => u28[y[0]].queda - u28[x[0]].queda).forEach(([k, n, c]) => {
     const b = u28[k]; Object.keys(T28).forEach((x) => (T28[x] += b[x]));
     const seg = [[b.costo, '#8a5cd6', 'Costo'], [b.cobro, '#d9a43b', 'Comisión o pasarela'], [b.envio, '#9a958c', 'Delivery o envío'], [b.igv, '#c7c2b8', 'IGV'], [b.pauta, '#1877f2', 'Publicidad'], [Math.max(0, b.queda), 'var(--acc)', 'Queda MXD']];
     const den = seg.reduce((s, [v]) => s + v, 0) || 1;

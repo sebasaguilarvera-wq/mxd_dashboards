@@ -53,7 +53,7 @@
     <table id="t-vcanal" style="margin-top:10px"></table>
   </section>
 
-  <section class="panel"><h2>Últimos pedidos y su origen</h2><table id="t-pedidos"></table></section>
+  <section class="panel"><h2>Últimos pedidos y su origen</h2><p class="sub" style="margin:0 0 8px">Solo pedidos de clientes; no se cuentan las compras de trabajadores.</p><table id="t-pedidos"></table></section>
 
   <section class="panel">
     <h2>Visitas y ventas por día</h2>
@@ -126,7 +126,7 @@ function pintar() {
   // Con marca: cada pedido se queda solo con las líneas de esa marca (el envío se reparte en proporción)
   const mk = d.marca || '';
   const deMarca = (o) => { if (!mk) return o; const lineas = (o.lineas || []).filter((l) => SEOWEB.grupo(l.marca) === mk); if (!lineas.length) return null; const venta = lineas.reduce((t, l) => t + l.v, 0); return { ...o, lineas, envio: o.venta ? (o.envio || 0) * venta / o.venta : 0, venta }; };
-  const todos = d.pedidos.map(deMarca).filter(Boolean);
+  const todos = d.pedidos.filter((o) => !o.trab).map(deMarca).filter(Boolean); // solo clientes: sin compras de trabajadores
   $('nota-mk').hidden = !mk;
   $('nota-mk').textContent = mk ? `Solo ${mk}: ventas = las líneas de esa marca en cada pedido. Visitas, canales y campañas = las que entraron por una página de la marca (Google Analytics).` : '';
   const ped = todos.filter((o) => o.f >= a).map((o) => ({ ...o, m: MARGEN.web(o) })), prev = todos.filter((o) => o.f < a).map((o) => ({ ...o, m: MARGEN.web(o) }));

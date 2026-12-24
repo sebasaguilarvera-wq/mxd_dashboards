@@ -423,6 +423,18 @@
    "detalle": "Meta le cuenta 3 compras (S/567.72, clic en los últimos 7 días) a REGALO-FACILIDAD-SEN, pero son pedidos de trabajadores o pruebas: #1009 (S/198.30, Yape), #1010 (S/182.36, transferencia, cancelado) y #1011 (S/187.06, Yape, 17-dic). Ventas reales de la pauta: 0 (Shopify por UTM). Regla: pago con Yape, transferencia o descuento por planilla, o correo @tukuy.pe / @mxd.pe = trabajador.",
    "fuente": "Hilo de planear anuncios, 17-dic",
    "compras": 3
+  },
+  {
+   "id": "meta-cw-presupuesto-23dic",
+   "fecha": "2026-12-23",
+   "areas": [
+    "meta",
+    "pauta"
+   ],
+   "estado": "vigilar",
+   "titulo": "El Bodegón de Classic World gastó la mitad el 23-dic",
+   "detalle": "Pasó de S/23.81 y 35 clics (22-dic) a S/12.38 y 16 clics. Ese día coincidieron dos cambios: su conjunto estuvo a S/10 en vez de S/20 de 12:17 a 14:18, y desde las 14:18 compite con los videos Caja registradora (47 impresiones, 0 clics) y Frutas para cortar (150 impresiones, 2 clics). No se puede separar cuánto pesó cada uno. Regla 1 del Libro de reglas: no se redistribuye el presupuesto.",
+   "fuente": "Hilo de anuncios, cifras revisadas en Meta el 24-dic"
   }
  ]
 }

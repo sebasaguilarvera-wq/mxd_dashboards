@@ -131,10 +131,17 @@ const talla = (k) => (/^SAM/.test(k) ? k.replace(/^SAM\.\w+\.*/, '').replace(/\.
 // Lo que nos queda de una venta (null = falta un dato para saberlo)
 const cuenta = (v) => { const x = v.b === 'cw' ? MARGEN.sagaCW(v) : grupo(v.b) === 'ang' ? MARGEN.sagaAng(v) : null; return x && !x.estimado ? x : null; };
 
-/* Pauta (reportes de Falabella Media). Regla de Sebastian: si se vende un producto que está dentro de una campaña, la venta es de la pauta. */
+/* Pauta (reportes de Falabella Media). Regla de Sebastian (24-dic): solo es venta de la pauta la que atribuye Falabella.
+   El reporte dice cuántas unidades atribuye por producto, no qué pedido: se marcan los pedidos de ese producto en esas fechas, primero los no cancelados. */
 const pidDe = (k) => D.fichas[k]?.pid;
 const CAMP = {}; MEDIA.forEach((r) => { const c = (CAMP[r.id] ||= { filas: [], pids: new Set() }); c.filas.push(r); r.prod.forEach((p) => c.pids.add(p.pid)); });
-const enPauta = (v) => { const p = pidDe(v.k); return !!p && MEDIA.some((r) => v.f >= r.desde && (v.f <= r.hasta || r.sigue) && (r.prod.length ? r.prod.some((x) => x.pid === p) : CAMP[r.id].pids.has(p))); };
+const enCampana = (v) => { const p = pidDe(v.k); return !!p && MEDIA.some((r) => v.f >= r.desde && (v.f <= r.hasta || r.sigue) && r.prod.some((x) => x.pid === p)); };
+const ATRIB = new Set(), enPauta = (v) => ATRIB.has(v);
+function marcarAtribuidas() {
+  ATRIB.clear();
+  MEDIA.forEach((r) => r.prod.filter((p) => p.u > 0).forEach((p) => D.ventas.filter((v) => pidDe(v.k) === p.pid && v.f >= r.desde && v.f <= r.hasta && !ATRIB.has(v))
+    .sort((x, y) => VALIDO(y) - VALIDO(x) || (x.f + x.h < y.f + y.h ? -1 : 1)).slice(0, p.u).forEach((v) => ATRIB.add(v))));
+}
 const nomPid = (p) => { const k = Object.keys(D.fichas).find((q) => D.fichas[q].pid === p.pid); return k ? nombre({ k, n: D.fichas[k].n }) : p.n; };
 const hastaPauta = MEDIA.filter((r) => r.sigue).map((r) => r.hasta).sort().at(-1) || null;
 function gastoEn(a, b) {
@@ -175,6 +182,7 @@ fetch('/api/falabella' + (T ? '?t=' + T : '')).then((r) => r.json()).then((d) =>
   if (d.error) throw new Error(d.error);
   D = d; HOY = d.hoy || HOY;
   D.marcaPid = {}; Object.values(D.fichas).forEach((x) => { if (x.pid) D.marcaPid[x.pid] = x.b; });
+  marcarAtribuidas();
   $('nav-st').textContent = 'Actualizado ' + new Date(d.generado).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' });
   $('carg').hidden = true; $('cuerpo').hidden = false;
   R ? poner(R) : pintar();
@@ -229,10 +237,10 @@ function bloque2(X, r) {
   const ver = todas ? L : L.slice(0, TOPE), malas = L.filter((q) => q.q != null && q.q < 0);
   const hay = { pa: L.some((q) => q.pa && q.q >= 0), sp: L.some((q) => !q.pa && q.q != null && q.q >= 0), pi: malas.length, fc: X.sin.length };
   $('b2').innerHTML = `<h2>Venta por venta</h2><p class="sub">${r} · de la que más deja a la que menos</p>` + (!L.length ? '<p class="nota">Sin ventas en estas fechas.</p>' :
-    `<div class="ley">${hay.pa ? '<span><i style="background:var(--pa)"></i>En pauta</span>' : ''}${hay.sp ? '<span><i style="background:var(--sp)"></i>Sin pauta</span>' : ''}${hay.pi ? '<span><i style="background:var(--pi)"></i>Perdemos</span>' : ''}${hay.fc ? '<span><i style="background:var(--fc)"></i>Falta un dato</span>' : ''}<span>Barra clara: venta. Oscura: lo que nos queda.</span></div>` +
+    `<div class="ley">${hay.pa ? '<span><i style="background:var(--pa)"></i>De la pauta</span>' : ''}${hay.sp ? '<span><i style="background:var(--sp)"></i>Las demás</span>' : ''}${hay.pi ? '<span><i style="background:var(--pi)"></i>Perdemos</span>' : ''}${hay.fc ? '<span><i style="background:var(--fc)"></i>Falta un dato</span>' : ''}<span>Barra clara: venta. Oscura: lo que nos queda.</span></div>` +
     ver.map((q) => {
       const neg = q.q != null && q.q < 0, [c1, c2] = q.q == null ? ['var(--fc)', 'var(--fc)'] : neg ? ['var(--pi)', 'var(--pi2)'] : q.pa ? ['var(--pa)', 'var(--pa2)'] : ['var(--sp)', 'var(--sp2)'];
-      const x = q.x, tip = `${nombre(q.v)}${talla(q.v.k) && grupo(q.v.b) === 'ang' ? ' · ' + talla(q.v.k) : ''}|${NOM[q.v.b]} · ${q.v.e} · ${q.pa ? 'en pauta' : 'sin pauta'}\nVenta\t${S(q.v.p)}` + (x ? `${x.igv ? `\nIGV\t−${S(x.igv)}` : ''}\nComisión\t−${S(x.cobro)}\nDelivery\t−${S(x.envio)}\nCosto\t−${S(x.costo)}\n${neg ? 'Perdemos' : 'Nos queda'}\t${S(Math.abs(x.queda))}` : '\nFalta la comisión o el costo para saber cuánto queda');
+      const x = q.x, tip = `${nombre(q.v)}${talla(q.v.k) && grupo(q.v.b) === 'ang' ? ' · ' + talla(q.v.k) : ''}|${NOM[q.v.b]} · ${q.v.e} · ${q.pa ? 'la trajo la pauta' : enCampana(q.v) ? 'estaba en campaña, pero Falabella no la atribuye' : 'sin pauta'}\nVenta\t${S(q.v.p)}` + (x ? `${x.igv ? `\nIGV\t−${S(x.igv)}` : ''}\nComisión\t−${S(x.cobro)}\nDelivery\t−${S(x.envio)}\nCosto\t−${S(x.costo)}\n${neg ? 'Perdemos' : 'Nos queda'}\t${S(Math.abs(x.queda))}` : '\nFalta la comisión o el costo para saber cuánto queda');
       return `<div class="fila"><div class="n"><b><time>${fecha(q.v.f)}</time><span>${esc(nombre(q.v))}</span></b></div><div class="pista">${barra(q.v.p / mx * W, q.q == null ? 0 : Math.max(1.5, Math.abs(q.q) / q.v.p * 100), c1, c2, tip)}<div class="val ${neg ? 'rojo' : ''}">${S(q.v.p)}<span class="pt"> · </span><b>${q.q == null ? 'falta dato' : neg ? `perdemos ${S(-q.q)}` : `queda ${S(q.q)}`}</b></div></div></div>`;
     }).join('') +
     (L.length > TOPE ? `<div class="mas"><button type="button" id="ver-todas">${todas ? 'Ver menos' : `Ver las ${L.length} ventas`}</button></div>` : '') +
@@ -249,15 +257,15 @@ function bloque3(X, r, b) {
   vp.forEach((q) => { const p = pidDe(q.v.k), x = (J[p] ||= { pid: p, n: nombre(q.v), g: 0, q: 0, n2: 0 }); x.q += q.q || 0; x.n2++; });
   const L = Object.values(J).filter((x) => x.g >= 0.01 || x.n2).sort((x, y) => (y.q - y.g) - (x.q - x.g)), ver = L.length > 14 ? [...L.slice(0, 8), ...L.slice(-6)] : L;
   const mj = Math.max(1, ...L.map((x) => Math.max(x.q, x.g)));
-  el.innerHTML = `<h2>¿La pauta se paga? <span class="${si ? '' : 'rojo'}" ${si ? 'style="color:var(--pa)"' : ''}>${si ? 'Sí' : 'No'}</span></h2><p class="sub">${r} · ${g.total ? `gastamos ${S(g.total)} y se vendieron ${S(vendio)}${g.total ? `: S/${(vendio / g.total).toFixed(1)} por cada sol` : ''}` : 'sin gasto cargado'}</p>` +
-    filaB('Dejan las ventas en pauta', plu(vp.length, 'venta'), barra(Math.abs(dejan) / mm * W, dejan ? 100 : 0, dejan < 0 ? 'var(--pi)' : 'var(--pa)', 'transparent'), `<b>${S(dejan)}</b>`) +
+  el.innerHTML = `<h2>¿La pauta se paga? <span class="${si ? '' : 'rojo'}" ${si ? 'style="color:var(--pa)"' : ''}>${si ? 'Sí' : 'No'}</span></h2><p class="sub">${r} · ${g.total ? `gastamos ${S(g.total)} y la pauta trajo ${S(vendio)} en ventas${g.total ? `: S/${(vendio / g.total).toFixed(1)} por cada sol` : ''}` : 'sin gasto cargado'}</p>` +
+    filaB('Dejan las ventas de la pauta', plu(vp.length, 'venta'), barra(Math.abs(dejan) / mm * W, dejan ? 100 : 0, dejan < 0 ? 'var(--pi)' : 'var(--pa)', 'transparent'), `<b>${S(dejan)}</b>`) +
     filaB('Menos lo gastado', '', barra(g.total / mm * W, 100, 'var(--pi)', 'transparent'), `<b>−${S(g.total)}</b>`) +
     filaB(si ? '= La pauta nos dejó' : '= La pauta nos hizo perder', '', barra(Math.abs(neto) / mm * W, 100, si ? 'var(--fin)' : 'var(--pi)', 'transparent'), `<b class="${si ? '' : 'rojo'}">${S(si ? neto : -neto)}</b>`, 'total') +
     `<div class="linea"></div><div class="ley"><span><i style="background:var(--pa)"></i>Lo que dejaron sus ventas</span><span><i style="background:var(--pi)"></i>Lo que gastó</span></div>` +
-    ver.map((x) => { const n = x.q - x.g; return `<div class="fila"><div class="n"><b>${esc(x.n)}</b><small>${x.n2 ? plu(x.n2, 'venta') : 'aún no vende'} · <span class="${n < 0 ? 'rojo' : ''}" style="font-weight:700${n < 0 ? '' : ';color:var(--pa)'}">${n < 0 ? `va perdiendo ${S(-n)}` : `deja ${S(n)}`}</span></small></div><div class="doble">${x.n2 ? `<div class="pista">${barra(Math.abs(x.q) / mj * 72, 100, x.q < 0 ? 'var(--pi)' : 'var(--pa)', 'transparent')}<span class="val">${S(x.q)}</span></div>` : ''}<div class="pista">${barra(x.g / mj * 72, 100, 'var(--pi)', 'transparent')}<span class="val">${S(x.g)}</span></div></div></div>`; }).join('') +
+    ver.map((x) => { const n = x.q - x.g; return `<div class="fila"><div class="n"><b>${esc(x.n)}</b><small>${x.n2 ? plu(x.n2, 'venta') : 'sin ventas de la pauta'} · <span class="${n < 0 ? 'rojo' : ''}" style="font-weight:700${n < 0 ? '' : ';color:var(--pa)'}">${n < 0 ? `va perdiendo ${S(-n)}` : `deja ${S(n)}`}</span></small></div><div class="doble">${x.n2 ? `<div class="pista">${barra(Math.abs(x.q) / mj * 72, 100, x.q < 0 ? 'var(--pi)' : 'var(--pa)', 'transparent')}<span class="val">${S(x.q)}</span></div>` : ''}<div class="pista">${barra(x.g / mj * 72, 100, 'var(--pi)', 'transparent')}<span class="val">${S(x.g)}</span></div></div></div>`; }).join('') +
     (L.length > ver.length ? `<p class="nota">Se ven los 8 que más dejan y los 6 que más pierden, de ${L.length}.</p>` : '') +
     g.suelto.map((x) => `<p class="nota">${esc(x.n)}: ${S(x.g)} sin detalle por juguete.</p>`).join('') +
-    `<p class="nota">Una venta cuenta para la pauta si el producto está dentro de una campaña prendida ese día.${hastaPauta && b > hastaPauta && (!F || F === 'cw') ? ` El gasto llega hasta el ${fecha(hastaPauta)}, el último reporte que subiste.` : ''}</p>`;
+    `<p class="nota">Solo cuenta como venta de la pauta la que Falabella atribuye a la campaña.${hastaPauta && b > hastaPauta && (!F || F === 'cw') ? ` El gasto llega hasta el ${fecha(hastaPauta)}, el último reporte que subiste.` : ''}</p>`;
 }
 
 /* 4. Qué hacer (siempre con lo de hoy, no depende de las fechas) */
@@ -276,7 +284,7 @@ function bloque4() {
       if (!viva.has(pid) || vend.has(pid) || x.g < 0.5) return;
       const k = Object.keys(D.fichas).find((q) => D.fichas[q].pid === pid), f = D.fichas[k], m = f && cuenta({ k, b: f.b, p: f.pr, f: HOY }); if (!m || m.queda <= 0) return;
       const pct = x.g / m.queda * 100, e = pct >= 100 ? ['Apagar', 'var(--pi)'] : pct >= 50 ? ['Ojo', '#b7791f'] : ['Sigue', 'var(--sp)'];
-      apagar.push({ n: x.n, est: e[0], c: e[1], o: pct / 100, pct, t: `Gastó ${S(x.g)} sin vender. Aguanta hasta ${S(m.queda)}, lo que deja una venta.` });
+      apagar.push({ n: x.n, est: e[0], c: e[1], o: pct / 100, pct, t: `Gastó ${S(x.g)} sin traer ventas. Aguanta hasta ${S(m.queda)}, lo que deja una venta.` });
     });
     apagar.sort((x, y) => y.o - x.o);
   }

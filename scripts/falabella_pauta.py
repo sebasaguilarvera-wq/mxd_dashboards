@@ -59,7 +59,7 @@ for r in REPORTES:
         return round(y, 2)
 
     x |= dict(gasto=neto("Gasto"), clics=int(neto("Clics")), imp=int(neto("Impresiones")), atribuida=neto("Ventas"))
-    x["prod"] = [dict(pid=p["SKU"], n=CORTO.get(p["SKU"], p["Nombre"].strip()), g=neto("Gasto", p["SKU"]), cl=int(neto("Clics", p["SKU"])), im=int(neto("Impresiones", p["SKU"]))) for p in ps]
+    x["prod"] = [dict(pid=p["SKU"], n=CORTO.get(p["SKU"], p["Nombre"].strip()), g=neto("Gasto", p["SKU"]), cl=int(neto("Clics", p["SKU"])), im=int(neto("Impresiones", p["SKU"])), u=int(neto("Cantidad", p["SKU"]))) for p in ps]
     dif = abs(sum(p["g"] for p in x["prod"]) - x["gasto"])
     if dif > 0.05:
         sys.exit(f"{r['c']} {r['desde']}: los productos no suman el total (diferencia S/{dif:.2f})")

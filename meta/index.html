@@ -223,7 +223,7 @@ if (ANUN) { document.documentElement.classList.add('anun'); document.title = 'An
     <ul class="nota">
       <li><b>Meta dice vs Shopify dice:</b> Meta cuenta una compra si la persona vio o hizo clic en el anuncio en los últimos días, aunque después haya entrado por Google. Shopify solo la cuenta si la visita trae el UTM del anuncio. Por eso Meta casi siempre dice más. Para decidir usamos Shopify.</li>
       <li>Para que cada venta caiga en su anuncio, cada anuncio lleva en <b>Parámetros de URL</b>: <code>utm_source={{site_source_name}}&amp;utm_medium=paid_social&amp;utm_campaign={{campaign.name}}&amp;utm_term={{adset.name}}&amp;utm_content={{ad.name}}</code></li>
-      <li>Margen de contribución = venta sin IGV − costo del producto − Mercado Pago 2% − envío gratis (S/ 10 desde S/ 150) − inversión en Meta.</li>
+      <li>Ganancia = venta sin IGV − costo del producto − Mercado Pago 2% − envío gratis (S/ 10 desde S/ 150) − inversión en Meta.</li>
     </ul>
   </section>
   </div></details>
@@ -358,7 +358,7 @@ function pintar() {
     kpi('var(--acc)', 'Venta en Shopify', S(venta), `${pedidos} ${pedidos === 1 ? 'pedido' : 'pedidos'} por Meta`, 'Pedidos reales cuya visita vino de un anuncio de Meta. Sin envío.'),
     kpi('#8a5cd6', 'Costo por venta', gasto == null || !pedidos ? '—' : S(gasto / pedidos), `meta: hasta ${S(R.subir)}`, 'Inversión ÷ pedidos de Shopify. Es el número del semáforo.'),
     kpi('#c98a1e', 'ROAS real', gasto ? (venta / gasto).toFixed(1) + 'x' : '—', T ? `Meta dice ${(T.valorMeta / (gasto || 1)).toFixed(1)}x` : '', 'Venta Shopify ÷ inversión. Meta suele decir más porque se atribuye ventas que llegaron por otro lado.'),
-    kpi(margen < 0 ? 'var(--bad)' : 'var(--acc)', margen < 0 ? 'Perdemos' : 'Margen de contribución', S(margen), `ventas dejan ${S(aporte)}${gasto != null ? ' − inversión ' + S(gasto) : ''}`, 'Venta sin IGV − costo − Mercado Pago − envío gratis − inversión en Meta.', margen < 0 ? 'neg' : 'pos'),
+    kpi(margen < 0 ? 'var(--bad)' : 'var(--acc)', margen < 0 ? 'Pérdida' : 'Ganancia', S(margen), `ganancia de las ventas ${S(aporte)}${gasto != null ? ' − inversión ' + S(gasto) : ''}`, 'Venta sin IGV − costo − Mercado Pago − envío gratis − inversión en Meta.', margen < 0 ? 'neg' : 'pos'),
   ].join('');
   $('k2').innerHTML = !T ? '<p class="sub">Aparece cuando Meta esté conectado.</p>' : [
     kpi('#1877f2', 'Compras según Meta', N(T.compras), `Shopify: ${pedidos}`, 'Compras que cuenta el píxel (clic 7 días / vista 1 día). Comparar con Shopify.'),
@@ -399,7 +399,7 @@ function pintar() {
   (function () {
     const si = gasto != null && pedidos > 0 && margen >= 0, cls = gasto == null ? '' : si ? 'ok' : 'bad';
     const frase = gasto == null ? 'Falta conectar la cuenta de Meta para saber cuánto se invirtió.' :
-      `Invertimos ${S(gasto, 2)} en Meta y ${pedidos ? `${pedidos === 1 ? 'llegó 1 venta' : 'llegaron ' + pedidos + ' ventas'} a clientes por ${S(venta)}` : 'todavía no llegó ninguna venta a clientes'}. ${margen < 0 ? 'Perdemos' : 'Nos quedan'} ${S(Math.abs(margen))} después de costos y pauta.`;
+      `Invertimos ${S(gasto, 2)} en Meta y ${pedidos ? `${pedidos === 1 ? 'llegó 1 venta' : 'llegaron ' + pedidos + ' ventas'} a clientes por ${S(venta)}` : 'todavía no llegó ninguna venta a clientes'}. ${margen < 0 ? 'Pérdida de' : 'Ganancia de'} ${S(Math.abs(margen))} después de costos y pauta${margen > 0 && venta ? ' (margen ' + Math.round(margen / venta * 100) + '%)' : ''}.`;
     $('resp').innerHTML = `<div class="resp-v ${cls}">${gasto == null ? '—' : si ? 'Sí' : 'No'}</div><div><h2 class="piso-t" data-n="1">¿La pauta de Meta se paga?</h2><p class="resp-f">${frase}</p><p class="sub2">Del ${fecha(d.desde)} al ${fecha(d.hasta).replace(/\.$/, '')}${fM ? ' · ' + esc(fM) : ''}. Ventas reales de Shopify que llegaron por un anuncio; las compras de trabajadores no cuentan.</p></div>`;
     $('kp4').innerHTML = [
       kpi('#1877f2', 'Invertimos', gasto == null ? '—' : S(gasto, 2), T ? `${camps.length} ${camps.length === 1 ? 'campaña' : 'campañas'}` : 'falta conectar Meta', 'Lo gastado en Meta en estas fechas.'),
@@ -548,12 +548,12 @@ function pintar() {
   const nomMes = (k) => new Date(k + '-15T12:00:00Z').toLocaleDateString('es-PE', { month: 'short', year: '2-digit', timeZone: 'UTC' }).toUpperCase();
   const corto = (k) => new Date(k + '-15T12:00:00Z').toLocaleDateString('es-PE', { month: 'short', timeZone: 'UTC' }).replace('.', '').toUpperCase();
   const mini = (tit, key, fmt, col) => { const vals = fm.map((x) => x[key] || 0), mx2 = Math.max(1e-9, ...vals.map(Math.abs)), W = 300, H = 110, bw = W / fm.length; let s = `<svg width="100%" viewBox="0 0 ${W} ${H}">`; fm.forEach((x, i) => { const v = x[key] || 0, h = Math.abs(v) / mx2 * 70; s += `<rect x="${i * bw + bw * 0.2}" y="${86 - h}" width="${bw * 0.6}" height="${h}" rx="2" fill="${v < 0 ? 'var(--bad)' : col}"/><text x="${i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${corto(x.k)}</text>${v ? `<text x="${i * bw + bw / 2}" y="${82 - h}" text-anchor="middle">${fmt(v)}</text>` : ''}`; }); return `<div><h3>${tit}</h3>${s}</svg></div>`; };
-  $('g-mes').innerHTML = mini('Inversión', 'g', (v) => S(v), '#1877f2') + mini('Ventas Shopify', 'q', (v) => N(v), 'var(--acc)') + mini('Costo por venta', 'cpv', (v) => S(v), '#8a5cd6') + mini('Margen de contribución', 'mg', (v) => S(v), 'var(--acc)');
+  $('g-mes').innerHTML = mini('Inversión', 'g', (v) => S(v), '#1877f2') + mini('Ventas Shopify', 'q', (v) => N(v), 'var(--acc)') + mini('Costo por venta', 'cpv', (v) => S(v), '#8a5cd6') + mini('Ganancia', 'mg', (v) => S(v), 'var(--acc)');
   $('t-mes').innerHTML = '<tr><th>Mes</th><th class="n">Inversión</th><th class="n">Ventas</th><th class="n">Venta</th><th class="n">Costo x venta</th><th class="n">ROAS real</th><th class="n">CTR</th><th class="n">CPM</th><th class="n">Frec.</th><th class="n">Impresiones</th><th class="n">Alcance</th><th class="n">Margen</th></tr>' +
     fm.map((x) => `<tr><td>${nomMes(x.k)}</td><td class="n">${S(x.g)}</td><td class="n">${x.q}</td><td class="n">${S(x.v)}</td><td class="n">${x.cpv == null ? '—' : S(x.cpv)}</td><td class="n">${x.roas == null ? '—' : x.roas.toFixed(1) + 'x'}</td><td class="n">${P(x.ctr)}</td><td class="n">${x.cpm == null ? '—' : S(x.cpm, 2)}</td><td class="n">${x.frec == null ? '—' : x.frec.toFixed(2)}</td><td class="n">${N(x.imp)}</td><td class="n">${N(x.alc)}</td><td class="n" style="color:${x.mg < 0 ? 'var(--bad)' : 'var(--acc)'}">${S(x.mg)}</td></tr>`).join('');
 
   // Pedidos
-  $('t-ped').innerHTML = '<tr><th>Pedido</th><th>Fecha</th><th>Campaña</th><th>Anuncio</th><th>Productos</th><th class="n">Venta</th><th class="n">Deja (antes de pauta)</th></tr>' +
+  $('t-ped').innerHTML = '<tr><th>Pedido</th><th>Fecha</th><th>Campaña</th><th>Anuncio</th><th>Productos</th><th class="n">Venta</th><th class="n">Ganancia (antes de pauta)</th></tr>' +
     (enFiltro.length ? enFiltro.map((o) => `<tr><td>${esc(o.n)}</td><td>${fecha(o.f)}</td><td>${esc(o.campana || '—')}</td><td>${esc(o.anuncio || '—')}</td><td>${esc(o.lineas.map((l) => `${l.q}× ${l.t}`).join(' · '))}</td><td class="n">${S(o.venta)}</td><td class="n">${S(o.m.queda)}</td></tr>`).join('') : '<tr><td colspan="7" class="muted">Todavía no hay ventas que lleguen por Meta en el rango</td></tr>');
 }
 addEventListener('resize', () => D && pintar());

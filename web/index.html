@@ -137,7 +137,7 @@ function pintar() {
   const dl = (x, y) => (!y ? 'sin datos el periodo anterior' : `${x >= y ? '▲' : '▼'} ${Math.abs(Math.round((x / y - 1) * 100))}% vs periodo anterior`);
   const kpi = (c, l, v, sub, tip, extra = '') => `<div class="kpi" style="--c:${c}"><div class="l" data-tip="${esc(l + '|' + tip)}">${l}</div><div class="v">${v}</div><div class="d">${sub}</div>${extra}</div>`;
   $('kp').innerHTML = [
-    kpi('#0f6b55', 'Venta', S(k.v), dl(k.v, kp.v), 'Pedidos de Shopify sin envío ni cancelados.', `<div class="u">Utilidad real: <b class="${k.u < 0 ? 'neg' : ''}">${S(k.u)}</b> <span class="sub">${k.v ? Math.round(k.u / k.v * 100) + '%' : ''}</span></div>`),
+    kpi('#0f6b55', 'Venta', S(k.v), dl(k.v, kp.v), 'Pedidos de Shopify sin envío ni cancelados.', `<div class="u">Ganancia: <b class="${k.u < 0 ? 'neg' : ''}">${S(k.u)}</b> <span class="sub">${k.v ? 'margen ' + Math.round(k.u / k.v * 100) + '%' : ''}</span></div>`),
     kpi('#0f6b55', 'Pedidos', N(k.n), dl(k.n, kp.n), 'Compras completadas en la web.'),
     kpi('#0f6b55', 'Ticket promedio', S(k.tk), dl(k.tk, kp.tk), 'Venta ÷ pedidos.'),
     kpi('#eb6834', 'Sesiones', N(k.s), dl(k.s, kp.s), d.marca ? 'Visitas que entraron por una página de la marca, según Google Analytics.' : 'Visitas a la tienda según Shopify. Una persona puede hacer varias.'),
@@ -167,10 +167,10 @@ function pintar() {
     el.innerHTML = svg + '</svg>';
   })();
   const vc = C.map((c) => { const x = ped.filter((o) => o.canal === c); return { canal: c, pedidos: x.length, venta: x.reduce((t, o) => t + o.venta, 0), util: x.reduce((t, o) => t + o.m.queda, 0) }; });
-  tabla('t-vcanal', [['canal', 'Canal'], ['pedidos', 'Pedidos', N], ['venta', 'Venta', S], ['pct', '% de la venta', (v) => v + '%'], ['util', 'Utilidad real', S]], vc.map((c) => ({ ...c, pct: k.v ? Math.round(c.venta / k.v * 100) : 0 })));
+  tabla('t-vcanal', [['canal', 'Canal'], ['pedidos', 'Pedidos', N], ['venta', 'Venta', S], ['pct', '% de la venta', (v) => v + '%'], ['util', 'Ganancia', S]], vc.map((c) => ({ ...c, pct: k.v ? Math.round(c.venta / k.v * 100) : 0 })));
   [...$('t-vcanal').rows].slice(1).forEach((r) => { const c = r.cells[0]; if (COL[c.textContent]) c.innerHTML = pastilla(c.textContent); });
 
-  tabla('t-pedidos', [['n', 'Pedido'], ['fe', 'Fecha'], ['canal', 'Canal'], ['origen', 'Origen'], ['detalle', 'Campaña o página de entrada'], ['productos', 'Productos'], ['venta', 'Venta', S], ['util', 'Utilidad real', S]],
+  tabla('t-pedidos', [['n', 'Pedido'], ['fe', 'Fecha'], ['canal', 'Canal'], ['origen', 'Origen'], ['detalle', 'Campaña o página de entrada'], ['productos', 'Productos'], ['venta', 'Venta', S], ['util', 'Ganancia', S]],
     ped.slice(0, 25).map((o) => ({ ...o, fe: fecha(o.f), detalle: o.campana || o.entrada || '—', productos: o.lineas.map((l) => `${l.q}× ${l.t}`).join(' · '), util: o.m.queda })));
   [...$('t-pedidos').rows].slice(1).forEach((r) => { const c = r.cells[2]; if (c && COL[c.textContent]) c.innerHTML = pastilla(c.textContent); });
 

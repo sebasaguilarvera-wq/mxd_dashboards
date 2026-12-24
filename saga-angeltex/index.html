@@ -79,7 +79,7 @@ td.pos{color:var(--acc);font-weight:700} td.neg{color:var(--bad);font-weight:700
   </section>
 
   <section class="bloque">
-    <h2>Margen de contribución <span class="fuente" style="background:#0f6b55">Calculado con tus costos</span></h2>
+    <h2>Ganancia <span class="fuente" style="background:#0f6b55">Calculado con tus costos</span></h2>
     <div class="kp" id="k-mg"></div>
     <div class="panel">
       <h2 style="font-size:18px">A dónde se va cada sol</h2>
@@ -197,7 +197,7 @@ function pintar() {
   const M = mg.reduce((t, { x }) => ({ costo: t.costo + x.costo, com: t.com + x.cobro, del: t.del + x.envio, igv: t.igv + x.igv, q: t.q + x.queda, est: t.est + (x.estimado ? 1 : 0) }), { costo: 0, com: 0, del: 0, igv: 0, q: 0, est: 0 });
   const util = M.q - pauta;
   $('k-mg').innerHTML = [
-    kpi(util < 0 ? 'var(--bad)' : 'var(--acc)', util < 0 ? 'Perdemos' : 'Utilidad (margen de contribución)', S(util), K.venta ? `${Math.round(util / K.venta * 100)}% de la venta bruta` : '', 'Venta − costo del producto − comisión − delivery' + (MARCA === 'cw' ? ' − IGV' : '') + ' − pauta Falabella Media.', 'big ' + (util < 0 ? 'neg' : 'pos')),
+    kpi(util < 0 ? 'var(--bad)' : 'var(--acc)', util < 0 ? 'Pérdida' : 'Ganancia', S(util), K.venta ? `${Math.round(util / K.venta * 100)}% de la venta bruta` : '', 'Venta − costo del producto − comisión − delivery' + (MARCA === 'cw' ? ' − IGV' : '') + ' − pauta Falabella Media.', 'big ' + (util < 0 ? 'neg' : 'pos')),
     kpi('#2c3e36', 'Costo del producto', S(M.costo), MARCA === 'cw' ? 'FOB + importación' : 'precio mayorista', 'Costo de lo vendido en el rango.'),
     kpi('#f2c94c', 'Pauta Falabella Media', S(pauta), pauta ? 'del reporte de campaña' : 'sin campaña en el rango', 'Gasto de Falabella Media repartido en los días de cada campaña.'),
   ].join('');
@@ -206,9 +206,9 @@ function pintar() {
   $('leg-mg').innerHTML = segs.map(([n, v, c]) => `<span><i style="background:${c}"></i>${n} ${S(v)}</span>`).join('');
   const pr = {}; mg.forEach(({ v, x }) => { const n = nombreDe(v); const y = (pr[n] ||= { n, u: 0, venta: 0, q: 0, est: false }); y.u++; y.venta += v.p; y.q += x.queda; y.est ||= x.estimado; });
   const rows = Object.values(pr).sort((x, y) => y.q - x.q), mq2 = Math.max(1, ...rows.map((x) => Math.abs(x.q)));
-  $('t-rent').innerHTML = '<tr><th>Producto</th><th class="n">Unidades</th><th class="n">Venta</th><th class="n">Utilidad</th><th class="n">Margen</th></tr>' +
+  $('t-rent').innerHTML = '<tr><th>Producto</th><th class="n">Unidades</th><th class="n">Venta</th><th class="n">Ganancia</th><th class="n">Margen</th></tr>' +
     (rows.length ? rows.slice(0, 20).map((x) => `<tr><td>${esc(x.n)}${x.est ? ' <span class="sub">(costo estimado)</span>' : ''}</td><td class="n">${x.u}</td><td class="n">${S(x.venta)}</td><td class="n ${x.q < 0 ? 'neg' : 'pos'}"><span class="minibar" style="width:${Math.abs(x.q) / mq2 * 60}px;background:${x.q < 0 ? 'var(--bad)' : 'var(--acc)'}"></span>${S(x.q)}</td><td class="n">${x.venta ? Math.round(x.q / x.venta * 100) + '%' : '—'}</td></tr>`).join('') : '<tr><td colspan="5" class="muted">Sin ventas en el rango</td></tr>');
-  $('nota-mg').textContent = 'Utilidad por producto antes de pauta. Comisión: ' + (MARCA === 'cw' ? '15%' : '25%') + '. Delivery: el real por producto del reporte; si el producto no salió en el reporte, ' + (MARCA === 'cw' ? '7.1% de la venta.' : 'S/ 3.90.') + (M.est ? ` ${M.est} unidades sin costo cargado: se estimó.` : '');
+  $('nota-mg').textContent = 'Ganancia por producto antes de pauta. Comisión: ' + (MARCA === 'cw' ? '15%' : '25%') + '. Delivery: el real por producto del reporte; si el producto no salió en el reporte, ' + (MARCA === 'cw' ? '7.1% de la venta.' : 'S/ 3.90.') + (M.est ? ` ${M.est} unidades sin costo cargado: se estimó.` : '');
 }
 addEventListener('resize', () => D && pintar());
 </script>
